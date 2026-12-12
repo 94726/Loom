@@ -5,6 +5,8 @@
 
 #if LOOM_RENDERER
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <limits>
 #include <typeinfo>
@@ -12,7 +14,11 @@
 
 #include <glog/logging.h>
 #include <react/renderer/componentregistry/componentNameByReactViewName.h>
+#include <react/renderer/components/view/ConcreteViewShadowNode.h>
+#include <react/renderer/components/view/ViewEventEmitter.h>
+#include <react/renderer/components/view/ViewProps.h>
 #include <react/renderer/components/view/YogaLayoutableShadowNode.h>
+#include <react/renderer/core/ConcreteComponentDescriptor.h>
 #include <react/renderer/core/LayoutableShadowNode.h>
 #include <react/renderer/core/PropsParserContext.h>
 #include <react/renderer/core/RawProps.h>
@@ -44,6 +50,57 @@ constexpr const char* kRegistryKey =
 bool isLoomNativeComponent(const std::string& unifiedName) {
   return LoomPlatformTraits::current().components.has(
       unifiedName, LoomComponentTable::CoreRendered);
+}
+
+constexpr char kHostedChildComponentName[] = "LoomHostedChild";
+
+/** A hosted child's style as a component reads it, and the layout its `measure` runs. */
+class LoomHostedChildProps final : public ViewProps {
+ public:
+  LoomHostedChildProps() = default;
+  LoomHostedChildProps(
+      const PropsParserContext& context,
+      const LoomHostedChildProps& sourceProps,
+      const RawProps& rawProps)
+      : ViewProps(context, sourceProps, rawProps), layout(sourceProps.layout) {}
+
+  std::function<Size(const LayoutConstraints&)> layout;
+};
+
+/**
+ * Stands in for a hosted child under its component's ShadowNode. Loom owns the child's real
+ * subtree, so `measure` lays that out instead of a ShadowNode tree.
+ */
+class LoomHostedChildShadowNode final : public ConcreteViewShadowNode<
+                                            kHostedChildComponentName,
+                                            LoomHostedChildProps,
+                                            ViewEventEmitter> {
+ public:
+  using ConcreteViewShadowNode::ConcreteViewShadowNode;
+
+  Size measure(
+      const LayoutContext& /*layoutContext*/,
+      const LayoutConstraints& layoutConstraints) const override {
+    const auto& layout = getConcreteProps().layout;
+    return layout ? layout(layoutConstraints) : Size{};
+  }
+};
+
+bool sameLength(Float a, Float b) {
+  return a == b || (std::isnan(a) && std::isnan(b));
+}
+
+bool sameHostedChild(
+    const LoomCompatNode::HostedChild& a,
+    const LoomCompatNode::HostedChild& b) {
+  return a.tag == b.tag && sameLength(a.minWidth, b.minWidth) &&
+      sameLength(a.maxWidth, b.maxWidth) && sameLength(a.minHeight, b.minHeight) &&
+      sameLength(a.maxHeight, b.maxHeight);
+}
+
+yoga::Style::SizeLength pointsOrUndefined(Float value) {
+  return std::isnan(value) ? yoga::Style::SizeLength::undefined()
+                           : yoga::Style::SizeLength::points(value);
 }
 
 bool hasTypePrefix(const std::type_info& type, const char* prefix) {
@@ -133,6 +190,19 @@ bool LoomCompat::keepsViewWithDisplayContents(const std::string& componentName) 
   }
   keepsContentsView_.emplace(componentName, keeps);
   return keeps;
+}
+
+const ComponentDescriptor& LoomCompat::hostedChildDescriptor() {
+  std::lock_guard lock(mutex_);
+  if (hostedChildDescriptor_ == nullptr) {
+    hostedChildDescriptor_ =
+        std::make_unique<ConcreteComponentDescriptor<LoomHostedChildShadowNode>>(
+            ComponentDescriptorParameters{
+                .eventDispatcher = {},
+                .contextContainer = contextContainer_,
+                .flavor = nullptr});
+  }
+  return *hostedChildDescriptor_;
 }
 
 const ComponentDescriptor* LoomCompat::registeredDescriptorFor(
@@ -261,6 +331,37 @@ bool LoomCompatNode::updateState(const StateUpdate& update) {
   node_ = node_->clone(ShadowNodeFragment{.state = newState});
   node_->setMounted(true);
   stateDirty = true;
+  return true;
+}
+
+bool LoomCompatNode::setHostedChildren(
+    const std::vector<HostedChild>& children,
+    const HostedLayout& layout) {
+  if (children.size() == hostedChildren_.size() &&
+      std::equal(
+          children.begin(), children.end(), hostedChildren_.begin(), sameHostedChild)) {
+    return false;
+  }
+  const auto& descriptor = compat_->hostedChildDescriptor();
+  auto list = std::make_shared<std::vector<std::shared_ptr<const ShadowNode>>>();
+  list->reserve(children.size());
+  for (const auto& child : children) {
+    auto props = std::make_shared<LoomHostedChildProps>();
+    props->yogaStyle.setMinDimension(yoga::Dimension::Width, pointsOrUndefined(child.minWidth));
+    props->yogaStyle.setMaxDimension(yoga::Dimension::Width, pointsOrUndefined(child.maxWidth));
+    props->yogaStyle.setMinDimension(yoga::Dimension::Height, pointsOrUndefined(child.minHeight));
+    props->yogaStyle.setMaxDimension(yoga::Dimension::Height, pointsOrUndefined(child.maxHeight));
+    props->layout = [layout, tag = child.tag](const LayoutConstraints& constraints) {
+      return layout(tag, constraints);
+    };
+    auto family = descriptor.createFamily(ShadowNodeFamilyFragment{
+        .tag = child.tag, .surfaceId = node_->getSurfaceId(), .instanceHandle = nullptr});
+    list->push_back(descriptor.createShadowNode(ShadowNodeFragment{.props = props}, family));
+  }
+  const std::shared_ptr<const std::vector<std::shared_ptr<const ShadowNode>>> standIns = std::move(list);
+  node_ = node_->clone(ShadowNodeFragment{.children = standIns});
+  node_->setMounted(true);
+  hostedChildren_ = children;
   return true;
 }
 

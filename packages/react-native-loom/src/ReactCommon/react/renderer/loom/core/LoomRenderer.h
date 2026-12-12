@@ -1523,6 +1523,11 @@ class LoomRenderer final {
     bool roleCollapsableChildrenFalse : 1 {false};
     /** Its ShadowNode is a RootNodeKind (a presented RNHostView): measuring its content stops at it. */
     bool roleRootNodeKind : 1 {false};
+    /**
+     * Its ShadowNode is a LeafYogaNode: Yoga does not own its children. Each child is laid out
+     * as a detached root by the component's own measurement (`syncHostedContent`).
+     */
+    bool roleCompatLeaf : 1 {false};
     /** The flag flipped in this prepare; the children's skip check must not run. */
     bool roleCollapsableChildrenFlipped : 1 {false};
     /** `overflow` is "hidden" or "scroll": the node's own bounds clip. */
@@ -1748,6 +1753,18 @@ class LoomRenderer final {
    * attachments.
    */
   void measureDirtyAttachmentParagraphs();
+  /**
+   * Before the main Yoga pass: hands each `roleCompatLeaf` component its current children, and
+   * dirties its measurement when they or their subtrees changed. Zero cost when there is none.
+   */
+  void syncHostedContent();
+  /**
+   * After the main Yoga pass: lays each hosted child out once more within the component's final
+   * size, the constraints its own `layout()` uses under Fabric.
+   */
+  void layoutHostedContent();
+  /** A hosted child's subtree laid out as a detached root within `constraints`; its size. */
+  Size layoutHostedChild(Tag tag, const LayoutConstraints& constraints);
   /** An inline view's frame is the platform text layout's, not Yoga's (Yoga only lays out its subtree). */
   bool inlineAttachmentFrame(
       const Node& node,
@@ -2098,6 +2115,9 @@ class LoomRenderer final {
   std::vector<uint32_t> buildingAttachmentFragments_;
   /** Paragraphs whose text contains inline views; filled by `buildTextContent`, never scanned when empty. */
   TagHashSet attachmentParagraphs_;
+  /** `roleCompatLeaf` nodes; never scanned when empty. */
+  TagHashSet compatLeafHosts_;
+  std::vector<LoomCompatNode::HostedChild> hostedChildrenScratch_;
   struct SpeculativeTextRequest {
     const Node* node;
     Size minimumSize;

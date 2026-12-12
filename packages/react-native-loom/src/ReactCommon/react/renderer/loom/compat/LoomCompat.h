@@ -4,10 +4,12 @@
 
 #if LOOM_RENDERER
 
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <folly/dynamic.h>
 #include <react/renderer/componentregistry/ComponentDescriptorRegistry.h>
@@ -66,6 +68,9 @@ class LoomCompat {
    */
   bool keepsViewWithDisplayContents(const std::string& componentName);
 
+  /** Builds the stand-in ShadowNodes of `LoomCompatNode::setHostedChildren`. */
+  const ComponentDescriptor& hostedChildDescriptor();
+
  private:
   std::shared_ptr<const ComponentDescriptorRegistry> registry();
   const ComponentDescriptor* classify(const std::string& componentName);
@@ -76,6 +81,7 @@ class LoomCompat {
   /** Null for a component that does not need a compat node. */
   std::unordered_map<std::string, const ComponentDescriptor*> cache_;
   std::unordered_map<std::string, bool> keepsContentsView_;
+  std::unique_ptr<ComponentDescriptor> hostedChildDescriptor_;
 };
 
 /**
@@ -137,6 +143,27 @@ class LoomCompatNode {
       const LayoutContext& layoutContext,
       const LayoutConstraints& layoutConstraints) const;
 
+  /**
+   * One React child of a `LeafYogaNode` component, which lays its children out itself (Fabric's
+   * `layoutTree` on each child): its own min/max point style (NaN when unset), which is all a
+   * component reads from the child's props to constrain it.
+   */
+  struct HostedChild {
+    Tag tag;
+    Float minWidth;
+    Float maxWidth;
+    Float minHeight;
+    Float maxHeight;
+  };
+  /** Lays the child's subtree out within the constraints, as Fabric's `measure` does, and returns its size. */
+  using HostedLayout = std::function<Size(Tag, const LayoutConstraints&)>;
+  /**
+   * Gives the ShadowNode one stand-in child per hosted child, whose `measure` calls `layout`.
+   * Nothing is rebuilt while the children and their min/max style stay the same. True when they
+   * changed, so the component's measurement is stale.
+   */
+  bool setHostedChildren(const std::vector<HostedChild>& children, const HostedLayout& layout);
+
   /** Loom props generation this ShadowNode was last cloned from. */
   uint64_t propsGeneration{0};
   /** The state changed since the host last received it. */
@@ -146,6 +173,7 @@ class LoomCompatNode {
   std::shared_ptr<LoomCompat> compat_;
   const ComponentDescriptor& descriptor_;
   std::shared_ptr<const ShadowNode> node_;
+  std::vector<HostedChild> hostedChildren_;
 };
 
 } // namespace facebook::react

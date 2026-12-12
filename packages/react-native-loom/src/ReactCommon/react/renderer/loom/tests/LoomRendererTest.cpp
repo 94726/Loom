@@ -6505,4 +6505,175 @@ TEST(LoomRendererTest, MeasureStopsAtAnAncestorWhoseShadowNodeIsARootNodeKind) {
   EXPECT_EQ(metrics.y, 90);
 }
 
+namespace {
+
+// Sizes itself to its first child, as Expo's RNHostView does with `matchContents`: a measurable
+// LeafYogaNode whose measureContent measures the child within the child's own min/max only, or
+// also within its own space with nativeID "bounded" (`expoInternalBoundedByHost`).
+inline constexpr char kSizesToContentName[] = "LoomTestSizesToContent";
+class SizesToContentShadowNode final
+    : public ConcreteViewShadowNode<kSizesToContentName, ViewProps, ViewEventEmitter> {
+ public:
+  using ConcreteViewShadowNode::ConcreteViewShadowNode;
+
+  static ShadowNodeTraits BaseTraits() {
+    auto traits = ConcreteViewShadowNode::BaseTraits();
+    traits.set(ShadowNodeTraits::Trait::LeafYogaNode);
+    traits.set(ShadowNodeTraits::Trait::MeasurableYogaNode);
+    return traits;
+  }
+
+  Size measureContent(const LayoutContext& context, const LayoutConstraints& constraints)
+      const override {
+    if (getChildren().empty()) {
+      return {};
+    }
+    const auto& content = dynamic_cast<const LayoutableShadowNode&>(*getChildren().front());
+    const auto& style = dynamic_cast<const ViewProps&>(*content.getProps()).yogaStyle;
+    LayoutConstraints contentConstraints{};
+    const auto points = [](yoga::Style::SizeLength length, Float& constraint) {
+      if (length.isPoints()) {
+        constraint = length.value().unwrap();
+      }
+    };
+    points(style.minDimension(yoga::Dimension::Width), contentConstraints.minimumSize.width);
+    points(style.maxDimension(yoga::Dimension::Width), contentConstraints.maximumSize.width);
+    points(style.minDimension(yoga::Dimension::Height), contentConstraints.minimumSize.height);
+    points(style.maxDimension(yoga::Dimension::Height), contentConstraints.maximumSize.height);
+    if (getConcreteProps().nativeId == "bounded") {
+      contentConstraints.maximumSize.width =
+          std::min(contentConstraints.maximumSize.width, constraints.maximumSize.width);
+      contentConstraints.maximumSize.height =
+          std::min(contentConstraints.maximumSize.height, constraints.maximumSize.height);
+    }
+    return content.measure(context, contentConstraints);
+  }
+};
+using SizesToContentDescriptor = ConcreteComponentDescriptor<SizesToContentShadowNode>;
+
+std::shared_ptr<LoomCompat> sizesToContentCompat(
+    std::shared_ptr<const ComponentDescriptorRegistry>& registry) {
+  auto contextContainer = std::make_shared<ContextContainer>();
+  ComponentDescriptorProviderRegistry providerRegistry{};
+  providerRegistry.add(concreteComponentDescriptorProvider<SizesToContentDescriptor>());
+  registry = providerRegistry.createComponentDescriptorRegistry(ComponentDescriptorParameters{
+      .eventDispatcher = EventDispatcher::Shared{},
+      .contextContainer = contextContainer,
+      .flavor = nullptr});
+  contextContainer->insert(
+      "ComponentDescriptorRegistry_DO_NOT_USE_PRETTY_PLEASE",
+      std::weak_ptr<const ComponentDescriptorRegistry>(registry));
+  return std::make_shared<LoomCompat>(contextContainer);
+}
+
+struct FrameLog {
+  std::map<Tag, DirectLayoutOperation> frames;
+  void attach(LoomRenderer::NativeOperations& operations) {
+    operations.applyBatch = [this](SurfaceId, LoomMountBatch batch) {
+      for (const auto& operation : batch.operations) {
+        if (const auto* layout = std::get_if<DirectLayoutOperation>(&operation)) {
+          frames[layout->tag] = *layout;
+        }
+      }
+    };
+  }
+};
+
+} // namespace
+
+TEST(LoomRendererTest, ALeafComponentSizesItselfToItsChildLaidOutOnItsOwn) {
+  std::shared_ptr<const ComponentDescriptorRegistry> registry;
+  FrameLog log;
+  auto operations = testOperations();
+  log.attach(operations);
+  LoomRenderer renderer(1, std::move(operations));
+  renderer.setCompat(sizesToContentCompat(registry));
+  makeRoot(renderer, 400, 400);
+  // A zero-sized anchor, as a sheet's: the content must not be squeezed into it.
+  renderer.createNode(
+      2,
+      "View",
+      folly::dynamic::object("marginLeft", 20.0)("marginTop", 50.0)("width", 0.0)("height", 0.0)(
+          "collapsable", false));
+  // Expo's descriptor makes its host `alignSelf: flex-start` in `adopt`.
+  renderer.createNode(3, kSizesToContentName, folly::dynamic::object("alignSelf", "flex-start"));
+  renderer.createNode(4, "View", folly::dynamic::object("padding", 10.0)("collapsable", false));
+  renderer.createNode(
+      5, "View", folly::dynamic::object("width", 120.0)("height", 30.0)("collapsable", false));
+  renderer.createNode(
+      6, "View", folly::dynamic::object("width", 80.0)("height", 20.0)("collapsable", false));
+  renderer.setChildren(4, {5, 6});
+  renderer.setChildren(3, {4});
+  renderer.setChildren(2, {3});
+  renderer.completeRoot(1, {2});
+
+  ASSERT_TRUE(log.frames.count(3));
+  EXPECT_EQ(log.frames[3].width, 140);
+  EXPECT_EQ(log.frames[3].height, 70);
+  ASSERT_TRUE(log.frames.count(4));
+  EXPECT_EQ(log.frames[4].x, 0);
+  EXPECT_EQ(log.frames[4].y, 0);
+  EXPECT_EQ(log.frames[4].width, 140);
+  EXPECT_EQ(log.frames[4].height, 70);
+  ASSERT_TRUE(log.frames.count(5));
+  EXPECT_EQ(log.frames[5].x, 10);
+  EXPECT_EQ(log.frames[5].y, 10);
+  LoomRenderer::Metrics metrics;
+  ASSERT_TRUE(renderer.metricsRelativeTo(5, 0, metrics));
+  EXPECT_EQ(metrics.x, 30);
+  EXPECT_EQ(metrics.y, 60);
+
+  // A change deep in the content resizes the component, though Yoga does not connect them.
+  log.frames.clear();
+  renderer.cloneNodeWithNewProps(
+      5, folly::dynamic::object("width", 200.0)("height", 30.0)("collapsable", false));
+  renderer.completeRoot(1, {2});
+  ASSERT_TRUE(log.frames.count(5));
+  EXPECT_EQ(log.frames[5].width, 200);
+  ASSERT_TRUE(log.frames.count(3));
+  EXPECT_EQ(log.frames[3].width, 220);
+  ASSERT_TRUE(log.frames.count(4));
+  EXPECT_EQ(log.frames[4].width, 220);
+
+  // The child's own max style constrains it, as the component reads it.
+  log.frames.clear();
+  renderer.cloneNodeWithNewProps(
+      4, folly::dynamic::object("padding", 10.0)("maxWidth", 100.0)("collapsable", false));
+  renderer.completeRoot(1, {2});
+  ASSERT_TRUE(log.frames.count(4));
+  EXPECT_EQ(log.frames[4].width, 100);
+  ASSERT_TRUE(log.frames.count(3));
+  EXPECT_EQ(log.frames[3].width, 100);
+}
+
+TEST(LoomRendererTest, ALeafComponentBoundedByItsSpaceLaysItsChildOutWithinIt) {
+  std::shared_ptr<const ComponentDescriptorRegistry> registry;
+  FrameLog log;
+  auto operations = testOperations();
+  log.attach(operations);
+  LoomRenderer renderer(1, std::move(operations));
+  renderer.setCompat(sizesToContentCompat(registry));
+  makeRoot(renderer, 400, 400);
+  renderer.createNode(
+      2, "View", folly::dynamic::object("width", 90.0)("alignItems", "flex-start")("collapsable", false));
+  renderer.createNode(3, kSizesToContentName, folly::dynamic::object("nativeID", "bounded"));
+  renderer.createNode(
+      4, "View", folly::dynamic::object("flexDirection", "row")("flexWrap", "wrap")("collapsable", false));
+  renderer.createNode(
+      5, "View", folly::dynamic::object("width", 60.0)("height", 20.0)("collapsable", false));
+  renderer.createNode(
+      6, "View", folly::dynamic::object("width", 60.0)("height", 20.0)("collapsable", false));
+  renderer.setChildren(4, {5, 6});
+  renderer.setChildren(3, {4});
+  renderer.setChildren(2, {3});
+  renderer.completeRoot(1, {2});
+
+  ASSERT_TRUE(log.frames.count(3));
+  EXPECT_LE(log.frames[3].width, 90);
+  EXPECT_EQ(log.frames[3].height, 40) << "the row wraps within the component's space";
+  ASSERT_TRUE(log.frames.count(6));
+  EXPECT_EQ(log.frames[6].x, 0);
+  EXPECT_EQ(log.frames[6].y, 20);
+}
+
 } // namespace facebook::react

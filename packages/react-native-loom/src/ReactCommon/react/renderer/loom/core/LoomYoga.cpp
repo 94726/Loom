@@ -1,6 +1,7 @@
 /* Copyright (c) Meta Platforms, Inc. and affiliates. */
 
 #include "LoomRenderer.h"
+#include "LoomRendererInternals.h"
 
 #include <algorithm>
 #include <cmath>
@@ -72,15 +73,19 @@ void LoomRenderer::syncYogaNode(Node& node) {
   // an explicit React direction is the only per-node override.
   YGNodeStyleSetDirection(node.yogaNode, node.direction);
   // A paragraph measures its own content, and so does a compat leaf whose
-  // ShadowNode is measurable (Switch, ProgressBar, ...); nothing else has a
-  // measure function.
-  YGNodeSetMeasureFunc(
-      node.yogaNode,
-      node.textRoot ? &LoomRenderer::measureText
-          : (node.compatNode() != nullptr && node.children.empty() &&
-             node.compatNode()->measurable())
-          ? &LoomRenderer::measureCompat
-          : nullptr);
+  // ShadowNode is measurable (Switch, ProgressBar, a host of hosted content);
+  // nothing else has a measure function.
+  const auto measure = node.textRoot ? &LoomRenderer::measureText
+      : (node.compatNode() != nullptr &&
+         (node.children.empty() || node.roleCompatLeaf) &&
+         node.compatNode()->measurable())
+      ? &LoomRenderer::measureCompat
+      : nullptr;
+  if (measure != nullptr && YGNodeGetChildCount(node.yogaNode) != 0) {
+    // Yoga allows no children under a measured node; `syncYogaChildren` keeps them off from now on.
+    YGNodeRemoveAllChildren(node.yogaNode);
+  }
+  YGNodeSetMeasureFunc(node.yogaNode, measure);
 }
 
 bool LoomRenderer::syncCompatNode(Node& node) {
@@ -184,9 +189,10 @@ YGSize LoomRenderer::measureCompat(
 }
 
 void LoomRenderer::syncYogaChildren(Node& node) {
-  if (node.textRoot) {
+  if (node.textRoot || node.roleCompatLeaf) {
     // A paragraph measures its own content (its inline views are laid out on their own, see
-    // `layoutAttachments`): Yoga does not allow children under a measured node.
+    // `layoutAttachments`), and so does a LeafYogaNode component (`syncHostedContent`): Yoga
+    // does not own their children.
     if (YGNodeGetChildCount(node.yogaNode) != 0) {
       YGNodeRemoveAllChildren(node.yogaNode);
     }
@@ -320,6 +326,78 @@ void LoomRenderer::layoutAttachments() {
   }
 }
 
+void LoomRenderer::syncHostedContent() {
+  if (compatLeafHosts_.empty()) {
+    return;
+  }
+  const auto points = [](const Node& child, LoomPropKey key) {
+    // A component reads only point lengths from its child's style (as Fabric's yoga style holds them).
+    return static_cast<Float>(
+        loom::numberProp(child.props, key).value_or(std::numeric_limits<float>::quiet_NaN()));
+  };
+  const LoomCompatNode::HostedLayout layout = [this](Tag tag, const LayoutConstraints& constraints) {
+    return layoutHostedChild(tag, constraints);
+  };
+  for (auto it = compatLeafHosts_.begin(); it != compatLeafHosts_.end();) {
+    auto* host = find(*it);
+    if (host == nullptr || !host->roleCompatLeaf || host->yogaNode == nullptr ||
+        host->cold == nullptr || host->cold->compat == nullptr) {
+      it = compatLeafHosts_.erase(it);
+      continue;
+    }
+    ++it;
+    hostedChildrenScratch_.clear();
+    bool subtreeDirty = false;
+    for (const Tag childTag : host->children) {
+      const auto* child = find(childTag);
+      if (child == nullptr || child->virtualNode || child->yogaNode == nullptr) {
+        continue;
+      }
+      hostedChildrenScratch_.push_back(LoomCompatNode::HostedChild{
+          childTag,
+          points(*child, LoomKey::MinWidth),
+          points(*child, LoomKey::MaxWidth),
+          points(*child, LoomKey::MinHeight),
+          points(*child, LoomKey::MaxHeight)});
+      subtreeDirty = subtreeDirty || YGNodeIsDirty(child->yogaNode);
+    }
+    const bool changed = host->cold->compat->setHostedChildren(hostedChildrenScratch_, layout);
+    if ((changed || subtreeDirty) && YGNodeHasMeasureFunc(host->yogaNode)) {
+      YGNodeMarkDirty(host->yogaNode);
+    }
+  }
+}
+
+void LoomRenderer::layoutHostedContent() {
+  if (compatLeafHosts_.empty()) {
+    return;
+  }
+  LayoutContext context;
+  context.pointScaleFactor = pointScaleFactor_ > 0 ? pointScaleFactor_ : 1.0f;
+  for (const Tag hostTag : compatLeafHosts_) {
+    const auto* host = find(hostTag);
+    if (host == nullptr || host->yogaNode == nullptr || host->displayNone ||
+        host->compatNode() == nullptr || !YGNodeHasMeasureFunc(host->yogaNode)) {
+      continue;
+    }
+    const Size size{
+        YGNodeLayoutGetWidth(host->yogaNode), YGNodeLayoutGetHeight(host->yogaNode)};
+    LayoutConstraints constraints;
+    constraints.minimumSize = size;
+    constraints.maximumSize = size;
+    host->compatNode()->measure(context, constraints);
+  }
+}
+
+Size LoomRenderer::layoutHostedChild(Tag tag, const LayoutConstraints& constraints) {
+  auto* child = find(tag);
+  if (child == nullptr || child->yogaNode == nullptr) {
+    return {};
+  }
+  calculateAttachmentLayout(*child, constraints.minimumSize, constraints.maximumSize);
+  return Size{YGNodeLayoutGetWidth(child->yogaNode), YGNodeLayoutGetHeight(child->yogaNode)};
+}
+
 void LoomRenderer::layoutTree() {
   auto* root = find(rootTag_);
   if (root == nullptr || root->yogaNode == nullptr) {
@@ -346,6 +424,7 @@ void LoomRenderer::layoutTree() {
   }
 
   measureDirtyAttachmentParagraphs();
+  syncHostedContent();
   YGNodeCalculateLayout(
       root->yogaNode,
       maxWidth_ > 0 ? maxWidth_ : YGUndefined,
@@ -355,6 +434,7 @@ void LoomRenderer::layoutTree() {
   // pass of `speculateTextMeasurements` has no real frames to apply.
   if (speculativeTextRequests_ == nullptr) {
     layoutAttachments();
+    layoutHostedContent();
   }
 #if LOOM_PROFILE
   if (LoomWorkerProfile::enabled()) {

@@ -563,7 +563,8 @@ void LoomRenderer::collectLayoutNodes(
   // A paragraph has no Yoga children (its inline views are laid out on their own), yet they still have to be
   // reached and emitted; so the whole text subtree is visited whenever the paragraph has attachments. Plain text
   // paragraphs are not forced, so they take the same path as before.
-  const bool force = forceDescend ||
+  // A LeafYogaNode component's children are detached roots too: its own new layout says nothing about theirs.
+  const bool force = forceDescend || node.roleCompatLeaf ||
       (node.textRoot && node.text && !node.text->attachmentTags.empty());
   for (const Tag childTag : node.children) {
     auto* child = find(childTag);
