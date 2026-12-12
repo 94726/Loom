@@ -143,6 +143,10 @@ void LoomRenderer::prepare(
 
   const bool childrenInsideText = node.inlineAttachment ? false : (insideText || node.textRoot);
   syncYogaNode(node);
+  if (node.compatNode() != nullptr) {
+    // The compat node is now built from the current props; its traits decide the children's views.
+    refreshChildrenStackingContext(node);
+  }
   if (node.yogaNode != nullptr) {
     const auto config = node.strictLayout ? strictYogaConfig_ : yogaConfig_;
     if (YGNodeGetConfig(node.yogaNode) != config) {

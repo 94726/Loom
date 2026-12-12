@@ -1334,20 +1334,7 @@ void LoomRenderer::refreshRoleFlags(Node& node) {
   node.roleIsLayoutOnlyView = useShape && !node.shape->hasOtherKeys
       ? node.shape->layoutOnly
       : isLayoutOnlyView(roles.has(LoomComponentTable::Box), node.props);
-  // `collapsableChildren={false}` keeps the children's views (Fabric's ChildrenFormStackingContext).
-  // Read with one prop lookup, no ViewProps parse: this runs for every node on every props change.
-  const auto* collapsableChildren =
-      node.props.get(LoomKey::CollapsableChildren);
-  const bool collapsableChildrenFalse = collapsableChildren != nullptr &&
-      collapsableChildren->isBool() && !collapsableChildren->asBool();
-  if (collapsableChildrenFalse != node.roleCollapsableChildrenFalse) {
-    node.roleCollapsableChildrenFalse = collapsableChildrenFalse;
-    node.roleCollapsableChildrenFlipped = true;
-    node.childrenDirty = true;
-    if (auto* parent = find(node.parent); parent != nullptr) {
-      parent->childrenDirty = true;
-    }
-  }
+  refreshChildrenStackingContext(node);
   // `display: contents` boxes no view of its own: Fabric force-flattens it
   // (ShadowNodeTraits::ForceFlattenView), and a host view for it would be a 0x0 parent that
   // Android routes no touches through. A component whose ShadowNode clears that trait keeps its
@@ -1434,6 +1421,26 @@ void LoomRenderer::refreshStackingRoles(Node& node) {
     node.roleFormsStackingContext = formsStackingContext(parseViewProps(node.props));
   }
   node.roleStackingValid = true;
+}
+
+void LoomRenderer::refreshChildrenStackingContext(Node& node) {
+  // Fabric's ChildrenFormStackingContext: set by `collapsableChildren={false}`, or by the
+  // component's own ShadowNode (Expo views set it in their constructor). The prop is read with
+  // one lookup, no ViewProps parse: this runs for every node on every props change.
+  const auto* collapsableChildren = node.props.get(LoomKey::CollapsableChildren);
+  const auto* compat = node.compatNode();
+  const bool keeps = (collapsableChildren != nullptr && collapsableChildren->isBool() &&
+                      !collapsableChildren->asBool()) ||
+      (compat != nullptr &&
+       compat->shadowNode().getTraits().check(ShadowNodeTraits::Trait::ChildrenFormStackingContext));
+  if (keeps != node.roleCollapsableChildrenFalse) {
+    node.roleCollapsableChildrenFalse = keeps;
+    node.roleCollapsableChildrenFlipped = true;
+    node.childrenDirty = true;
+    if (auto* parent = find(node.parent); parent != nullptr) {
+      parent->childrenDirty = true;
+    }
+  }
 }
 
 bool LoomRenderer::hoistsChildrenUnder(Node& parent, Node& child) {

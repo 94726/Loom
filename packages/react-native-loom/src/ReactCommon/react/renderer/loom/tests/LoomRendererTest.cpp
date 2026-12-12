@@ -6336,7 +6336,6 @@ TEST(LoomApiTypedValues, ASourceHoldsAnyValueAndExpressionsReadObserveAndBindIt)
   dropped.reset();
 }
 
-} // namespace facebook::react
 
 TEST(LoomRendererTest, OnlyReactNativeTextInputsHaveTheTextInputRole) {
   for (const char* name : {"TextInput", "AndroidTextInput", "RCTSinglelineTextInputView", "RCTMultilineTextInputView"}) {
@@ -6346,3 +6345,62 @@ TEST(LoomRendererTest, OnlyReactNativeTextInputsHaveTheTextInputRole) {
     EXPECT_FALSE(LoomComponentTable::isTextInput(name)) << name;
   }
 }
+
+namespace {
+
+// Sets ChildrenFormStackingContext in its constructor rather than from a prop, as Expo's views do.
+inline constexpr char kStackingChildrenName[] = "LoomTestStackingChildren";
+class StackingChildrenShadowNode final
+    : public ConcreteViewShadowNode<kStackingChildrenName, ViewProps, ViewEventEmitter> {
+ public:
+  StackingChildrenShadowNode(
+      const ShadowNodeFragment& fragment,
+      const ShadowNodeFamily::Shared& family,
+      ShadowNodeTraits traits)
+      : ConcreteViewShadowNode(fragment, family, traits) {
+    traits_.set(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+  }
+  StackingChildrenShadowNode(const ShadowNode& source, const ShadowNodeFragment& fragment)
+      : ConcreteViewShadowNode(source, fragment) {
+    traits_.set(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+  }
+};
+using StackingChildrenDescriptor = ConcreteComponentDescriptor<StackingChildrenShadowNode>;
+
+} // namespace
+
+TEST(LoomRendererTest, ChildrenKeepTheirViewsUnderAComponentWhoseShadowNodeFormsTheirStackingContext) {
+  auto contextContainer = std::make_shared<ContextContainer>();
+  ComponentDescriptorProviderRegistry providerRegistry{};
+  providerRegistry.add(concreteComponentDescriptorProvider<StackingChildrenDescriptor>());
+  std::shared_ptr<const ComponentDescriptorRegistry> registry =
+      providerRegistry.createComponentDescriptorRegistry(ComponentDescriptorParameters{
+          .eventDispatcher = EventDispatcher::Shared{},
+          .contextContainer = contextContainer,
+          .flavor = nullptr});
+  contextContainer->insert(
+      "ComponentDescriptorRegistry_DO_NOT_USE_PRETTY_PLEASE",
+      std::weak_ptr<const ComponentDescriptorRegistry>(registry));
+
+  std::vector<Tag> created;
+  auto operations = testOperations();
+  operations.applyBatch = [&created](SurfaceId, LoomMountBatch batch) {
+    for (const auto& operation : batch.operations) {
+      if (const auto* create = std::get_if<DirectCreateOperation>(&operation)) {
+        created.push_back(create->tag);
+      }
+    }
+  };
+  LoomRenderer renderer(1, std::move(operations));
+  renderer.setCompat(std::make_shared<LoomCompat>(contextContainer));
+  makeRoot(renderer);
+  renderer.createNode(2, kStackingChildrenName, folly::dynamic::object("width", 100.0)("height", 100.0));
+  renderer.createNode(3, "RCTView", folly::dynamic::object("flexDirection", "row")("width", 50.0));
+  renderer.setChildren(2, {3});
+  renderer.completeRoot(1, {2});
+
+  EXPECT_NE(std::find(created.begin(), created.end(), 3), created.end())
+      << "a layout-only child of the component keeps its view, as in Fabric";
+}
+
+} // namespace facebook::react

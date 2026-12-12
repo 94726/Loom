@@ -1899,6 +1899,8 @@ class LoomRenderer final {
    * clears that.
    */
   void refreshRoleFlags(Node& node);
+  /** Updates `roleCollapsableChildrenFalse` from the props and the compat node's traits. */
+  void refreshChildrenStackingContext(Node& node);
   /** Parses the stacking traits behind `roleStackingValid` when stale. */
   void refreshStackingRoles(Node& node);
   /**
