@@ -25,7 +25,14 @@ describe('diffData', () => {
   it('keeps the suffix and prefix apart when every key is unchanged and only the last item keeps its identity', () => {
     const old = make('a', 'b', 'c');
     const next = [{id: 'a'}, {id: 'b'}, old[2]];
-    expect(diffData(old, ['a', 'b', 'c'], next, keyOf)).toEqual({start: 3, deleteCount: 0, keys: [], maybeChanged: [0, 1, 2]});
+    expect(diffData(old, ['a', 'b', 'c'], next, keyOf)).toEqual({start: 2, deleteCount: 0, keys: [], maybeChanged: [0, 1]});
+  });
+
+  it('checks only the changed item when the rest of a long list keeps its identity', () => {
+    const old = make(...Array.from({length: 1000}, (_, i) => `k${i}`));
+    const next = [{id: 'k0'}, ...old.slice(1)];
+    const splice = diffData(old, old.map(item => item.id), next, keyOf);
+    expect(splice?.maybeChanged).toEqual([0]);
   });
 
   it('finds a prepend by identity', () => {

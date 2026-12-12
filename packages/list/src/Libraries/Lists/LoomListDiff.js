@@ -81,7 +81,8 @@ function diffData<T>(
   const maybeChanged: Array<number> = [];
   // Identity missed somewhere in the middle: continue by key from both ends.
   let keyPrefix = prefix;
-  while (keyPrefix < limit && keyOf(next[keyPrefix], keyPrefix) === previousKeys[keyPrefix]) {
+  // Up to the identical suffix: its items are unchanged and need no field check.
+  while (keyPrefix < limit - suffix && keyOf(next[keyPrefix], keyPrefix) === previousKeys[keyPrefix]) {
     maybeChanged.push(keyPrefix);
     keyPrefix++;
   }
