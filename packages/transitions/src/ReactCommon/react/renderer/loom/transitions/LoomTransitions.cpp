@@ -728,6 +728,12 @@ void LoomTransitions::processBatch(SurfaceId surfaceId, loom::MountBatch& batch,
     return;
   }
   std::lock_guard<std::mutex> lock(mutex_);
+  if (surfaces_.size() > 1 && host_.isSurfaceActive) {
+    // A stopped surface's frames go with the next batch of another: `frame` only runs while something animates.
+    for (auto it = surfaces_.begin(); it != surfaces_.end();) {
+      it = it->first != surfaceId && !host_.isSurfaceActive(it->first) ? surfaces_.erase(it) : std::next(it);
+    }
+  }
   const double now = nowSeconds();
   bool started = false;
   if (nextArmed) {
