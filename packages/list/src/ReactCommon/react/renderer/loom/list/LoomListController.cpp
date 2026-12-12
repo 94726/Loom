@@ -173,7 +173,7 @@ uint64_t ListInbox::cellKey(Tag tag, uint32_t slot) {
     return 0;
   }
   const auto state = find(tag);
-  return state == nullptr ? 0 : state->cellKeys[slot].load(std::memory_order_acquire);
+  return state == nullptr ? 0 : state->loadCellKey(slot);
 }
 
 namespace {
@@ -716,7 +716,7 @@ EvalContext ListController::contextFor(Key key, int64_t index, const Cell* cell)
 
 void ListController::publishCellKey(uint32_t slot, Key key) {
   if (slot < kMaxCells) {
-    host_->cellKeys[slot].store(key, std::memory_order_release);
+    host_->storeCellKey(slot, key);
   }
 }
 

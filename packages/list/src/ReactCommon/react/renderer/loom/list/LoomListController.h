@@ -67,7 +67,36 @@ struct HostState {
    * The item key each cell shows, by cell slot: written by the worker on every bind, read by JS before
    * an event reaches a cell (the catch-up render). 0 while a cell shows nothing.
    */
-  std::array<std::atomic<uint64_t>, kMaxCells> cellKeys{};
+  static constexpr size_t kInlineCellKeys = 64;
+  std::array<std::atomic<uint64_t>, kInlineCellKeys> cellKeys{};
+  /** Slots from `kInlineCellKeys` up, allocated by the first bind that reaches them. */
+  std::atomic<std::atomic<uint64_t>*> overflowCellKeys{nullptr};
+  uint64_t loadCellKey(uint32_t slot) const {
+    if (slot < kInlineCellKeys) {
+      return cellKeys[slot].load(std::memory_order_acquire);
+    }
+    const auto* overflow = overflowCellKeys.load(std::memory_order_acquire);
+    return overflow == nullptr ? 0 : overflow[slot - kInlineCellKeys].load(std::memory_order_acquire);
+  }
+  /** Worker only. */
+  void storeCellKey(uint32_t slot, uint64_t key) {
+    if (slot < kInlineCellKeys) {
+      cellKeys[slot].store(key, std::memory_order_release);
+      return;
+    }
+    auto* overflow = overflowCellKeys.load(std::memory_order_relaxed);
+    if (overflow == nullptr) {
+      if (key == 0) {
+        return;
+      }
+      overflow = new std::atomic<uint64_t>[kMaxCells - kInlineCellKeys]();
+      overflowCellKeys.store(overflow, std::memory_order_release);
+    }
+    overflow[slot - kInlineCellKeys].store(key, std::memory_order_release);
+  }
+  ~HostState() {
+    delete[] overflowCellKeys.load(std::memory_order_relaxed);
+  }
   /** The drag group (0: none) and the instance id JS gave this list: rows move between lists of one group. */
   std::atomic<int> group{0};
   std::atomic<int> instance{0};
