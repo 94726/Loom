@@ -36,7 +36,8 @@ class LoomViewTransitions {
     std::vector<Entry> next;
     bool ready{false};
     bool mounted{false};
-    /** What the platform captured before the batch (snapshots, frames). */
+    bool captureDone{false};
+    /** What the platform captured before the batch (snapshots, frames); null when it captured nothing. */
     std::shared_ptr<void> captured;
   };
 
