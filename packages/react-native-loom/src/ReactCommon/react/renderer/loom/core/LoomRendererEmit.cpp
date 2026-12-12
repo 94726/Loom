@@ -112,14 +112,21 @@ void LoomRenderer::emitCreate(Node& node) {
       stateUpdates_.push_back(node.tag);
     }
   }
+  if (node.layoutOnlyNode) {
+    // Flattened: it has no view, accessibility, events or commands, so the host never hears of it. Its first create is
+    // the one it gets if a prop later makes it form a view.
+    node.replacesHostTagThisCommit = false;
+    node.propsDirty = false;
+    return;
+  }
   pendingOperations_.append(DirectCreateOperation{
       node.tag,
-      !node.virtualNode && !node.layoutOnlyNode,
+      !node.virtualNode,
       node.componentName,
-      node.layoutOnlyNode ? LoomProps() : node.props,
+      node.props,
       currentCompatProps(node)});
   node.hostCreated = true;
-  node.hostLayoutable = !node.virtualNode && !node.layoutOnlyNode;
+  node.hostLayoutable = !node.virtualNode;
   node.createdThisCommit = true;
   node.replacesHostTagThisCommit = false;
   node.propsDirty = false;
