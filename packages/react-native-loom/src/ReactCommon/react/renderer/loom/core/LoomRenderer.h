@@ -1217,6 +1217,10 @@ class LoomRenderer final {
           defaultTextAttributesShared()};
       /** Paragraph attributes; only filled for text roots. */
       ParagraphAttributes paragraphAttributes{};
+      /** Bumped when `paragraphAttributes` changes; the measured and prepared records hold the one they saw. */
+      uint32_t paragraphGeneration{1};
+      uint32_t measuredParagraphGeneration{0};
+      uint32_t preparedParagraphGeneration{0};
       /**
        * The styled strings below are shared and immutable: one text change
        * builds one `AttributedString` and every user (measurement, the measured
@@ -1235,9 +1239,12 @@ class LoomRenderer final {
        * The inline views of this paragraph (nodes that are not text), in fragment order, the index of each one's
        * fragment in `attributedString`, and the sizes the fragments currently carry. Empty for plain text.
        */
-      std::vector<Tag> attachmentTags;
-      std::vector<uint32_t> attachmentFragments;
-      std::vector<Size> attachmentSizes;
+      struct AttachmentData {
+        std::vector<Tag> tags;
+        std::vector<uint32_t> fragments;
+        std::vector<Size> sizes;
+      };
+      std::unique_ptr<AttachmentData> attachments;
       /** Frames the platform text layout reported for those attachments; null for plain text. */
       LoomTextAttachments latestAttachments() const {
         return latestMeasurement().attachments;
@@ -1257,10 +1264,8 @@ class LoomRenderer final {
       /** Text attributes used to key Yoga measurement; paint-only fields are
        * ignored. */
       SharedString measuredAttributedString;
-      ParagraphAttributes measuredParagraphAttributes{};
       /** Full attributes represented by the latest entry's prepared layout. */
       SharedString preparedAttributedString;
-      ParagraphAttributes preparedParagraphAttributes{};
       /**
        * Recent measurements of the same content under other constraints.
        *

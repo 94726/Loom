@@ -587,7 +587,7 @@ void LoomRenderer::collectLayoutNodes(
   // paragraphs are not forced, so they take the same path as before.
   // A LeafYogaNode component's children are detached roots too: its own new layout says nothing about theirs.
   const bool force = forceDescend || node.roleCompatLeaf || node.customLayout ||
-      (node.textRoot && node.text && !node.text->attachmentTags.empty());
+      (node.textRoot && node.text && node.text->attachments);
   for (const Tag childTag : node.children) {
     auto* child = find(childTag);
     if (child == nullptr) {

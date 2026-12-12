@@ -1206,7 +1206,7 @@ void LoomRenderer::flush() {
             text.hasTextMeasurementCache &&
             sameTextMeasurementContent(
                 text.measuredAttributedString, text.attributedString) &&
-            text.measuredParagraphAttributes == text.paragraphAttributes &&
+            text.measuredParagraphGeneration == text.paragraphGeneration &&
             std::abs(
                 text.latestMeasurement().pointScaleFactor - pointScaleFactor_) <=
                 0.0001f;
@@ -1214,7 +1214,7 @@ void LoomRenderer::flush() {
             candidate.preparedLayout &&
             samePreparedTextContent(text.preparedAttributedString,
                                     text.attributedString) &&
-            text.preparedParagraphAttributes == text.paragraphAttributes;
+            text.preparedParagraphGeneration == text.paragraphGeneration;
         if (measurementMatchesCurrentText && preparedMatchesCurrentText &&
             std::abs(candidate.size.width - expectedWidth) <= layoutEpsilon &&
             std::abs(candidate.size.height - expectedHeight) <= layoutEpsilon) {
@@ -1266,7 +1266,7 @@ void LoomRenderer::flush() {
             auto& textMutable = node->ensureText();
             textMutable.latestMeasurement().setPrepared(preparedState);
             textMutable.preparedAttributedString = text.attributedString;
-            textMutable.preparedParagraphAttributes = text.paragraphAttributes;
+            textMutable.preparedParagraphGeneration = text.paragraphGeneration;
 #if LOOM_PROFILE
             ++profilePreparedTextStateCount_;
 #endif
@@ -1307,6 +1307,15 @@ void LoomRenderer::flush() {
       }
       update.prepared = std::move(preparedState);
       operations_.updateState(std::move(update));
+      if (node->text) {
+        // Only the layout the host mounts stays pinned; the other constraint pairs keep their metrics for Yoga.
+        auto& retained = *node->text;
+        for (size_t index = 0; index < retained.recentTextMeasurementCount_; ++index) {
+          if (index != retained.latestTextMeasurement_) {
+            retained.recentTextMeasurements_[index].preparedLayout.reset();
+          }
+        }
+      }
 #if LOOM_PROFILE
       profileStateUpdateNanoseconds_ += static_cast<uint64_t>(
           std::chrono::duration_cast<std::chrono::nanoseconds>(
