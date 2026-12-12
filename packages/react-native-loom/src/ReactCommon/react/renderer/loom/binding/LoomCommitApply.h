@@ -23,16 +23,11 @@ struct SurfaceState {
    * The flattened style React last committed to each node, never changed by
    * `setNativeProps`, Native Animated or Reanimated. A commit's style is
    * compared against this, so a re-render with an equal style applies nothing
-   * and leaves an imperative or animated value in place. Entries hold the
-   * converted raw value (before any native processing).
+   * and leaves an imperative or animated value in place. Values are the
+   * converted raw values (before any native processing); a node whose style is
+   * one registered style shares that style's compiled props.
    */
-  std::unordered_map<Tag, std::vector<Entry>> styleBaseline;
-  // Scratch for the style merge: per key ID, the position in the merged list.
-  std::vector<uint32_t> mergedSlot;
-  std::vector<uint32_t> mergedStamp;
-  std::vector<uint32_t> baselineSlot;
-  std::vector<uint32_t> baselineStamp;
-  uint32_t stamp{0};
+  TagMap<LoomProps> styleBaseline;
   /** The surface's library state and its way back to the commit thread (created by the binding). */
   std::shared_ptr<LoomLibrarySurface> libraries;
 };

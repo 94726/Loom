@@ -59,111 +59,70 @@ void finishProps(LoomProps& props) {
   entries.erase(entries.begin() + write, entries.end());
 }
 
-bool sameValue(const Entry& a, const Entry& b) {
-  if (a.kind != b.kind) {
-    return false;
-  }
-  switch (a.kind) {
-    case Kind::Number:
-    case Kind::String:
-      return a.number == b.number;
-    case Kind::True:
-    case Kind::False:
-    case Kind::Reset:
-      return true;
-    case Kind::Side:
-      return a.value.identical(b.value) || a.value == b.value;
-    case Kind::StyleRef:
-      break;
-  }
-  return false;
+bool validKey(const Entry& entry) {
+  return entry.kind == Kind::StyleRef || entry.propKey != 0;
 }
 
-void ensureScratch(SurfaceState& state, size_t keyCount) {
-  if (state.mergedSlot.size() < keyCount) {
-    state.mergedSlot.resize(keyCount, 0);
-    state.mergedStamp.resize(keyCount, 0);
-    state.baselineSlot.resize(keyCount, 0);
-    state.baselineStamp.resize(keyCount, 0);
-  }
-}
-
-/** One layer entry into the merged list: the last layer that has a key wins, `Reset` removes it. */
-void mergeLayer(
-    SurfaceState& state,
-    const Entry& entry,
-    std::vector<Entry>& merged) {
+/** Appends one style layer entry in layer order: a nested style's compiled entries, a reset as null. */
+void appendLayer(const Entry& entry, LoomProps::Entries& out) {
   if (entry.kind == Kind::StyleRef) {
     if (entry.style != nullptr) {
-      for (const auto& inner : entry.style->entries) {
-        mergeLayer(state, inner, merged);
-      }
+      out.insert(out.end(), entry.style->compiled.begin(), entry.style->compiled.end());
     }
     return;
   }
-  if (entry.key >= state.mergedSlot.size()) {
+  if (entry.propKey == 0) {
     return;
   }
-  if (state.mergedStamp[entry.key] == state.stamp) {
-    merged[state.mergedSlot[entry.key]] = entry;
-  } else {
-    state.mergedStamp[entry.key] = state.stamp;
-    state.mergedSlot[entry.key] = static_cast<uint32_t>(merged.size());
-    merged.push_back(entry);
-  }
+  out.push_back(LoomPropEntry{entry.propKey, entry.kind == Kind::Reset ? LoomValue() : toValue(entry)});
 }
 
-/** The style section as one flattened list, in the order keys first appeared. */
-std::vector<Entry> mergeStyle(
-    size_t keyCount,
-    SurfaceState& state,
-    const Entry* layers,
-    size_t count) {
+/** The style section as one list: the last layer that has a key wins and a reset removes it. */
+LoomProps styleOf(const Entry* layers, size_t count) {
   LOOM_TRACE("loomCommit.apply.styleMerge");
-  ensureScratch(state, keyCount);
-  ++state.stamp;
-  std::vector<Entry> merged;
-  merged.reserve(count);
-  for (size_t i = 0; i < count; i++) {
-    mergeLayer(state, layers[i], merged);
+  if (count == 1 && layers[0].kind == Kind::StyleRef) {
+    if (layers[0].style == nullptr) {
+      return LoomProps();
+    }
+    if (!layers[0].style->hasReset) {
+      return layers[0].style->compiled; // shared: no copy, no merge
+    }
   }
-  merged.erase(
-      std::remove_if(
-          merged.begin(),
-          merged.end(),
-          [](const Entry& entry) { return entry.kind == Kind::Reset; }),
-      merged.end());
+  LoomProps merged;
+  auto& out = merged.mutableEntries();
+  for (size_t i = 0; i < count; i++) {
+    appendLayer(layers[i], out);
+  }
+  finishProps(merged);
+  auto& entries = merged.mutableEntries();
+  entries.erase(
+      std::remove_if(entries.begin(), entries.end(), [](const LoomPropEntry& entry) { return entry.value.isNull(); }),
+      entries.end());
   return merged;
 }
 
-/** Writes into `patch` what changed from `baseline` to `merged`, and a reset for what is gone. */
-void diffStyle(
-    SurfaceState& state,
-    const std::vector<Entry>& merged,
-    const std::vector<Entry>& baseline,
-    LoomProps& patch) {
+/** Writes into `patch` what changed from `baseline` to `style`, and a reset for what is gone. Both sorted by key. */
+void diffStyle(const LoomProps& style, const LoomProps& baseline, LoomProps& patch) {
   LOOM_TRACE("loomCommit.apply.styleDiff");
-  ++state.stamp;
-  for (size_t i = 0; i < baseline.size(); i++) {
-    state.baselineStamp[baseline[i].key] = state.stamp;
-    state.baselineSlot[baseline[i].key] = static_cast<uint32_t>(i);
-  }
-  for (const auto& entry : merged) {
-    const bool known = state.baselineStamp[entry.key] == state.stamp;
-    if (!known || !sameValue(entry, baseline[state.baselineSlot[entry.key]])) {
-      patch.mutableEntries().push_back(LoomPropEntry{entry.propKey, toValue(entry)});
+  auto& out = patch.mutableEntries();
+  const auto* next = style.begin();
+  const auto* nextEnd = style.end();
+  const auto* prev = baseline.begin();
+  const auto* prevEnd = baseline.end();
+  while (next != nextEnd || prev != prevEnd) {
+    if (prev == prevEnd || (next != nextEnd && next->key < prev->key)) {
+      out.push_back(*next++);
+    } else if (next == nextEnd || prev->key < next->key) {
+      out.push_back(LoomPropEntry{prev->key, LoomValue()});
+      ++prev;
+    } else {
+      if (!next->value.identical(prev->value) && next->value != prev->value) {
+        out.push_back(*next);
+      }
+      ++next;
+      ++prev;
     }
-    state.mergedStamp[entry.key] = state.stamp; // present in the new style
   }
-  for (const auto& entry : baseline) {
-    if (state.mergedStamp[entry.key] != state.stamp) {
-      patch.mutableEntries().push_back(LoomPropEntry{entry.propKey, LoomValue()});
-    }
-  }
-}
-
-bool validKey(const Entry& entry) {
-  return entry.kind == Kind::StyleRef || entry.propKey != 0;
 }
 
 /** The props of a `CREATE`: its top-level entries, then its style over them. */
@@ -171,27 +130,34 @@ LoomProps createProps(
     SurfaceState& state,
     const Commit& commit,
     const Op& op) {
+  const auto* entries = commit.entries.data() + op.propsBegin;
+  uint32_t topLevel = 0;
+  for (uint32_t i = 0; i < op.propsCount; i++) {
+    if (entries[i].kind != Kind::Reset && validKey(entries[i])) {
+      topLevel++;
+    }
+  }
+  LoomProps style;
+  if (op.styleCount > 0) {
+    style = styleOf(commit.entries.data() + op.styleBegin, static_cast<size_t>(op.styleCount));
+  }
+  if (topLevel == 0) {
+    if (!style.empty()) {
+      state.styleBaseline[op.tag] = style;
+    }
+    return style; // the node's props are its style: one shared list
+  }
   LoomProps props;
   auto& out = props.mutableEntries();
-  out.reserve(op.propsCount + std::max(op.styleCount, 0));
-  const auto* entries = commit.entries.data() + op.propsBegin;
+  out.reserve(topLevel + style.size());
   for (uint32_t i = 0; i < op.propsCount; i++) {
     if (entries[i].kind != Kind::Reset && validKey(entries[i])) {
       out.push_back(LoomPropEntry{entries[i].propKey, toValue(entries[i])});
     }
   }
-  if (op.styleCount > 0) {
-    auto merged = mergeStyle(
-        commit.keyCount,
-        state,
-        commit.entries.data() + op.styleBegin,
-        static_cast<size_t>(op.styleCount));
-    for (const auto& entry : merged) {
-      out.push_back(LoomPropEntry{entry.propKey, toValue(entry)});
-    }
-    if (!merged.empty()) {
-      state.styleBaseline[op.tag] = std::move(merged);
-    }
+  out.insert(out.end(), style.begin(), style.end());
+  if (!style.empty()) {
+    state.styleBaseline[op.tag] = std::move(style);
   }
   finishProps(props);
   return props;
@@ -218,49 +184,37 @@ LoomProps updatePatch(
       if (entry.propKey == 0) {
         continue;
       }
-      const auto found = std::find_if(baseline.begin(), baseline.end(), [&](const Entry& existing) {
-        return existing.key == entry.key;
-      });
       if (entry.kind == Kind::Reset) {
         patch.mutableEntries().push_back(LoomPropEntry{entry.propKey, LoomValue()});
-        if (found != baseline.end()) {
-          baseline.erase(found);
-        }
+        baseline.erase(entry.propKey);
       } else {
-        patch.mutableEntries().push_back(LoomPropEntry{entry.propKey, toValue(entry)});
-        if (found != baseline.end()) {
-          *found = entry;
-        } else {
-          baseline.push_back(entry);
-        }
+        auto value = toValue(entry);
+        patch.mutableEntries().push_back(LoomPropEntry{entry.propKey, value});
+        baseline.set(entry.propKey, std::move(value));
       }
     }
     if (baseline.empty()) {
       state.styleBaseline.erase(op.tag);
     }
   } else if (op.styleCount >= 0) {
-    std::vector<Entry> merged;
+    LoomProps style;
     if (op.styleCount > 0) {
-      merged = mergeStyle(
-          commit.keyCount,
-          state,
-          commit.entries.data() + op.styleBegin,
-          static_cast<size_t>(op.styleCount));
+      style = styleOf(commit.entries.data() + op.styleBegin, static_cast<size_t>(op.styleCount));
     }
-    ensureScratch(state, commit.keyCount);
-    auto baseline = state.styleBaseline.find(op.tag);
-    static const std::vector<Entry> kNone;
-    diffStyle(
-        state,
-        merged,
-        baseline != state.styleBaseline.end() ? baseline->second : kNone,
-        patch);
-    if (merged.empty()) {
+    const auto baseline = state.styleBaseline.find(op.tag);
+    if (baseline == state.styleBaseline.end()) {
+      diffStyle(style, LoomProps(), patch);
+    } else if (!baseline->second.sharesWith(style)) {
+      diffStyle(style, baseline->second, patch);
+    }
+    if (style.empty()) {
       if (baseline != state.styleBaseline.end()) {
         state.styleBaseline.erase(baseline);
       }
+    } else if (baseline == state.styleBaseline.end()) {
+      state.styleBaseline.emplace(op.tag, std::move(style));
     } else {
-      state.styleBaseline[op.tag] = std::move(merged);
+      baseline->second = std::move(style);
     }
   }
   finishProps(patch);
@@ -364,6 +318,23 @@ struct StageTimer {
 };
 
 } // namespace
+
+void compileStyle(StyleDefinition& style) {
+  LoomProps compiled;
+  for (const auto& entry : style.entries) {
+    appendLayer(entry, compiled.mutableEntries());
+  }
+  finishProps(compiled);
+  style.hasReset = false;
+  for (const auto& entry : compiled) {
+    if (entry.value.isNull()) {
+      style.hasReset = true;
+      break;
+    }
+  }
+  style.compiled = compiled.empty() ? LoomProps() : std::move(compiled);
+}
+
 
 void applyCommit(
     LoomRenderer& renderer,

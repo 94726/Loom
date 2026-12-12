@@ -121,7 +121,17 @@ struct TypeInfo {
 /** A registered style: parsed once, shared by every node that refers to it, immutable. */
 struct StyleDefinition {
   std::vector<Entry> entries;
+  /**
+   * The entries flattened once: sorted by key, nested styles resolved, the last entry of a key winning. A reset is a
+   * null value (it still removes the key from a style layered under this one); `hasReset` says one is there. Shared
+   * by every node whose style is just this one.
+   */
+  LoomProps compiled;
+  bool hasReset{false};
 };
+
+/** Fills `compiled` from `entries`; the styles a style refers to are compiled already. */
+void compileStyle(StyleDefinition& style);
 
 /** One node of a template, in preorder. Node `i` of an instance gets the tag `baseTag + 2 * i`. */
 struct TemplateNode {
