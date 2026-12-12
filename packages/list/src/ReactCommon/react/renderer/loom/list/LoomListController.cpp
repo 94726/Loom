@@ -1428,6 +1428,9 @@ void ListController::requestCells(loom::NodeTree& renderer) {
     if (want <= asked) {
       continue;
     }
+    if (liveCells + asked >= kMaxCells) {
+      continue; // unsigned: the difference below would wrap past the cap
+    }
     const uint32_t count = std::min<uint32_t>(want - asked, static_cast<uint32_t>(kMaxCells - liveCells - asked));
     if (count == 0) {
       continue;
