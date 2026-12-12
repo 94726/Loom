@@ -14,7 +14,7 @@ jest.mock('../LoomBuffer', () => ({
   sideIndex: value => value,
   writeUpdate: jest.fn(),
   writeOp: jest.fn(),
-  hasOps: () => false,
+  hasOps: () => false, switchRoot: () => {}, currentRoot: () => 0,
   commit: jest.fn(),
   styleTable: {attrs: {opacity: 1, backgroundColor: 2, width: 3, transform: 4, shadowOffset: 5}, process: {}},
   processValue: (process, value) => process(value),
