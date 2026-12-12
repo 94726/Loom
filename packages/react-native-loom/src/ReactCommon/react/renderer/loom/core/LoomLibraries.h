@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -29,6 +30,8 @@ struct LoomLibrarySurface : std::enable_shared_from_this<LoomLibrarySurface> {
   std::unordered_map<std::string, std::shared_ptr<void>> state;
   LoomRenderer* hookedRenderer{nullptr};
   bool started{false};
+  /** Held while a library runs on this surface's tree, so a stop never tears the state down under it. */
+  std::recursive_mutex mutex;
 };
 
 /** What the library props did to one node: the keys each prop emitted, and which emitted keys the node still owns. */

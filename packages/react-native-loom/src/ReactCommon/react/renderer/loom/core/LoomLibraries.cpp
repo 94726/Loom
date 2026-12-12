@@ -559,7 +559,11 @@ class RendererTreeAccess final : public loom::internal::NodeTreeAccess {
       }
       surface->submit([weak, task = std::move(task)] {
         const auto surface = weak.lock();
-        if (surface == nullptr || surface->renderer == nullptr) {
+        if (surface == nullptr) {
+          return;
+        }
+        std::lock_guard guard(surface->mutex);
+        if (surface->renderer == nullptr) {
           return;
         }
         RendererTreeAccess access(*surface, *surface->renderer);
@@ -653,6 +657,7 @@ void runPhase(
   if (current == nullptr || !current->wantsPhase[phaseIndex(phase)]) {
     return;
   }
+  std::lock_guard guard(surface.mutex);
   static const LoomCommitChanges kNone;
   const auto* changes = renderer.libraryChanges();
   const auto& recorded = changes != nullptr ? *changes : kNone;
@@ -708,6 +713,7 @@ void LoomLibraries::deliver(
   if (current == nullptr || index < 0 || static_cast<size_t>(index) >= current->channels.size()) {
     return;
   }
+  std::lock_guard guard(surface.mutex);
   RendererTreeAccess access(surface, renderer);
   loom::NodeTree tree(access);
   current->channels[static_cast<size_t>(index)](tree, message);
@@ -725,6 +731,7 @@ void LoomLibraries::deliverAll(
     return;
   }
   std::vector<int> touched;
+  std::lock_guard guard(surface.mutex);
   {
     RendererTreeAccess access(surface, renderer);
     loom::NodeTree tree(access);
@@ -745,6 +752,7 @@ void LoomLibraries::withTree(
     LoomLibrarySurface& surface,
     LoomRenderer& renderer,
     const std::function<void(loom::NodeTree&)>& work) {
+  std::lock_guard guard(surface.mutex);
   RendererTreeAccess access(surface, renderer);
   loom::NodeTree tree(access);
   work(tree);
@@ -787,6 +795,7 @@ void LoomLibraries::attach(LoomLibrarySurface& surface, LoomRenderer& renderer) 
 }
 
 void LoomLibraries::detach(LoomLibrarySurface& surface) {
+  std::lock_guard guard(surface.mutex);
   if (surface.renderer != nullptr && surface.started) {
     runPhase(loom::CommitPhase::SurfaceStopped, surface, *surface.renderer);
   }
