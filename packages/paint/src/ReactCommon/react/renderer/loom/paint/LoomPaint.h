@@ -131,6 +131,7 @@ class LoomPaint {
   // JavaScript (any thread).
   /** Evaluates `program` at `width` by `height` with no view (touch idle, source values as they are now). */
   bool evaluate(const folly::dynamic& program, double width, double height, double nowSeconds, std::vector<float>& out);
+  /** `width` by `height` in points: the platform adds the bleed and applies `scale` to get the pixels. */
   void exportImage(
       std::vector<float> frame,
       int width,
