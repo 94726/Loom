@@ -2022,6 +2022,13 @@ class LoomRenderer final {
   YGConfigRef strictYogaConfig_{nullptr};
   float pointScaleFactor_{1.0f};
   TagMap<std::unique_ptr<Node>> nodes_;
+  /**
+   * The text roots, readable from any thread: animation and native-props paths ask whether a tag is text while
+   * the worker adds and removes nodes, which `nodes_` cannot serve.
+   */
+  mutable std::mutex textRootsMutex_;
+  std::unordered_set<Tag> textRoots_;
+  void noteTextRoot(Tag tag, bool textRoot);
   /** Host prop paths owned by JS signals (see `bindSignal`). */
   LoomSignalTable signalTable_;
   /** The last replayed tree, waiting for one `takeHydrationMirror` (S5). */

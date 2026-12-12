@@ -259,8 +259,17 @@ LoomComponentTable::Roles LoomRenderer::componentRoles(Tag tag) const {
 }
 
 bool LoomRenderer::isTextNode(Tag tag) const {
-  const auto* node = find(tag);
-  return node != nullptr && node->textRoot;
+  std::lock_guard lock(textRootsMutex_);
+  return textRoots_.count(tag) != 0;
+}
+
+void LoomRenderer::noteTextRoot(Tag tag, bool textRoot) {
+  std::lock_guard lock(textRootsMutex_);
+  if (textRoot) {
+    textRoots_.insert(tag);
+  } else {
+    textRoots_.erase(tag);
+  }
 }
 
 Tag LoomRenderer::parentOf(Tag tag) const {

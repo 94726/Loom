@@ -751,24 +751,30 @@ std::shared_ptr<LoomRenderer> LoomBinding::renderer(SurfaceId surfaceId) {
     LOOM_TRACE("loom.ui.applyBatch");
     // Feature packages (transitions) see the batch before the platform applies it.
     std::vector<std::shared_ptr<void>> hookTokens;
+    // The geometry they read is the renderer's, which the worker may be computing the next commit into: they read
+    // between computes (only when one of them is in use).
     if (LoomMountHooks::active()) {
       const auto liveRenderer = findRenderer(surface);
-      std::optional<RendererGeometry> geometry;
-      if (liveRenderer) {
-        geometry.emplace(*liveRenderer, /*inCommit*/ true);
-      }
-      auto& mountHostRef = mountHost();
-      for (const auto& hook : LoomMountHooks::all()) {
-        hookTokens.push_back(
-            hook.before ? hook.before(mountHostRef, surface, batch, geometry ? &*geometry : nullptr) : nullptr);
-      }
+      worker_->readBetweenComputes([&] {
+        std::optional<RendererGeometry> geometry;
+        if (liveRenderer) {
+          geometry.emplace(*liveRenderer, /*inCommit*/ true);
+        }
+        auto& mountHostRef = mountHost();
+        for (const auto& hook : LoomMountHooks::all()) {
+          hookTokens.push_back(
+              hook.before ? hook.before(mountHostRef, surface, batch, geometry ? &*geometry : nullptr) : nullptr);
+        }
+      });
     }
     // Layout animations (Reanimated adapter): the driver sees the batch the
     // platform is about to mount. Without a driver this is one atomic load.
     if (auto driver = loomLayoutAnimationDriver(surface)) {
       if (auto liveRenderer = findRenderer(surface)) {
-        const RendererGeometry geometry(*liveRenderer, /*inCommit*/ true);
-        driver->processBatch(surface, batch, geometry);
+        worker_->readBetweenComputes([&] {
+          const RendererGeometry geometry(*liveRenderer, /*inCommit*/ true);
+          driver->processBatch(surface, batch, geometry);
+        });
       }
     }
     // `beforeNextFrame` callbacks of this surface, and only this surface, run right before its batch.

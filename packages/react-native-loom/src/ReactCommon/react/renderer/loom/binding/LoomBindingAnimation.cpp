@@ -34,7 +34,7 @@ bool LoomBinding::layoutAnimationFrame(SurfaceId surfaceId) {
         LoomMountBatch batch;
         batch.animationFrame = true;
         const RendererGeometry geometry(*liveRenderer, /*inCommit*/ false);
-        driver->frame(surfaceId, batch, geometry);
+        binding.worker_->readBetweenComputes([&] { driver->frame(surfaceId, batch, geometry); });
         if (batch.operations.empty()) {
           return;
         }
