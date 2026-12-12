@@ -720,6 +720,10 @@ internal class LoomViewApplier(
     }
     // Padding waits for state, as on Fabric: a view's first state may reset it (TextInput clears the theme's).
     val primaryEnd = phaseOffsets?.get(3) ?: instructions.size
+    val sampleCost = applyCostListeners.isNotEmpty()
+    var createdTags = IntArray(64)
+    var createdCount = 0
+    try {
     while (index < primaryEnd) {
       if (!surfaceGenerationIsCurrent()) return
       failingOffset = index
@@ -749,7 +753,8 @@ internal class LoomViewApplier(
           // Pass it through the normal ViewManager creation contract for newly
           // created nodes, then apply any remaining states after the batch.
           val initialState = statesByTag.remove(tag)
-          synchronized(ownershipLock) { directTags.getOrPut(surfaceId) { HashSet() }.add(tag) }
+          if (createdCount == createdTags.size) createdTags = createdTags.copyOf(createdCount * 2)
+          createdTags[createdCount++] = tag
           // Creating a tag whose ViewState is still registered would silently bind
           // the new generation to the previous view, because
           // `SurfaceMountingManager.createView` returns early when a view exists.
@@ -765,7 +770,7 @@ internal class LoomViewApplier(
           // `isLayoutable == false` still registers a view state: the tag keeps
           // its props, event routing, commands and accessibility, it just does
           // not get a view. Such tags are never inserted into a parent.
-          val createStart = System.nanoTime()
+          val createStart = if (sampleCost) System.nanoTime() else 0L
           traced({ "loom.create:$componentName" }) {
             profileTimed(profile, "createView") {
               // A plain RCTView with only the typed keys: one composite background, no setters by
@@ -803,14 +808,16 @@ internal class LoomViewApplier(
               }
             }
           }
-          costCreateUs = noteCost(costCreateUs, createStart)
-          costSamples++
+          if (sampleCost) {
+            costCreateUs = noteCost(costCreateUs, createStart)
+            costSamples++
+          }
         }
         OP_UPDATE_PROPS -> {
           val tag = instructions[index++]
           pendingReplayProps.remove(tag)
           val propsSlot = objectIndex++
-          val patchStart = System.nanoTime()
+          val patchStart = if (sampleCost) System.nanoTime() else 0L
           traced({ "loom.updateProps" }) {
             val javaProps = objects[propsSlot] as ReadableMap?
             if (javaProps == null && propsTable != null && propsTable.has(propsSlot)) {
@@ -820,8 +827,10 @@ internal class LoomViewApplier(
                   tag, javaProps ?: error("Direct props update $tag has no props"))
             }
           }
-          costPatchUs = noteCost(costPatchUs, patchStart)
-          costSamples++
+          if (sampleCost) {
+            costPatchUs = noteCost(costPatchUs, patchStart)
+            costSamples++
+          }
         }
         OP_INSERT -> {
           val parentTag = instructions[index++]
@@ -830,10 +839,12 @@ internal class LoomViewApplier(
           // A replayed view placed in the tree: this batch shows the replay. Creating one is not enough, a big
           // commit sends its creates ahead in a batch of their own (emitEarlyCreates) while it lays out.
           if (tag >= 1_000_000_000) replayBatchApplied = true
-          val attachStart = System.nanoTime()
+          val attachStart = if (sampleCost) System.nanoTime() else 0L
           profileTimed(profile, "insert") { manager.addViewAt(parentTag, tag, position) }
-          costAttachUs = noteCost(costAttachUs, attachStart)
-          costSamples++
+          if (sampleCost) {
+            costAttachUs = noteCost(costAttachUs, attachStart)
+            costSamples++
+          }
         }
         OP_REMOVE -> {
           val parentTag = instructions[index++]
@@ -874,6 +885,14 @@ internal class LoomViewApplier(
           }
         }
         else -> throw IllegalStateException("Unknown direct operation in UI-thread batch")
+      }
+    }
+    } finally {
+      if (createdCount > 0) {
+        synchronized(ownershipLock) {
+          val set = directTags.getOrPut(surfaceId) { HashSet() }
+          for (i in 0 until createdCount) set.add(createdTags[i])
+        }
       }
     }
     for ((reactTag, stateWrapper) in statesByTag) {
