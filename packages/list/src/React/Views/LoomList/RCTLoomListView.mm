@@ -1348,6 +1348,13 @@ void RCTLoomListSetPublishers(RCTLoomListPublishers publishers)
   if (newWindow == nil && _reorderActive) {
     [self endReorder:YES];
   }
+  if (newWindow == nil) {
+    // A display link retains its target: one left running keeps this view alive and ticking after it left the window.
+    [self stopMomentum];
+    _foreignScroll = 0;
+    [_foreignLink invalidate];
+    _foreignLink = nil;
+  }
   if (sLiveLists == nil) {
     sLiveLists = [NSHashTable weakObjectsHashTable];
   }
