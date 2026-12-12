@@ -94,9 +94,14 @@ void LoomBinding::loomCommit(
   if (loomCommitTables_ == nullptr) {
     loomCommitTables_ = std::make_shared<loom_commit::Tables>();
   }
-  auto& surfaceState = loomSurfaceStates_[surface];
-  if (surfaceState == nullptr) {
-    surfaceState = std::make_shared<loom_commit::SurfaceState>();
+  std::shared_ptr<loom_commit::SurfaceState> surfaceState;
+  {
+    std::lock_guard state(stateMutex_);
+    auto& slot = loomSurfaceStates_[surface];
+    if (slot == nullptr) {
+      slot = std::make_shared<loom_commit::SurfaceState>();
+    }
+    surfaceState = slot;
   }
   if (surfaceState->libraries == nullptr) {
     surfaceState->libraries = std::make_shared<LoomLibrarySurface>();

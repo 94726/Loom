@@ -817,7 +817,8 @@ class LoomBinding final : public UIManagerBinding {
   /**
    * The JS renderer's commit buffer (`loomCommit`): what its definitions have
    * defined, and per surface what the apply step keeps between commits. Created
-   * by the first `loomCommit`. JS thread only; the pointees are shared with the
+   * by the first `loomCommit`. `loomCommitTables_` is JS thread only;
+   * `loomSurfaceStates_` is guarded by `stateMutex_`, and its pointees are shared with the
    * job that applies a commit (see LoomCommitApply.h).
    */
   std::shared_ptr<loom_commit::Tables> loomCommitTables_;
