@@ -217,7 +217,8 @@ class LoomHeadlessBindingTest : public ::testing::Test {
     const auto token = Access::tokenFor(*binding_, 1);
     auto child = Access::draft(
         1, token->generation, 11, 2, "View",
-        folly::dynamic::object("width", 100.0)("height", 50.0)("opacity", 1.0));
+        folly::dynamic::object("width", 100.0)("height", 50.0)("opacity", 1.0)(
+            "collapsable", false));
     child->children =
         std::make_shared<std::vector<std::shared_ptr<Access::Draft>>>();
     Access::publish(*binding_, 1, child, token->generation);
@@ -246,7 +247,7 @@ TEST_F(LoomHeadlessBindingTest, CommitReachesTheRegisteredHost) {
       2,
       "View",
       folly::dynamic::object("width", 100.0)("height", 50.0)(
-          "backgroundColor", "red"));
+          "backgroundColor", "red")("collapsable", false));
   child->children =
       std::make_shared<std::vector<std::shared_ptr<Access::Draft>>>();
 

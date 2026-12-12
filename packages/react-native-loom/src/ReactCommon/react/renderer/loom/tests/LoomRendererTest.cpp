@@ -697,7 +697,9 @@ TEST(LoomRendererTest, LayoutConformanceUsesAndroidViewHostName) {
   LoomRenderer renderer(1, std::move(operations));
   makeRoot(renderer);
   renderer.createNode(
-      2, "LayoutConformance", folly::dynamic::object("mode", "strict"));
+      2,
+      "LayoutConformance",
+      folly::dynamic::object("mode", "strict")("collapsable", false));
   renderer.completeRoot(1, {2});
 
   const auto created = std::find_if(
@@ -738,13 +740,13 @@ TEST(
   renderer.setChildren(2, {3});
   renderer.completeRoot(1, {2});
 
-  bool wrapperIsVirtual = false;
+  bool wrapperIsVirtual = true;
   bool childInsertedAtRoot = false;
   bool childHasFlattenedFrame = false;
   for (const auto& operation : batch.operations) {
     if (const auto* create = std::get_if<DirectCreateOperation>(&operation);
         create != nullptr && create->tag == 2) {
-      wrapperIsVirtual = !create->layoutable && create->props.empty();
+      wrapperIsVirtual = false; // a flattened wrapper is never created on the host
     } else if (const auto* insert =
                    std::get_if<DirectInsertOperation>(&operation);
                insert != nullptr && insert->tag == 3) {
@@ -2615,15 +2617,9 @@ TEST(LoomRendererTest, FlattenAndNativeSwitchEmitsDeleteAndCreateForSameTag) {
   for (const auto index : {0u, 1u, 2u}) {
     EXPECT_FALSE(batches[index].requiresTagReplacement);
   }
-  for (const auto index : {1u, 2u}) {
-    const auto [created, deleted] = transitions(batches[index]);
-    EXPECT_TRUE(created) << "transition batch " << index << " has no create";
-    EXPECT_TRUE(deleted) << "transition batch " << index << " has no delete";
-    EXPECT_LT(
-        positionOf<DirectDeleteOperation>(batches[index], 2),
-        positionOf<DirectCreateOperation>(batches[index], 2))
-        << "transition batch " << index << " creates before it deletes";
-  }
+  // Native -> flattened retires the view and flattened -> native creates one: a flattened node has no host entry.
+  EXPECT_EQ(transitions(batches[1]), std::make_pair(false, true));
+  EXPECT_EQ(transitions(batches[2]), std::make_pair(true, false));
 }
 
 TEST(LoomRendererTest, TextMeasurementCacheServesSeveralConstraintPairs) {
@@ -2993,7 +2989,7 @@ TEST(
   renderer.captureRemovedMountedEdges({{1, 0}});
   renderer.completeRoot(1, {});
 
-  EXPECT_EQ(deletedTags(batch), (std::vector<Tag>{3, 2}));
+  EXPECT_EQ(deletedTags(batch), (std::vector<Tag>{3}));
   EXPECT_EQ(
       structureOperations(batch),
       (std::vector<std::tuple<int, int, int, int>>{{3, 1, 3, 0}}));
@@ -4876,10 +4872,11 @@ TEST(LoomRendererTest, HoistingChainsPassThroughNestedNonStackingViews) {
   EXPECT_TRUE(hasStructure(structure, 3, 2, 5));
   EXPECT_TRUE(hasStructure(structure, 3, 2, 6));
   const auto deleted = deletedTags(encodeForTest(batch));
-  for (Tag tag : {3, 4, 5, 6}) {
+  for (Tag tag : {3, 5, 6}) {
     EXPECT_NE(std::find(deleted.begin(), deleted.end(), tag), deleted.end())
         << "tag " << tag;
   }
+  EXPECT_EQ(std::find(deleted.begin(), deleted.end(), 4), deleted.end()) << "the flattened wrapper was never created";
 }
 
 TEST(LoomRendererTest, StackingContextViewsKeepTheirChildren) {
