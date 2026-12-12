@@ -16,6 +16,7 @@ import android.os.Process
 import android.text.Layout
 import androidx.annotation.RequiresApi
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Loom: plain text recorded off the main thread. A paragraph's prepared layout is drawn into a `RenderNode` on a
@@ -26,13 +27,34 @@ import java.util.concurrent.CountDownLatch
 internal class LoomAsyncText private constructor(val layout: Layout) {
   val node = RenderNode("LoomText")
   private val done = CountDownLatch(1)
+  private val state = AtomicInteger(PENDING)
   @Volatile var recorded = false
     private set
 
-  /** Main thread: blocks until the recording is done (its remaining time at most a synchronous draw). */
+  val cancelled: Boolean
+    get() = state.get() == CANCELLED
+
+  /**
+   * Main thread: the recording, when it is ready. A recording the worker has not started is made here instead of
+   * waiting behind the ones queued before it; one the worker is making is waited for (a layout is never drawn on two
+   * threads).
+   */
   fun await() {
-    done.await()
+    if (state.compareAndSet(PENDING, RUNNING)) {
+      record()
+    } else {
+      done.await()
+    }
   }
+
+  /** The recording is no longer wanted: the worker skips it if it has not started. */
+  fun cancel() {
+    if (state.compareAndSet(PENDING, CANCELLED)) {
+      done.countDown()
+    }
+  }
+
+  private fun claim(): Boolean = state.compareAndSet(PENDING, RUNNING)
 
   private fun record() {
     try {
@@ -53,6 +75,10 @@ internal class LoomAsyncText private constructor(val layout: Layout) {
   }
 
   companion object {
+    private const val PENDING = 0
+    private const val RUNNING = 1
+    private const val CANCELLED = 2
+
     val enabled: Boolean by lazy {
       Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && systemProperty("debug.loom.async_text") != "0"
     }
@@ -68,8 +94,12 @@ internal class LoomAsyncText private constructor(val layout: Layout) {
     fun record(layout: Layout, onDone: (LoomAsyncText) -> Unit): LoomAsyncText {
       val recording = LoomAsyncText(layout)
       worker.post {
-        recording.record()
-        main.post { onDone(recording) }
+        if (recording.claim()) {
+          recording.record()
+        }
+        if (!recording.cancelled) {
+          main.post { onDone(recording) }
+        }
       }
       return recording
     }

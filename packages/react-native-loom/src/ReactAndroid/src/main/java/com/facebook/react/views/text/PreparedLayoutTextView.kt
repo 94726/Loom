@@ -94,6 +94,7 @@ internal class PreparedLayoutTextView(context: Context) : ViewGroup(context), Re
 
   @OptIn(UnstableReactNativeAPI::class)
   private fun scheduleAsyncText(value: PreparedLayout?) {
+    asyncPending?.cancel()
     asyncPending = null
     if (!LoomAsyncText.enabled || value == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
       asyncDrawn = null
@@ -208,6 +209,7 @@ internal class PreparedLayoutTextView(context: Context) : ViewGroup(context), Re
     selectionColor = null
     lastFrameTimeNanos = 0L
     preparedLayout = null
+    asyncPending?.cancel()
     asyncPending = null
     asyncDrawn = null
   }
