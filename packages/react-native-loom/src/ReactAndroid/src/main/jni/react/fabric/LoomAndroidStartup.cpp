@@ -144,8 +144,11 @@ void LoomAndroidHost::applySnapshotConfig(const std::string& json, bool readBund
   if (const auto* value = parsed.get_ptr("launchKey"); value != nullptr && value->isString()) {
     store.setLaunchKey(value->getString());
   }
-  // Read+parse off the critical path: the replay takes this instead of loading synchronously.
-  store.preload(store.launchKey());
+  // Read+parse off the critical path: the replay takes this instead of loading synchronously. With snapshots off
+  // nothing replays, so nothing is read.
+  if (readBundled) {
+    store.preload(store.launchKey());
+  }
 }
 
 // The snapshots the build ships live in the APK's assets (`loom-snapshots/`); the store selects one

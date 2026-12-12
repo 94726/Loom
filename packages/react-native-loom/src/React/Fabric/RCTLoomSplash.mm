@@ -10,6 +10,8 @@ static dispatch_group_t gLoading = nil;
 // Written by the loading block, read on the main thread after waiting for it.
 static NSDictionary *gStored = nil;
 static NSArray *gImages = nil;
+// The splash plays once per launch; once it has, nothing is decoded again and nothing stays held.
+static BOOL gPresented = NO;
 
 static NSString *LoomSplashFolder(void)
 {
@@ -52,7 +54,7 @@ static NSDictionary<NSString *, NSString *> *LoomSplashKeyPaths(void)
   gEnvironment = [environment copy];
   NSString *folder = LoomSplashFolder();
   NSString *manifest = [folder stringByAppendingPathComponent:@"splash.json"];
-  if (![NSFileManager.defaultManager fileExistsAtPath:manifest]) {
+  if (gPresented || ![NSFileManager.defaultManager fileExistsAtPath:manifest]) {
     return;
   }
   gLoading = dispatch_group_create();
@@ -193,7 +195,6 @@ static NSDictionary<NSString *, NSString *> *LoomSplashKeyPaths(void)
 
 + (BOOL)presentInWindow:(UIWindow *)window
 {
-  static BOOL presented = NO;
   if (window == nil) {
     // The replay can mount before the surface's view is in a window: the scene's window shows it.
     for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
@@ -206,18 +207,23 @@ static NSDictionary<NSString *, NSString *> *LoomSplashKeyPaths(void)
       }
     }
   }
-  if (presented || gLoading == nil || window == nil) {
+  if (gPresented || gLoading == nil || window == nil) {
     return NO;
   }
-  presented = YES;
+  gPresented = YES;
   // Decoding started at launch, long before the replay's first frame; the wait is a bound, not a cost.
   if (dispatch_group_wait(gLoading, dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC)) != 0 || gStored == nil) {
     return NO;
   }
-  NSArray *targets = gStored[@"targets"];
-  const NSInteger samples = [gStored[@"samples"] integerValue];
-  const double duration = [gStored[@"duration"] doubleValue] / 1000.0;
-  const CGFloat scale = [gStored[@"scale"] doubleValue];
+  NSDictionary *stored = gStored;
+  NSArray *images = gImages;
+  gStored = nil;
+  gImages = nil;
+  gLoading = nil;
+  NSArray *targets = stored[@"targets"];
+  const NSInteger samples = [stored[@"samples"] integerValue];
+  const double duration = [stored[@"duration"] doubleValue] / 1000.0;
+  const CGFloat scale = [stored[@"scale"] doubleValue];
 
   UIView *overlay = [[UIView alloc] initWithFrame:window.bounds];
   overlay.userInteractionEnabled = NO;
@@ -227,7 +233,7 @@ static NSDictionary<NSString *, NSString *> *LoomSplashKeyPaths(void)
     CALayer *layer = [CALayer layer];
     layer.bounds = CGRectMake(0, 0, [target[@"width"] doubleValue], [target[@"height"] doubleValue]);
     layer.position = CGPointMake([target[@"x"] doubleValue], [target[@"y"] doubleValue]);
-    layer.contents = gImages[index];
+    layer.contents = images[index];
     layer.contentsScale = scale;
     [layers addObject:layer];
   }
