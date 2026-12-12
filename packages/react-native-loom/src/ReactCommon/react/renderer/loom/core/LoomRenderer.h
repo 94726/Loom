@@ -33,7 +33,7 @@
 #include <react/renderer/graphics/Size.h>
 #include <react/renderer/mounting/ShadowView.h>
 #include <react/renderer/loom/compat/LoomCompat.h>
-#include <react/renderer/loom/core/LoomExtensions.h>
+#include <react/renderer/loom/core/LoomLibraries.h>
 #include <react/renderer/loom/core/LoomNodeArena.h>
 #include <react/renderer/loom/core/LoomSignalTable.h>
 #include <react/renderer/loom/core/LoomSnapshot.h>
@@ -781,14 +781,47 @@ class LoomRenderer final {
   /** A node's laid-out size (its Yoga box), or false when it has none yet. */
   bool layoutSizeOf(Tag tag, float& width, float& height) const;
   bool layoutIsRtl(Tag tag) const;
-  /** Called after each commit's layout is applied (an extension re-plans what depends on a size). Worker thread. */
+  /** Called after each commit's layout is applied (a library re-plans what depends on a size). Worker thread. */
   void setAfterCommit(std::function<void()> callback) {
     afterCommit_ = std::move(callback);
   }
-  /** The same moment, for extensions (`Extension::afterLayout`): a slot of its own, so it never replaces another's. */
-  void setExtensionAfterCommit(std::function<void()> callback) {
-    extensionAfterCommit_ = std::move(callback);
+  /** The same moment, for libraries (`CommitPhase::LayoutDone`): a slot of its own, so it never replaces another's. */
+  void setLibraryAfterCommit(std::function<void()> callback) {
+    libraryAfterCommit_ = std::move(callback);
   }
+  /** Runs at the start of each commit, before its prepare walk (`CommitPhase::BeforeLayout`). */
+  void setLibraryBeforeLayout(std::function<void()> callback) {
+    libraryBeforeLayout_ = std::move(callback);
+  }
+  /** Records what each commit creates, updates, moves and deletes, for the libraries' change sets. */
+  void recordLibraryChanges(bool record) {
+    if (record && libraryChanges_ == nullptr) {
+      libraryChanges_ = std::make_unique<LoomCommitChanges>();
+    } else if (!record) {
+      libraryChanges_.reset();
+    }
+  }
+  const LoomCommitChanges* libraryChanges() const {
+    return libraryChanges_.get();
+  }
+  void clearLibraryChanges() {
+    if (libraryChanges_ != nullptr) {
+      libraryChanges_->clear();
+    }
+  }
+  /** A node's laid-out frame in its parent (Yoga's, or a custom layout's), or false before its first layout. */
+  bool layoutFrameOf(Tag tag, float& x, float& y, float& width, float& height) const;
+  /** Lays a subtree out on its own within the constraints (DIP, an unbounded maximum is infinity) and reads its size. */
+  bool measureDetached(Tag tag, float minWidth, float maxWidth, float minHeight, float maxHeight, float& width, float& height);
+  /**
+   * A copy of the subtree at `templateTag` with new tags, kept off the tree (retained) until inserted: its nodes share
+   * the template's props and instance handles, so their events reach the template's handlers. 0 when there is none.
+   */
+  Tag instantiateSubtree(Tag templateTag);
+  /** Takes the node out of its parent and keeps it alive off the tree. */
+  bool detachRetained(Tag tag);
+  /** Ends `detachRetained` / `instantiateSubtree`: the node is deleted once it is off the tree. */
+  void releaseRetained(Tag tag);
   /** A node's component name as JS sent it, or false for a node that does not exist. */
   bool componentNameOf(Tag tag, std::string& name) const;
   /** A node's merged props, or null for a node that does not exist; valid until the node changes. */
@@ -803,7 +836,7 @@ class LoomRenderer final {
   std::string nativeIdOf(Tag tag) const;
   /** A boolean prop (a handler prop is `true`, see LoomBuffer.js `writeEntry`). */
   bool boolPropOf(Tag tag, const char* name) const;
-  /** A direct event for the node's instance handle (`topAcmeEvent`, an extension's own event). */
+  /** A direct event for the node's instance handle (`topAcmeEvent`, a library's own event). */
   void emitEvent(Tag tag, const std::string& name, folly::dynamic payload);
 
   /** A frame in DIP: an origin relative to some ancestor, plus the own size. */
@@ -979,7 +1012,7 @@ class LoomRenderer final {
     return hydrationMirror_.has_value();
   }
   /**
-   * The children a restored snapshot gave a virtualized container, once: they stay until the extension that owns the
+   * The children a restored snapshot gave a virtualized container, once: they stay until the library that owns the
    * container shows its first complete frame (React never sees them, as a LoomShell root's placeholders).
    */
   std::vector<Tag> takeRestoredChildren(Tag containerTag) {
@@ -1425,6 +1458,12 @@ class LoomRenderer final {
     bool textRoot : 1 {false};
     /** Surface root: host-owned, never created, laid out or deleted here. */
     bool hostOwned : 1 {false};
+    /** Kept alive off the tree by a library (`NodeTree::detach`, `instantiate`). */
+    bool retained : 1 {false};
+    /** A library's custom layout lays out its children (`cold->layout`). */
+    bool customLayout : 1 {false};
+    /** Placed by its parent's custom layout (`cold->placedFrame`), not by Yoga. */
+    bool customPlaced : 1 {false};
     /** Content changed since the attributed string was last built. */
     bool textDirty : 1 {false};
     /** The host still needs the paragraph state for this text root. */
@@ -1562,8 +1601,12 @@ class LoomRenderer final {
       Rect mountedScrollContentBounds{};
       /** The host-measured size (`setMeasuredSize`); survives prop updates. */
       std::optional<LoomMeasuredSize> measured;
-      /** What extension props did to this node (`LoomExtensions`). Null until one is set. */
-      std::unique_ptr<LoomNodeExtensions> extensions;
+      /** What library props did to this node (`LoomLibraries`). Null until one is set. */
+      std::unique_ptr<LoomNodeLibraries> libraries;
+      /** The custom layout of a `customLayout` node. */
+      const loom::LayoutFn* layout{nullptr};
+      /** Where its parent's custom layout placed a `customPlaced` node: x, y, width, height. */
+      std::array<float, 4> placedFrame{};
     };
     std::unique_ptr<ColdData> cold;
     ColdData& ensureCold() {
@@ -1701,7 +1744,7 @@ class LoomRenderer final {
   };
   /** Applies a props patch to a live node and re-derives everything from it. */
   void patchProps(Node& node, const LoomProps& propsPatch);
-  /** What the extension props of `patch` expand to for `node` (`add`, merged after the patch); false when nothing. */
+  /** What the library props of `patch` expand to for `node` (`add`, merged after the patch); false when nothing. */
   bool extendProps(Node& node, const LoomProps& patch, LoomProps& add);
   /** The color a paragraph's patch should commit while `transition` animates its `color`, or nothing. */
   void refreshStyle(Node& node);
@@ -1765,6 +1808,21 @@ class LoomRenderer final {
   void layoutHostedContent();
   /** A hosted child's subtree laid out as a detached root within `constraints`; its size. */
   Size layoutHostedChild(Tag tag, const LayoutConstraints& constraints);
+  /** Yoga's measure function of a `customLayout` node: runs the library's layout. */
+  static YGSize measureCustomLayout(
+      YGNodeConstRef yogaNode,
+      float width,
+      YGMeasureMode widthMode,
+      float height,
+      YGMeasureMode heightMode);
+  /** Runs a node's custom layout within the constraints; places its children. */
+  loom::Measurement runCustomLayout(Node& node, const loom::Constraints& constraints);
+  /** Before the main Yoga pass: dirties a custom layout whose children changed. */
+  void syncCustomLayouts();
+  /** After the main Yoga pass: runs each custom layout once more at its final size, so its placements are final. */
+  void layoutCustomContent();
+  /** Updates `customLayout` from the node's component and props. */
+  void refreshCustomLayout(Node& node);
   /** An inline view's frame is the platform text layout's, not Yoga's (Yoga only lays out its subtree). */
   bool inlineAttachmentFrame(
       const Node& node,
@@ -2168,7 +2226,14 @@ class LoomRenderer final {
   std::vector<LayoutParent> commitLayoutParents_;
   bool commitPrepared_{false};
   std::function<void()> afterCommit_;
-  std::function<void()> extensionAfterCommit_;
+  std::function<void()> libraryAfterCommit_;
+  std::function<void()> libraryBeforeLayout_;
+  bool inLibraryBeforeLayout_{false};
+  std::unique_ptr<LoomCommitChanges> libraryChanges_;
+  /** Tags `instantiateSubtree` hands out: odd, above the replay offset, so they never meet React's or a snapshot's. */
+  Tag nextNativeTag_{1500000001};
+  /** `customLayout` nodes; never scanned when empty. */
+  TagHashSet customLayoutHosts_;
   bool inAfterCommit_{false};
   LoomWorkerProfile::Clock::time_point workerCommitStart_{};
   LoomWorkerProfile::Clock::time_point workerPreparedAt_{};

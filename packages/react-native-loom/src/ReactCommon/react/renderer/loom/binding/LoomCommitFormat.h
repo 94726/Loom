@@ -17,7 +17,7 @@
 #include <vector>
 
 #include <folly/dynamic.h>
-#include <react/loom/LoomExtensions.h>
+#include <react/loom/LoomApi.h>
 #include <react/renderer/loom/props/LoomProps.h>
 #include <react/renderer/core/ComponentDescriptor.h>
 #include <react/renderer/core/InstanceHandle.h>
@@ -57,7 +57,7 @@ enum Opcode : int {
   DefineChannel = 17,
   /**
    * A message on a channel (`[18, channel, tag, wordCount, word..., valueCount, side...]`): numbers, and values that
-   * go through as typed values. An extension decides what they mean (`Extension::channel`).
+   * go through as typed values. A library decides what they mean (`loom::Api::defineChannel`).
    */
   Channel = 18,
   OpcodeCount = 19,
@@ -173,7 +173,7 @@ class Tables {
   std::vector<std::unique_ptr<const StyleDefinition>> styles;
   /** Indexed by template ID; index 0 is unused. */
   std::vector<std::unique_ptr<const Template>> templates;
-  /** Indexed by the channel ID JS defined; each is the registry index of the extension channel, or -1. Index 0 is unused. */
+  /** Indexed by the channel ID JS defined; each is the registry index of the library channel, or -1. Index 0 is unused. */
   std::vector<int32_t> channels{-1};
   /** The props last parsed for each node of a component with a descriptor of its own. JS thread only. */
   std::unordered_map<Tag, CompatNode> compatNodes;

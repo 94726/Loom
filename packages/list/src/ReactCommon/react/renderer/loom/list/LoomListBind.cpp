@@ -138,9 +138,9 @@ bool isJsWhitespace(char16_t c) {
       c == 0x3000;
 }
 
-LoomValue stringMethod(const std::string& name, const std::string& receiver, const std::vector<LoomValue>& args) {
-  const auto arg = [&](size_t i) -> const LoomValue& {
-    static const LoomValue undefinedValue;
+loom::PropValue stringMethod(const std::string& name, const std::string& receiver, const std::vector<loom::PropValue>& args) {
+  const auto arg = [&](size_t i) -> const loom::PropValue& {
+    static const loom::PropValue undefinedValue;
     return i < args.size() ? args[i] : undefinedValue;
   };
   const auto has = [&](size_t i) { return i < args.size() && !args[i].isNull(); };
@@ -236,7 +236,7 @@ LoomValue stringMethod(const std::string& name, const std::string& receiver, con
   malformed("an unknown string method");
 }
 
-LoomValue numberMethod(const std::string& name, double receiver, const std::vector<LoomValue>& args) {
+loom::PropValue numberMethod(const std::string& name, double receiver, const std::vector<loom::PropValue>& args) {
   using double_conversion::DoubleToStringConverter;
   if (name == "toString" && args.empty()) {
     return jsNumberToString(receiver);
@@ -261,16 +261,16 @@ LoomValue numberMethod(const std::string& name, double receiver, const std::vect
   malformed("an unknown number method");
 }
 
-bool isNumberLike(const LoomValue& value) {
+bool isNumberLike(const loom::PropValue& value) {
   return value.isNumber() || value.isBool() || value.isNull();
 }
 
-int compareValues(const LoomValue& a, const LoomValue& b, bool& undefinedResult) {
+int compareValues(const loom::PropValue& a, const loom::PropValue& b, bool& undefinedResult) {
   // Abstract relational comparison: two strings compare by code units, anything else as numbers.
   undefinedResult = false;
   if (a.isString() && b.isString()) {
-    const auto ua = toUtf16(a.getString());
-    const auto ub = toUtf16(b.getString());
+    const auto ua = toUtf16(a.asString());
+    const auto ub = toUtf16(b.asString());
     return ua < ub ? -1 : ua > ub ? 1 : 0;
   }
   const double x = jsToNumber(a);
@@ -282,21 +282,21 @@ int compareValues(const LoomValue& a, const LoomValue& b, bool& undefinedResult)
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
-LoomValue getProperty(const LoomValue& object, const std::string& key) {
+loom::PropValue getProperty(const loom::PropValue& object, const std::string& key) {
   if (object.isString()) {
     if (key == "length") {
-      return static_cast<double>(toUtf16(object.getString()).size());
+      return static_cast<double>(toUtf16(object.asString()).size());
     }
     return nullptr;
   }
-  if (const auto* array = object.array()) {
+  if (object.isArray()) {
     if (key == "length") {
-      return static_cast<double>(array->items.size());
+      return static_cast<double>(object.size());
     }
     char* end = nullptr;
     const long index = std::strtol(key.c_str(), &end, 10);
-    if (end != key.c_str() && *end == '\0' && index >= 0 && static_cast<size_t>(index) < array->items.size()) {
-      return array->items[static_cast<size_t>(index)];
+    if (end != key.c_str() && *end == '\0' && index >= 0 && static_cast<size_t>(index) < object.size()) {
+      return object.at(static_cast<size_t>(index));
     }
     return nullptr;
   }
@@ -334,7 +334,7 @@ Expr compileProgram(const folly::dynamic& program) {
   const size_t n = program.size();
   switch (expr.op) {
     case Op::Literal:
-      expr.value = n > 1 ? LoomValue::fromDynamic(program[1]) : LoomValue();
+      expr.value = n > 1 ? loom::PropValue::fromDynamic(program[1]) : loom::PropValue();
       return expr;
     case Op::Field:
       if (n < 3) {
@@ -412,7 +412,7 @@ Expr compileProgram(const folly::dynamic& program) {
   return expr;
 }
 
-LoomValue evaluate(const Expr& e, const EvalContext& c) {
+loom::PropValue evaluate(const Expr& e, const EvalContext& c) {
   switch (e.op) {
     case Op::Literal:
       return e.value;
@@ -427,7 +427,7 @@ LoomValue evaluate(const Expr& e, const EvalContext& c) {
       return c.index;
     case Op::Signal:
     case Op::CellSignal: {
-      const LoomValue* values = e.op == Op::Signal ? c.signals : c.cellSignals;
+      const loom::PropValue* values = e.op == Op::Signal ? c.signals : c.cellSignals;
       if (values != nullptr) {
         if (const auto* found = values->get(e.name)) {
           return *found;
@@ -521,78 +521,68 @@ LoomValue evaluate(const Expr& e, const EvalContext& c) {
       return getProperty(evaluate(e.args[0], c), e.name);
     case Op::Call: {
       const auto receiver = evaluate(e.args[0], c);
-      std::vector<LoomValue> args;
+      std::vector<loom::PropValue> args;
       args.reserve(e.args.size() - 1);
       for (size_t i = 1; i < e.args.size(); ++i) {
         args.push_back(evaluate(e.args[i], c));
       }
       if (receiver.isString()) {
-        return stringMethod(e.name, receiver.getString(), args);
+        return stringMethod(e.name, receiver.asString(), args);
       }
       if (receiver.isNumber()) {
-        return numberMethod(e.name, receiver.asDouble(), args);
+        return numberMethod(e.name, receiver.asNumber(), args);
       }
       return nullptr; // a method of null: JS would throw; the compiler made the read null-safe
     }
     case Op::Object: {
-      auto* out = new LoomObject();
-      out->items.reserve(e.keys.size());
+      loom::ObjectBuilder out;
+      out.reserve(e.keys.size());
       for (size_t i = 0; i < e.keys.size(); ++i) {
-        auto value = evaluate(e.args[i], c);
-        auto existing = std::find_if(out->items.begin(), out->items.end(), [&](const auto& item) { return item.first == e.keys[i]; });
-        if (existing != out->items.end()) {
-          existing->second = std::move(value);
-        } else {
-          out->items.emplace_back(e.keys[i], std::move(value));
-        }
+        out.set(e.keys[i], evaluate(e.args[i], c));
       }
-      return LoomValue::adopt(out);
+      return out.build();
     }
     case Op::Array: {
-      auto* out = new LoomArray();
-      out->items.reserve(e.args.size());
+      loom::ArrayBuilder out;
+      out.reserve(e.args.size());
       for (const auto& item : e.args) {
-        out->items.push_back(evaluate(item, c));
+        out.push(evaluate(item, c));
       }
-      return LoomValue::adopt(out);
+      return out.build();
     }
   }
   return nullptr;
 }
 
-bool jsTruthy(const LoomValue& value) {
-  using Type = LoomValue::Type;
-  switch (value.type()) {
+bool jsTruthy(const loom::PropValue& value) {
+  using Type = loom::PropValue::Kind;
+  switch (value.kind()) {
     case Type::Null:
       return false;
     case Type::Bool:
       return value.asBool();
-    case Type::Int:
-      return value.asInt() != 0;
-    case Type::Double: {
-      const double d = value.asDouble();
+    case Type::Number: {
+      const double d = value.asNumber();
       return d != 0 && !std::isnan(d);
     }
     case Type::String:
-      return !value.getString().empty();
+      return !value.asString().empty();
     default:
       return true;
   }
 }
 
-double jsToNumber(const LoomValue& value) {
-  using Type = LoomValue::Type;
-  switch (value.type()) {
+double jsToNumber(const loom::PropValue& value) {
+  using Type = loom::PropValue::Kind;
+  switch (value.kind()) {
     case Type::Null:
       return 0; // null is 0 (undefined would be NaN; JSON has no undefined, and fields send null for both)
     case Type::Bool:
       return value.asBool() ? 1 : 0;
-    case Type::Int:
-      return static_cast<double>(value.asInt());
-    case Type::Double:
-      return value.asDouble();
+    case Type::Number:
+      return value.asNumber();
     case Type::String: {
-      const auto& s = value.getString();
+      const auto& s = value.asString();
       size_t from = 0;
       size_t to = s.size();
       while (from < to && std::isspace(static_cast<unsigned char>(s[from]))) {
@@ -635,28 +625,25 @@ std::string jsNumberToString(double value) {
   return std::string(builder.Finalize());
 }
 
-std::string jsToString(const LoomValue& value) {
-  using Type = LoomValue::Type;
-  switch (value.type()) {
+std::string jsToString(const loom::PropValue& value) {
+  using Type = loom::PropValue::Kind;
+  switch (value.kind()) {
     case Type::Null:
       return "null";
     case Type::Bool:
       return value.asBool() ? "true" : "false";
-    case Type::Int:
-      return jsNumberToString(static_cast<double>(value.asInt()));
-    case Type::Double:
-      return jsNumberToString(value.asDouble());
+    case Type::Number:
+      return jsNumberToString(value.asNumber());
     case Type::String:
-      return value.getString();
+      return value.asString();
     case Type::Array: {
-      const auto& items = value.array()->items;
       std::string out;
-      for (size_t i = 0; i < items.size(); ++i) {
+      for (size_t i = 0; i < value.size(); ++i) {
         if (i > 0) {
           out += ",";
         }
-        if (!items[i].isNull()) {
-          out += jsToString(items[i]);
+        if (!value.at(i).isNull()) {
+          out += jsToString(value.at(i));
         }
       }
       return out;
@@ -666,18 +653,18 @@ std::string jsToString(const LoomValue& value) {
   }
 }
 
-std::string jsTextOf(const LoomValue& value) {
+std::string jsTextOf(const loom::PropValue& value) {
   if (value.isNull() || value.isBool()) {
     return std::string();
   }
   return jsToString(value);
 }
 
-bool jsStrictEquals(const LoomValue& a, const LoomValue& b) {
+bool jsStrictEquals(const loom::PropValue& a, const loom::PropValue& b) {
   if (a.isNumber() && b.isNumber()) {
-    return a.asDouble() == b.asDouble();
+    return a.asNumber() == b.asNumber();
   }
-  if (a.type() != b.type()) {
+  if (a.kind() != b.kind()) {
     return false;
   }
   if (a.isObject() || a.isArray() || a.isTransform()) {
@@ -686,7 +673,7 @@ bool jsStrictEquals(const LoomValue& a, const LoomValue& b) {
   return a == b;
 }
 
-bool jsLooseEquals(const LoomValue& a, const LoomValue& b) {
+bool jsLooseEquals(const loom::PropValue& a, const loom::PropValue& b) {
   if (a.isNull() || b.isNull()) {
     return a.isNull() && b.isNull();
   }

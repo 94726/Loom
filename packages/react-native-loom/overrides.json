@@ -323,7 +323,7 @@
     },
     {
       "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomExtensions.js",
+      "file": "Libraries/Renderer/loom/LoomApi.js",
       "area": "js-renderer",
       "layer": "core"
     },
@@ -728,8 +728,19 @@
       "type": "platform",
       "file": "React/Fabric/RCTLoomStartup.mm",
       "area": "snapshots",
-      "layer": "ios",
-      "standIn": true
+      "layer": "ios"
+    },
+    {
+      "type": "platform",
+      "file": "React/Fabric/RCTLoomSplash.h",
+      "area": "snapshots",
+      "layer": "ios"
+    },
+    {
+      "type": "platform",
+      "file": "React/Fabric/RCTLoomSplash.mm",
+      "area": "snapshots",
+      "layer": "ios"
     },
     {
       "type": "platform",
@@ -887,8 +898,19 @@
       "type": "platform",
       "file": "ReactAndroid/src/main/java/com/facebook/react/fabric/LoomStartup.java",
       "area": "snapshots",
-      "layer": "android",
-      "standIn": true
+      "layer": "android"
+    },
+    {
+      "type": "platform",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/fabric/LoomSplash.java",
+      "area": "snapshots",
+      "layer": "android"
+    },
+    {
+      "type": "platform",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/fabric/LoomSnapshotEvents.java",
+      "area": "snapshots",
+      "layer": "android"
     },
     {
       "type": "platform",
@@ -1242,8 +1264,7 @@
       "type": "platform",
       "file": "ReactAndroid/src/main/jni/react/fabric/LoomAndroidStartup.cpp",
       "area": "snapshots",
-      "layer": "android",
-      "standIn": true
+      "layer": "android"
     },
     {
       "type": "platform",
@@ -1367,7 +1388,13 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/loom/LoomExtensions.h",
+      "file": "ReactCommon/react/loom/LoomApi.h",
+      "area": "misc",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/loom/LoomMount.h",
       "area": "misc",
       "layer": "core"
     },
@@ -1635,8 +1662,19 @@
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomBindingStartup.cpp",
       "area": "snapshots",
-      "layer": "core",
-      "standIn": true
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/startup/LoomRendererSnapshot.cpp",
+      "area": "snapshots",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/startup/LoomSnapshot.cpp",
+      "area": "snapshots",
+      "layer": "core"
     },
     {
       "type": "platform",
@@ -1718,13 +1756,19 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/core/LoomExtensions.cpp",
+      "file": "ReactCommon/react/renderer/loom/core/LoomLibraries.cpp",
       "area": "renderer-core",
       "layer": "core"
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/core/LoomExtensions.h",
+      "file": "ReactCommon/react/renderer/loom/core/LoomLibraries.h",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/core/LoomRendererLibraries.cpp",
       "area": "renderer-core",
       "layer": "core"
     },
@@ -1994,6 +2038,12 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/mounting/LoomMountApi.cpp",
+      "area": "fabric-compat",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/mounting/LoomLayoutAnimations.h",
       "area": "fabric-compat",
       "layer": "core"
@@ -2031,9 +2081,16 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/tests/LoomExtensionsTest.cpp",
+      "file": "ReactCommon/react/renderer/loom/tests/LoomLibrariesTest.cpp",
       "devOnly": true,
       "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/tests/LoomSnapshotTest.cpp",
+      "devOnly": true,
+      "area": "snapshots",
       "layer": "core"
     },
     {

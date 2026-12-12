@@ -13,10 +13,8 @@ props.set(loom::Key::Opacity, 0.5);                         // React Native's pr
 static const auto kMyProp = loom::PropKeys::idOf("myProp");  // any other name: look the id up once
 props.set(kMyProp, "on");
 
-auto* transform = new loom::PropTransform();                 // a parsed transform
-transform->operations.push_back(
-    {loom::PropTransform::Op::TranslateX, loom::PropTransform::Unit::Number, 0, 12});
-props.set(loom::Key::Transform, loom::PropValue::adopt(transform));
+props.set(loom::Key::Transform, loom::PropValue::transform(  // a parsed transform
+    {{loom::TransformOp::Op::TranslateX, loom::TransformOp::Unit::Number, 0, 12}}));
 
 renderer->updateAnimatedProps(surfaceId, tag, props);
 ```
@@ -30,7 +28,7 @@ renderer->updateAnimatedProps(surfaceId, tag, props);
 - **`style` is never nested:** its keys are top level, as React's props are after Loom reads them
   (`Props::hoisted` does that for a `folly::dynamic` or a JS object).
 - **Sharing:** a `Props` is copy-on-write. Passing it costs a reference count. A writer that changes
-  the same keys every frame can keep its `Props` and write the values in place (`mutableEntries()`,
+  the same keys every frame can keep its `Props` and write the values in place (`setValueAt()`, `setTransformAt()`
   or `assignValues(next)`): once the frame that carried it is done, the list is yours alone again and
   nothing is allocated.
 - **A whole frame at once:** an animation driver that moves many views calls

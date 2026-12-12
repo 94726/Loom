@@ -14,8 +14,8 @@
 #include <utility>
 #include <vector>
 
-#include <react/renderer/loom/mounting/LoomLayoutAnimations.h>
-#include <react/renderer/loom/mounting/LoomMountBatch.h>
+#include <react/loom/Loom.h>
+#include <react/loom/LoomMount.h>
 
 namespace facebook::react {
 
@@ -33,11 +33,18 @@ namespace facebook::react {
 class LoomTransitions : public std::enable_shared_from_this<LoomTransitions> {
  public:
   struct Host {
-    std::function<void(SurfaceId, LoomMountBatch)> applyBatch;
-    std::function<void(const std::vector<std::pair<Tag, LoomProps>>&)> applyPaint;
+    std::function<void(SurfaceId, loom::MountBatch)> applyBatch;
+    std::function<void(const std::vector<std::pair<Tag, loom::Props>>&)> applyPaint;
     std::function<bool(SurfaceId)> isSurfaceActive;
     /** Writes a text node's props natively (a relayout of its text); false when the node is gone. */
-    std::function<bool(SurfaceId, Tag, LoomProps)> applyText;
+    std::function<bool(SurfaceId, Tag, loom::Props)> applyText;
+  };
+
+  /** A view's frame in a batch: the view, its mounted parent and the frame. */
+  struct FrameOp {
+    Tag tag{0};
+    Tag parentTag{0};
+    loom::ViewFrame frame{};
   };
 
   explicit LoomTransitions(Host host);
@@ -72,15 +79,19 @@ class LoomTransitions : public std::enable_shared_from_this<LoomTransitions> {
   /** The next commit that creates, lays out or removes views animates as `next` says. */
   static void armNext(NextAnimation next);
 
-  void processBatch(SurfaceId surfaceId, LoomMountBatch& batch, const LoomLayoutAnimationGeometry& geometry);
+  void processBatch(SurfaceId surfaceId, loom::MountBatch& batch, const loom::MountGeometry& geometry);
 
   /**
-   * A paragraph's `color` changes from `from` to `to` under `transition` (`LoomRenderer::textTransition`): returns
+   * A paragraph's `color` changes from `from` to `to` under `transition` (`Api::onTextPatch`): returns
    * the color to commit now (the one on screen) and writes the following frames through `applyText`, or nothing
    * when the change applies at once.
    */
-  std::optional<LoomValue>
-  textColor(SurfaceId surfaceId, Tag tag, const LoomValue& from, const LoomValue& to, const LoomValue& transition);
+  std::optional<loom::PropValue> textColor(
+      SurfaceId surfaceId,
+      Tag tag,
+      const loom::PropValue& from,
+      const loom::PropValue& to,
+      const loom::PropValue& transition);
 
  private:
   struct Config;
@@ -88,16 +99,18 @@ class LoomTransitions : public std::enable_shared_from_this<LoomTransitions> {
   struct ViewState;
   struct Surface;
   struct TextAnimation;
+  struct Moved;
 
-  bool applyNext(SurfaceId surfaceId, LoomMountBatch& batch, const LoomLayoutAnimationGeometry& geometry, double now);
+  bool applyNext(SurfaceId surfaceId, loom::MountBatch& batch, const loom::MountGeometry& geometry, double now);
 
   bool follow(
       Surface& surface,
-      std::vector<std::pair<DirectLayoutOperation*, std::optional<DirectLayoutOperation>>>& moved,
+      loom::MountBatch& batch,
+      std::vector<Moved>& moved,
       const std::vector<std::pair<Tag, Config>>& triggers,
-      const LoomLayoutAnimationGeometry& geometry,
+      const loom::MountGeometry& geometry,
       double now);
-  static bool stepFrame(ViewState& state, LoomMountBatch& batch, double now);
+  static bool stepFrame(ViewState& state, loom::MountBatch& batch, double now);
   void frame();
   void ensureRunning();
 
@@ -114,11 +127,12 @@ class LoomTransitions : public std::enable_shared_from_this<LoomTransitions> {
   /** Removals held until a delete animation has run: `SurfaceId`, the batch to mount, and when. */
   struct HeldRemoval {
     SurfaceId surface;
-    LoomMountBatch batch;
+    loom::MountBatch batch;
     double at;
   };
   std::vector<HeldRemoval> heldRemovals_;
-  uint64_t subscription_{0};
+  loom::Subscription subscription_;
+  bool running_{false};
 };
 
 } // namespace facebook::react

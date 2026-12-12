@@ -13,7 +13,7 @@ const {inBoundUpdates} = require('./LoomListHost');
 const LoomRNContract = require('./LoomRNContract');
 const {deepDiffer, processColor} = LoomRNContract;
 const {STYLE_ID_KEY, getRegisteredStyle} = require('./LoomStyleIds');
-const Extensions = require('./LoomExtensions');
+const LoomApi = require('./LoomApi');
 
 // Opcodes. 14 and above are reserved (templates).
 const OP_DEFINE_KEY = 1;
@@ -40,7 +40,7 @@ const OP_INSTANTIATE = 16;
 const IS_SIGNAL = Symbol.for('react-native-loom.signal');
 const unwrapSignal = value => (value !== null && typeof value === 'object' && value[IS_SIGNAL] === true ? value.peek() : value);
 
-// Channels: ordered messages to an extension (`Extension::channel`, LoomCommitFormat.h `Channel`).
+// Channels: ordered messages to a library (`loom::Api::defineChannel`, LoomCommitFormat.h `Channel`).
 const OP_DEFINE_CHANNEL = 17;
 const OP_CHANNEL = 18;
 
@@ -107,7 +107,7 @@ const styleTable = {
   expand: Object.create(null),
   sources: [
     {valid: LOOM_STYLE, owner: 'Loom'},
-    {valid: Extensions.styleKeys, owner: 'extension'},
+    {valid: LoomApi.styleKeys, owner: 'library'},
   ],
 };
 
@@ -197,6 +197,8 @@ function resolveKey(type, name) {
       expand: own.expand,
       ownProcess: typeof own.process === 'function' ? own.process : undefined,
       cached: own.cache === true ? {objects: new WeakMap(), values: new Map()} : null,
+      above: own.above === true,
+      parts: new WeakMap(),
       attrs: Object.create(null),
       process: Object.create(null),
     };
@@ -470,7 +472,7 @@ function expandValue(set, value) {
       return result;
     }
   }
-  result = set.expand(value, Extensions.env);
+  result = set.expand(value, LoomApi.env);
   if (result === null || typeof result !== 'object' || Array.isArray(result)) {
     result = null;
   }
@@ -485,6 +487,102 @@ function expandValue(set, value) {
     }
   }
   return result;
+}
+
+/** An expansion split into its style keys and its other props (`{style, props}`, each null when empty), cached. */
+function splitExpansion(set, expanded) {
+  let parts = set.parts.get(expanded);
+  if (parts !== undefined) {
+    return parts;
+  }
+  const attrs = styleTable.attrs;
+  let style = null;
+  let props = null;
+  for (const key in expanded) {
+    let id = attrs[key];
+    if (id === undefined) {
+      id = resolveStyleKey(key);
+    }
+    if (id !== 0) {
+      if (expanded[key] !== undefined) {
+        (style ??= {})[key] = expanded[key];
+      }
+    } else {
+      (props ??= {})[key] = expanded[key];
+    }
+  }
+  parts = {style, props};
+  set.parts.set(expanded, parts);
+  return parts;
+}
+
+/** The props (not the style keys) an expanding prop's value stands for. */
+function expandedProps(set, value) {
+  const expanded = expandValue(set, value);
+  return expanded === null ? null : splitExpansion(set, expanded).props;
+}
+
+/**
+ * The style an element is written with: its `style` (none when its type does not take one), between the style keys
+ * its expanding props give, those of `precedence: 'below'` first and those of `'above'` last.
+ */
+function styleOf(type, props) {
+  const own = type.styled !== false ? props.style : undefined;
+  const names = type.expanding;
+  if (names === undefined || names.length === 0) {
+    return own;
+  }
+  let below = null;
+  let above = null;
+  for (let i = 0; i < names.length; i++) {
+    const name = names[i];
+    const value = props[name];
+    if (value == null) {
+      continue;
+    }
+    if (type.attrs[name] === undefined) {
+      resolveKey(type, name);
+    }
+    const set = type.nested[name];
+    const expanded = set !== undefined && set.expand !== undefined ? expandValue(set, value) : null;
+    const style = expanded !== null ? splitExpansion(set, expanded).style : null;
+    if (style !== null) {
+      if (set.above) {
+        (above ??= []).push(style);
+      } else {
+        (below ??= []).push(style);
+      }
+    }
+  }
+  if (below === null && above === null) {
+    return own;
+  }
+  const layers = below ?? [];
+  if (Array.isArray(own)) {
+    layers.push(...own);
+  } else if (own != null) {
+    layers.push(own);
+  }
+  if (above !== null) {
+    layers.push(...above);
+  }
+  return layers;
+}
+
+/** True when two styles of `styleOf` are the same layers. */
+function sameStyle(a, b) {
+  if (a === b) {
+    return true;
+  }
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** The style keys of an expanding style key, written in its place; returns the entry count. */
@@ -717,7 +815,7 @@ function writeProps(type, props) {
     }
   }
   buf[countSlot] = written;
-  writeStyle(props.style);
+  writeStyle(styleOf(type, props));
   return total;
 }
 
@@ -795,8 +893,8 @@ function writeNestedEntry(set, name, value) {
 /** The entries of a nested set's value; with `oldValue`, only the keys that changed (and resets for removed ones). */
 function writeNested(type, name, newValue, oldValue) {
   const set = type.nested[name];
-  const next = set.expand !== undefined ? expandValue(set, newValue) : flattenNested(newValue);
-  const prev = oldValue == null ? null : set.expand !== undefined ? expandValue(set, oldValue) : flattenNested(oldValue);
+  const next = set.expand !== undefined ? expandedProps(set, newValue) : flattenNested(newValue);
+  const prev = oldValue == null ? null : set.expand !== undefined ? expandedProps(set, oldValue) : flattenNested(oldValue);
   let written = 0;
   if (next != null) {
     for (const key in next) {
@@ -1002,10 +1100,19 @@ function writeUpdate(instance, oldProps, newProps) {
   }
   instance.propCount = total;
   buf[countSlot] = written;
-  if (newProps.style !== oldProps.style) {
-    const delta = DELTA_TYPES.has(type.name) ? writeStyleDelta(oldProps.style, newProps.style) : 0;
+  let newStyle = newProps.style;
+  let oldStyle = oldProps.style;
+  if (type.expanding !== undefined && (type.expanding.length !== 0 || type.styled === false)) {
+    newStyle = styleOf(type, newProps);
+    oldStyle = styleOf(type, oldProps);
+    if (sameStyle(newStyle, oldStyle)) {
+      oldStyle = newStyle;
+    }
+  }
+  if (newStyle !== oldStyle) {
+    const delta = DELTA_TYPES.has(type.host ?? type.name) ? writeStyleDelta(oldStyle, newStyle) : 0;
     if (delta === 0) {
-      writeStyle(newProps.style);
+      writeStyle(newStyle);
     } else if (delta === 2) {
       if (written === 0) {
         len = start;
@@ -1133,7 +1240,7 @@ function defineChannel(name) {
   return id;
 }
 
-/** `[18, channel, tag, n, word..., m, side...]`: a message to an extension; `values` go through as typed values. */
+/** `[18, channel, tag, n, word..., m, side...]`: a message to a library's channel; `values` go through as typed values. */
 function writeChannel(id, tag, words, values) {
   const n = words.length;
   const m = values.length;
@@ -1267,6 +1374,7 @@ module.exports = {
   defineType,
   sideIndex,
   writeStyle,
+  styleOf,
   writeProps: profile !== null ? timed(writeProps) : writeProps,
   writeUpdate: profile !== null ? timed(writeUpdate) : writeUpdate,
   writeOp,

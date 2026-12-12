@@ -76,6 +76,7 @@ void LoomRenderer::syncYogaNode(Node& node) {
   // ShadowNode is measurable (Switch, ProgressBar, a host of hosted content);
   // nothing else has a measure function.
   const auto measure = node.textRoot ? &LoomRenderer::measureText
+      : node.customLayout ? &LoomRenderer::measureCustomLayout
       : (node.compatNode() != nullptr &&
          (node.children.empty() || node.roleCompatLeaf) &&
          node.compatNode()->measurable())
@@ -189,7 +190,7 @@ YGSize LoomRenderer::measureCompat(
 }
 
 void LoomRenderer::syncYogaChildren(Node& node) {
-  if (node.textRoot || node.roleCompatLeaf) {
+  if (node.textRoot || node.roleCompatLeaf || node.customLayout) {
     // A paragraph measures its own content (its inline views are laid out on their own, see
     // `layoutAttachments`), and so does a LeafYogaNode component (`syncHostedContent`): Yoga
     // does not own their children.
@@ -425,6 +426,7 @@ void LoomRenderer::layoutTree() {
 
   measureDirtyAttachmentParagraphs();
   syncHostedContent();
+  syncCustomLayouts();
   YGNodeCalculateLayout(
       root->yogaNode,
       maxWidth_ > 0 ? maxWidth_ : YGUndefined,
@@ -435,6 +437,7 @@ void LoomRenderer::layoutTree() {
   if (speculativeTextRequests_ == nullptr) {
     layoutAttachments();
     layoutHostedContent();
+    layoutCustomContent();
   }
 #if LOOM_PROFILE
   if (LoomWorkerProfile::enabled()) {

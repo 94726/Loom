@@ -37,6 +37,9 @@ bool LoomRenderer::insertChildTag(Tag parentTag, Tag childTag, Tag beforeTag) {
       beforeTag == 0 ? list.end()
                      : std::find(list.begin(), list.end(), beforeTag),
       childTag);
+  if (libraryChanges_ != nullptr) {
+    libraryChanges_->moved.push_back(childTag);
+  }
   if (child != nullptr) {
     child->parent = parentTag;
     // Its context (inside text, host parent) may differ under the new parent.

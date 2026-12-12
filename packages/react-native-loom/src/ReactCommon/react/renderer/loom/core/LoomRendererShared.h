@@ -58,7 +58,7 @@ bool isConservativePaintOnlyPatch(const LoomProps& patch);
 // builds the delta only for nodes that will ship it.
 inline bool componentSendsPropDiffs(const std::string& name) {
   const auto policy = LoomPlatformTraits::current().sendsPropDiffs;
-  return (policy != nullptr && policy(name)) || LoomExtensions::takesPropDiffs(name);
+  return (policy != nullptr && policy(name)) || LoomLibraries::takesPropDiffs(name);
 }
 
 } // namespace loom::internal

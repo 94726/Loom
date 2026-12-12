@@ -1,7 +1,7 @@
 /* Copyright (c) Meta Platforms, Inc. and affiliates. */
 
 #include "LoomPaint.h"
-#include "../core/LoomSources.h"
+#include <react/loom/Loom.h>
 
 #include <folly/json.h>
 
@@ -13,34 +13,6 @@
 
 namespace facebook::react {
 
-/** The part of `LoomSources` a paint program evaluates through. */
-struct LoomSourcesAccess {
-  using Expr = LoomSources::Expr;
-  static uint32_t parse(const folly::dynamic& value, std::vector<Expr>& nodes, std::vector<uint64_t>& sources) {
-    return LoomSources::parse(value, nodes, sources);
-  }
-  static double evaluate(const LoomSources& sources, const std::vector<Expr>& nodes, uint32_t index) {
-    return sources.evaluate(nodes, index, true);
-  }
-  static bool stepFollowers(const std::vector<Expr>& nodes, double dt) {
-    return LoomSources::stepFollowers(nodes, dt);
-  }
-  static const double*& ext() {
-    return LoomSources::ext_;
-  }
-  static std::mutex& mutex(LoomSources& sources) {
-    return sources.mutex_;
-  }
-  static void retain(LoomSources& sources, const std::vector<uint64_t>& keys) {
-    sources.retainSources(keys);
-  }
-  static void release(LoomSources& sources, const std::vector<uint64_t>& keys) {
-    sources.releaseSources(keys);
-  }
-  static void markUsed() {
-    LoomSources::used_.store(true, std::memory_order_relaxed);
-  }
-};
 
 namespace {
 
@@ -80,7 +52,7 @@ float finite(double value) {
   return std::isfinite(value) ? static_cast<float>(value) : 0.0f;
 }
 
-/** A compiled expression: a constant, or a node of the program's `LoomSources` expression table. */
+/** A compiled expression: a constant, or an expression of the program's table. */
 struct Num {
   bool constant{true};
   double value{0};
@@ -161,8 +133,7 @@ struct ItemX {
 } // namespace
 
 struct LoomPaint::Program {
-  std::vector<LoomSourcesAccess::Expr> nodes;
-  std::vector<uint64_t> sources;
+  loom::ExpressionTable table;
   Num bleed[4];
   std::vector<ItemX> below;
   std::vector<ItemX> above;
@@ -372,6 +343,16 @@ struct Compiler {
     return out;
   }
 
+  /** Compiles an expression into the program's table. */
+  uint32_t expression(const folly::dynamic& value) {
+    std::string error;
+    const auto index = program.table.add(rewrite(value), &error);
+    if (index < 0) {
+      throw std::invalid_argument(error);
+    }
+    return static_cast<uint32_t>(index);
+  }
+
   Num num(const folly::dynamic& value, double fallback = 0) {
     Num out;
     if (value.isNull()) {
@@ -390,7 +371,7 @@ struct Compiler {
       throw std::invalid_argument("expected a number or an expression, got " + describe(value));
     }
     out.constant = false;
-    out.node = LoomSourcesAccess::parse(rewrite(value), program.nodes, program.sources);
+    out.node = expression(value);
     return out;
   }
 
@@ -420,7 +401,7 @@ struct Compiler {
       return out;
     }
     out.kind = ColorX::Kind::Node;
-    out.node = LoomSourcesAccess::parse(rewrite(value), program.nodes, program.sources);
+    out.node = expression(value);
     return out;
   }
 
@@ -761,10 +742,7 @@ std::shared_ptr<Program> compile(const folly::dynamic& source) {
       }
     }
   }
-  for (const auto& node : program->nodes) {
-    program->followers =
-        program->followers || node.op == LoomSourcesAccess::Expr::Op::Timing || node.op == LoomSourcesAccess::Expr::Op::Spring;
-  }
+  program->followers = program->table.hasMotion();
   return program;
 }
 
@@ -772,7 +750,7 @@ std::shared_ptr<Program> compile(const folly::dynamic& source) {
 
 struct Context {
   const Program& program;
-  const LoomSources& sources;
+  loom::ExpressionTable::Reader& reader;
   double ext[kExtCount]{};
   std::vector<float>& out;
   const LoomPaint::Touch* touch{nullptr};
@@ -784,7 +762,7 @@ double evalNum(const Context& c, const Num& n) {
   if (n.constant) {
     return n.value;
   }
-  const double value = LoomSourcesAccess::evaluate(c.sources, c.program.nodes, n.node);
+  const double value = c.reader.value(static_cast<int32_t>(n.node));
   return std::isfinite(value) ? value : 0;
 }
 
@@ -805,7 +783,7 @@ Rgba evalColor(const Context& c, const ColorX& color) {
     case ColorX::Kind::Const:
       return unpack(color.argb);
     case ColorX::Kind::Node: {
-      const double value = LoomSourcesAccess::evaluate(c.sources, c.program.nodes, color.node);
+      const double value = c.reader.value(static_cast<int32_t>(color.node));
       return unpack(static_cast<uint32_t>(static_cast<int64_t>(std::isfinite(value) ? value : 0)));
     }
     case ColorX::Kind::Alpha: {
@@ -1613,7 +1591,7 @@ bool hitItems(Context& c, const std::vector<ItemX>& items, double px, double py,
 /** The handler ids under (x, y), innermost first, topmost shape first: shapes in front of the children, then behind. */
 bool hitProgram(
     const Program& program,
-    const LoomSources& sources,
+    loom::ExpressionTable::Reader& reader,
     double width,
     double height,
     double now,
@@ -1624,7 +1602,7 @@ bool hitProgram(
     std::vector<int>& chain) {
   static thread_local std::vector<float> scratch;
   scratch.clear();
-  Context c{program, sources, {}, scratch, touch, now, false};
+  Context c{program, reader, {}, scratch, touch, now, false};
   c.ext[kExtWidth] = width;
   c.ext[kExtHeight] = height;
   c.ext[kExtClock] = clock;
@@ -1633,17 +1611,14 @@ bool hitProgram(
     c.ext[kExtTouchY] = touch->y;
     c.ext[kExtTouchDown] = touch->down ? 1 : 0;
   }
-  const double* previous = LoomSourcesAccess::ext();
-  LoomSourcesAccess::ext() = c.ext;
-  const bool hit = hitItems(c, program.above, x, y, false, chain) || hitItems(c, program.below, x, y, false, chain);
-  LoomSourcesAccess::ext() = previous;
-  return hit;
+  reader.setContext(c.ext);
+  return hitItems(c, program.above, x, y, false, chain) || hitItems(c, program.below, x, y, false, chain);
 }
 
 /** Evaluates `program` into `out`. `moving` is set when a follower still moves or a touch list holds live entries. */
 void emitFrame(
     const Program& program,
-    const LoomSources& sources,
+    loom::ExpressionTable::Reader& reader,
     double width,
     double height,
     double now,
@@ -1652,7 +1627,7 @@ void emitFrame(
     std::vector<float>& out,
     bool& live) {
   out.clear();
-  Context c{program, sources, {}, out, touch, now, false};
+  Context c{program, reader, {}, out, touch, now, false};
   c.ext[kExtWidth] = width;
   c.ext[kExtHeight] = height;
   c.ext[kExtClock] = clock;
@@ -1663,16 +1638,7 @@ void emitFrame(
     c.ext[kExtTouchVx] = touch->vx;
     c.ext[kExtTouchVy] = touch->vy;
   }
-  struct ExtScope {
-    const double* previous;
-    explicit ExtScope(const double* values) : previous(LoomSourcesAccess::ext()) {
-      LoomSourcesAccess::ext() = values;
-    }
-    ~ExtScope() {
-      LoomSourcesAccess::ext() = previous;
-    }
-  };
-  ExtScope scope(c.ext);
+  reader.setContext(c.ext);
   out.reserve(256);
   out.insert(out.end(), LoomPaint::kHeader, 0.0f);
   for (int i = 0; i < 4; ++i) {
@@ -1768,12 +1734,13 @@ void LoomPaint::setMotionHandler(MotionHandler handler) {
   static std::once_flag once;
   std::call_once(once, [] {
     auto readers = std::make_shared<std::atomic<int>>(0);
+    static auto* hooks = new std::vector<loom::Subscription>();
     for (uint32_t channel = 0; channel < kMotionChannels; ++channel) {
-      LoomSources::shared().addDemandHook(LoomSources::kSignalBase | (kMotionSignal + channel), [readers](bool wanted) {
+      hooks->push_back(loom::Signals::onDemand(kMotionSignal + channel, [readers](bool wanted) {
         if (wanted ? readers->fetch_add(1) == 0 : readers->fetch_sub(1) == 1) {
           LoomPaint::motion(wanted);
         }
-      });
+      }));
     }
   });
 }
@@ -1838,18 +1805,18 @@ std::shared_ptr<const void> LoomPaint::compileProgram(const folly::dynamic& sour
 void LoomPaint::setProgram(Tag tag, const std::shared_ptr<const void>& handle) {
   auto program = std::static_pointer_cast<const Program>(handle);
   used_.store(true, std::memory_order_relaxed);
-  LoomSourcesAccess::markUsed();
   // A program reads its sources for as long as it is set: they count as wanted (a sensor runs only while read).
-  const auto sources = program->sources;
-  std::shared_ptr<const Program> previous;
+  auto active = program->table.activate();
+  loom::Subscription previous;
   {
     std::lock_guard lock(mutex_);
     auto& state = states_[tag];
-    previous = state.program;
+    previous = std::move(state.active);
+    state.active = std::move(active);
     for (auto& [key, tags] : readers_) {
       tags.erase(std::remove(tags.begin(), tags.end(), tag), tags.end());
     }
-    for (const auto key : program->sources) {
+    for (const auto key : program->table.sourceKeys()) {
       readers_[key].push_back(tag);
     }
     state.program = std::move(program);
@@ -1859,10 +1826,7 @@ void LoomPaint::setProgram(Tag tag, const std::shared_ptr<const void>& handle) {
       state.touch = std::make_shared<Touch>();
     }
   }
-  LoomSourcesAccess::retain(LoomSources::shared(), sources);
-  if (previous != nullptr) {
-    LoomSourcesAccess::release(LoomSources::shared(), previous->sources);
-  }
+  previous.cancel();
   invalidate(tag);
 }
 
@@ -1885,22 +1849,20 @@ void LoomPaint::setSize(Tag tag, double width, double height) {
 }
 
 void LoomPaint::dropTag(Tag tag) {
-  std::shared_ptr<const Program> program;
+  loom::Subscription active;
   {
     std::lock_guard lock(mutex_);
     const auto found = states_.find(tag);
     if (found == states_.end()) {
       return;
     }
-    program = found->second.program;
+    active = std::move(found->second.active);
     states_.erase(found);
     for (auto& [key, tags] : readers_) {
       tags.erase(std::remove(tags.begin(), tags.end(), tag), tags.end());
     }
   }
-  if (program != nullptr) {
-    LoomSourcesAccess::release(LoomSources::shared(), program->sources);
-  }
+  active.cancel();
 }
 
 bool LoomPaint::has(Tag tag) const {
@@ -1940,8 +1902,7 @@ bool LoomPaint::warpFor(Tag tag, double nowSeconds, double width, double height,
     }
     auto& state = found->second;
     const auto& program = *state.program;
-    auto& sources = LoomSources::shared();
-    std::lock_guard sourcesLock(LoomSourcesAccess::mutex(sources));
+    auto reader = program.table.read();
     if (state.clock0 < 0) {
       state.clock0 = nowSeconds;
       state.lastNow = nowSeconds;
@@ -1950,10 +1911,10 @@ bool LoomPaint::warpFor(Tag tag, double nowSeconds, double width, double height,
     state.lastNow = nowSeconds;
     bool moving = false;
     if (program.followers) {
-      moving = LoomSourcesAccess::stepFollowers(program.nodes, dt);
+      moving = reader.step(dt);
     }
     static thread_local std::vector<float> scratch;
-    Context c{program, sources, {}, scratch, state.touch.get(), nowSeconds, false};
+    Context c{program, reader, {}, scratch, state.touch.get(), nowSeconds, false};
     c.ext[kExtWidth] = width >= 0 ? width : state.width;
     c.ext[kExtHeight] = height >= 0 ? height : state.height;
     c.ext[kExtClock] = nowSeconds - state.clock0;
@@ -1964,19 +1925,15 @@ bool LoomPaint::warpFor(Tag tag, double nowSeconds, double width, double height,
       c.ext[kExtTouchVx] = state.touch->vx;
       c.ext[kExtTouchVy] = state.touch->vy;
     }
-    const double* previous = LoomSourcesAccess::ext();
-    LoomSourcesAccess::ext() = c.ext;
+    reader.setContext(c.ext);
     out[0] = static_cast<float>(program.warpKind);
     for (int i = 0; i < kWarpArgs; ++i) {
       out[1 + i] = static_cast<float>(evalNum(c, program.warpArgs[i]));
     }
-    LoomSourcesAccess::ext() = previous;
     out[1 + kWarpArgs] = static_cast<float>(c.ext[kExtWidth]);
     out[2 + kWarpArgs] = static_cast<float>(c.ext[kExtHeight]);
     if (program.followers) {
-      for (const auto& node : program.nodes) {
-        moving = moving || node.follow.moving;
-      }
+      moving = moving || reader.moving();
     }
     const bool animating = program.clock || moving || (state.touch && state.touch->down && program.touch);
     startDriver = animating && !state.animating;
@@ -2002,8 +1959,7 @@ bool LoomPaint::frameFor(Tag tag, double nowSeconds, std::vector<float>& out, do
     }
     auto& state = found->second;
     const auto& program = *state.program;
-    auto& sources = LoomSources::shared();
-    std::lock_guard sourcesLock(LoomSourcesAccess::mutex(sources));
+    auto reader = program.table.read();
     if (state.clock0 < 0) {
       state.clock0 = nowSeconds;
       state.lastNow = nowSeconds;
@@ -2012,15 +1968,13 @@ bool LoomPaint::frameFor(Tag tag, double nowSeconds, std::vector<float>& out, do
     state.lastNow = nowSeconds;
     bool moving = false;
     if (program.followers) {
-      moving = LoomSourcesAccess::stepFollowers(program.nodes, dt);
+      moving = reader.step(dt);
     }
     bool live = false;
     // Evaluate once so followers see their new targets, then once more when one just started moving.
-    emitFrame(program, sources, width >= 0 ? width : state.width, height >= 0 ? height : state.height, nowSeconds, nowSeconds - state.clock0, state.touch.get(), out, live);
+    emitFrame(program, reader, width >= 0 ? width : state.width, height >= 0 ? height : state.height, nowSeconds, nowSeconds - state.clock0, state.touch.get(), out, live);
     if (program.followers) {
-      for (const auto& node : program.nodes) {
-        moving = moving || node.follow.moving;
-      }
+      moving = moving || reader.moving();
     }
     if (state.touch) {
       pruneTouch(*state.touch, nowSeconds);
@@ -2110,9 +2064,8 @@ void LoomPaint::touched(Tag tag, TouchPhase phase, double x, double y, double no
     if (state.program->hits) {
       std::vector<int> under;
       if (phase == kDown || phase == kUp) {
-        auto& sources = LoomSources::shared();
-        std::lock_guard sourcesLock(LoomSourcesAccess::mutex(sources));
-        hitProgram(*state.program, sources, state.width, state.height, nowSeconds, state.clock0 < 0 ? 0 : nowSeconds - state.clock0, &touch, x, y, under);
+        auto reader = state.program->table.read();
+        hitProgram(*state.program, reader, state.width, state.height, nowSeconds, state.clock0 < 0 ? 0 : nowSeconds - state.clock0, &touch, x, y, under);
       }
       if (phase == kDown) {
         state.pressed = under;
@@ -2163,20 +2116,11 @@ void LoomPaint::sourceChanged(uint64_t key) {
 // ---- JavaScript -----------------------------------------------------------------------------------------------
 
 bool LoomPaint::evaluate(const folly::dynamic& program, double width, double height, double nowSeconds, std::vector<float>& out) {
+  // A fresh program: its motions are at their targets, as an export wants.
   auto compiled = compile(program);
-  auto& sources = LoomSources::shared();
-  std::lock_guard sourcesLock(LoomSourcesAccess::mutex(sources));
+  auto reader = compiled->table.read();
   bool live = false;
-  // Followers are their targets in an export: nothing has moved yet and nothing will.
-  for (auto& node : compiled->nodes) {
-    node.follow = {};
-  }
-  emitFrame(*compiled, sources, width, height, nowSeconds, 0, nullptr, out, live);
-  for (auto& node : compiled->nodes) {
-    if (node.op == LoomSourcesAccess::Expr::Op::Timing || node.op == LoomSourcesAccess::Expr::Op::Spring) {
-      node.follow.moving = false;
-    }
-  }
+  emitFrame(*compiled, reader, width, height, nowSeconds, 0, nullptr, out, live);
   return true;
 }
 

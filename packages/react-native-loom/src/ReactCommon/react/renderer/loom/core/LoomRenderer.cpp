@@ -26,7 +26,7 @@ LoomRenderer::LoomRenderer(
               "AndroidHorizontalScrollView")),
       yogaConfig_(YGConfigNew()),
       strictYogaConfig_(YGConfigNew()) {
-  LoomExtensions::freeze();
+  LoomLibraries::freeze();
   // Measure functions find their renderer through the node's config.
   YGConfigSetContext(yogaConfig_, this);
   YGConfigSetContext(strictYogaConfig_, this);
@@ -169,8 +169,14 @@ void LoomRenderer::dropSubtree(Tag tag) {
     deferredByHider_.erase(tag);
   }
   signalTable_.unbindTag(tag);
-  if (LoomExtensions::active()) {
-    LoomExtensions::nodeDeleted(surfaceId_, tag, node->componentName.str(), node->props);
+  if (LoomLibraries::active()) {
+    LoomLibraries::nodeDeleted(surfaceId_, tag, node->componentName.str(), node->props);
+  }
+  if (libraryChanges_ != nullptr) {
+    libraryChanges_->deleted.emplace_back(tag, node->componentName.str());
+  }
+  if (node->customLayout) {
+    customLayoutHosts_.erase(tag);
   }
   if (LoomSources::used()) {
     LoomSources::shared().dropTag(tag);
@@ -264,9 +270,12 @@ void LoomRenderer::createNode(
     props.erase(LoomKey::Style);
   }
   if (node->cold != nullptr) {
-    node->cold->extensions.reset();
+    node->cold->libraries.reset();
   }
-  if (LoomExtensions::active() && LoomExtensions::touches(props)) {
+  if (libraryChanges_ != nullptr) {
+    libraryChanges_->created.push_back(tag);
+  }
+  if (LoomLibraries::active() && LoomLibraries::touches(props)) {
     node->props = LoomProps();
     LoomProps add;
     if (extendProps(*node, props, add)) {
@@ -564,7 +573,7 @@ void LoomRenderer::collectLayoutNodes(
   // reached and emitted; so the whole text subtree is visited whenever the paragraph has attachments. Plain text
   // paragraphs are not forced, so they take the same path as before.
   // A LeafYogaNode component's children are detached roots too: its own new layout says nothing about theirs.
-  const bool force = forceDescend || node.roleCompatLeaf ||
+  const bool force = forceDescend || node.roleCompatLeaf || node.customLayout ||
       (node.textRoot && node.text && !node.text->attachmentTags.empty());
   for (const Tag childTag : node.children) {
     auto* child = find(childTag);
@@ -633,30 +642,48 @@ void LoomRenderer::setOffscreenHidden(Tag tag, bool hidden) {
 }
 
 bool LoomRenderer::extendProps(Node& node, const LoomProps& patch, LoomProps& add) {
-  const bool hasState = node.cold != nullptr && node.cold->extensions != nullptr;
-  if (!hasState && !LoomExtensions::touches(patch)) {
+  const bool hasState = node.cold != nullptr && node.cold->libraries != nullptr;
+  if (!hasState && !LoomLibraries::touches(patch)) {
     return false;
   }
   auto& cold = node.ensureCold();
-  if (cold.extensions == nullptr) {
-    cold.extensions = std::make_unique<LoomNodeExtensions>();
+  if (cold.libraries == nullptr) {
+    cold.libraries = std::make_unique<LoomNodeLibraries>();
   }
   const double width = maxWidth_ > 0 ? maxWidth_ : minWidth_;
   const double height = maxHeight_ > 0 ? maxHeight_ : minHeight_;
   loom::Environment env;
   env.windowWidth = static_cast<float>(width);
   env.windowHeight = static_cast<float>(height);
-  env.dark = LoomMediaState::current().colorScheme == 2;
-  return LoomExtensions::extend(
-      *cold.extensions, surfaceId_, node.tag, node.componentName.str(), node.props, patch, env, add);
+  const auto media = LoomMediaState::current();
+  env.dark = media.colorScheme == 2;
+  env.reduceMotion = media.reduceMotion;
+  return LoomLibraries::extend(
+      *cold.libraries,
+      surfaceId_,
+      node.tag,
+      node.componentName.str(),
+      std::string(),
+      node.props,
+      patch,
+      env,
+      add);
 }
 
 void LoomRenderer::patchProps(
     Node& node,
     const LoomProps& propsPatch) {
+  if (libraryChanges_ != nullptr) {
+    std::vector<LoomPropKey> keys;
+    keys.reserve(propsPatch.size());
+    for (const auto& entry : propsPatch) {
+      keys.push_back(entry.key);
+    }
+    libraryChanges_->updated.emplace_back(node.tag, std::move(keys));
+  }
   LoomProps extended;
   const LoomProps* effective = &propsPatch;
-  if (LoomExtensions::active()) {
+  if (LoomLibraries::active()) {
     LoomProps add;
     if (extendProps(node, propsPatch, add)) {
       extended = propsPatch;

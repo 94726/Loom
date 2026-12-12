@@ -88,7 +88,7 @@ auto binding = loom::Binding::bind(renderer, tag, {{"opacity", *fade}}, {{"trans
 
 **Values that are not numbers.** A native value is a number, and that is what keeps it cheap. For a string, a
 boolean, an array or an object, a library uses a typed source and a typed expression, a separate path that does not
-touch the number one. A `ValueSource` holds a `LoomValue` (Loom's prop value: scalars inline, strings and objects shared) in each channel; a `ValueExpression` is a node, `["value",
+touch the number one. A `ValueSource` holds a `loom::PropValue` (Loom's prop value: scalars inline, strings and objects shared) in each channel; a `ValueExpression` is a node, `["value",
 sourceId, channel]`, `["const", literal]` or `["pick", numericExpression, [node, ...]]`, where a number (a scroll offset, a
 `Source` channel) chooses among typed values.
 
@@ -99,7 +99,7 @@ auto shown = loom::ValueExpression::compile(renderer, folly::dynamic::array(
     "pick", folly::dynamic::array("source", progress->id(), 0),
     folly::dynamic::array(folly::dynamic::array("const", "Loading"), folly::dynamic::array("value", label->id(), 0))));
 shown->value();                                                            // "Loading", then the title once progress >= 1
-auto sub = shown->observe([](const LoomValue& text) { title.setText(text.getString()); });
+auto sub = shown->observe([](const loom::PropValue& text) { title.setText(text.asString()); });
 auto binding = loom::Binding::bindValues(renderer, tag, {{"display", *shown}});  // writes the prop now and on each change
 ```
 

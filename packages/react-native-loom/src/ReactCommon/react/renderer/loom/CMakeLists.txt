@@ -25,6 +25,7 @@ target_link_libraries(react_renderer_loom
         react_cxxstableapi
         react_debug
         react_featureflags
+        react_nativemodule_core
         react_renderer_componentregistry
         react_renderer_consistency
         react_renderer_uimanager

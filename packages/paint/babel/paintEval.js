@@ -71,9 +71,6 @@ function runtime(platform, from) {
         if (name === './LoomRNContract') {
           return contract;
         }
-        if (name === './LoomExtensions') {
-          return {callNativeFunction() {}, onNativeEvent() {}};
-        }
         if (cache.has(name)) {
           return cache.get(name).exports;
         }

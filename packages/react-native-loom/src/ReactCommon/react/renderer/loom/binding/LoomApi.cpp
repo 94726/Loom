@@ -17,7 +17,10 @@
 
 #include <react/renderer/animationbackend/LoomAnimatedProps.h>
 #include <react/renderer/loom/binding/LoomBinding.h>
+#include <react/renderer/loom/core/LoomInteraction.h>
+#include <react/renderer/runtimescheduler/LoomFrameMonitor.h>
 #include <react/renderer/loom/core/LoomSources.h>
+#include <algorithm>
 #include <react/renderer/loom/core/LoomValues.h>
 #include <react/renderer/loom/host/LoomHost.h>
 #include <react/renderer/uimanager/UIManagerBinding.h>
@@ -123,7 +126,7 @@ std::optional<LoomMeasuredSize> initialMeasuredSize(
     }
     provider = it->second;
   }
-  const auto size = provider(props);
+  const auto size = provider(reinterpret_cast<const Props&>(props));
   if (!size.has_value()) {
     return std::nullopt;
   }
@@ -330,22 +333,23 @@ uint64_t expressionObserve(
   return scope.instance->own(scope.epoch, [id] { LoomSources::shared().unobserve(id); });
 }
 
-void valuePublish(const Scope& scope, uint32_t id, uint8_t channel, LoomValue value) {
+void valuePublish(const Scope& scope, uint32_t id, uint8_t channel, PropValue value) {
   if (live(scope)) {
-    LoomValues::shared().publish(id, channel, std::move(value));
+    LoomValues::shared().publish(id, channel, value.internalValue());
   }
 }
 
-LoomValue valueRead(const Scope& scope, uint32_t id, uint8_t channel) {
-  return live(scope) ? LoomValues::shared().read(id, channel) : LoomValue();
+PropValue valueRead(const Scope& scope, uint32_t id, uint8_t channel) {
+  return live(scope) ? PropValue(LoomValues::shared().read(id, channel)) : PropValue();
 }
 
 std::shared_ptr<void> valueCompile(const Scope& scope, const folly::dynamic& spec) {
   return live(scope) ? std::static_pointer_cast<void>(LoomValues::compile(spec)) : nullptr;
 }
 
-LoomValue valueEvaluate(const Scope& scope, const std::shared_ptr<void>& compiled) {
-  return live(scope) ? LoomValues::shared().valueOf(std::static_pointer_cast<LoomValues::Compiled>(compiled)) : LoomValue();
+PropValue valueEvaluate(const Scope& scope, const std::shared_ptr<void>& compiled) {
+  return live(scope) ? PropValue(LoomValues::shared().valueOf(std::static_pointer_cast<LoomValues::Compiled>(compiled)))
+                     : PropValue();
 }
 
 std::vector<std::pair<uint32_t, uint8_t>> valueInputs(const std::shared_ptr<void>& compiled) {
@@ -359,13 +363,15 @@ folly::dynamic valueSpec(const std::shared_ptr<void>& compiled) {
 uint64_t valueObserve(
     const Scope& scope,
     const std::shared_ptr<void>& compiled,
-    std::function<void(const LoomValue&)> callback,
+    std::function<void(const PropValue&)> callback,
     bool onUIThread) {
   if (!live(scope)) {
     return 0;
   }
   const auto id = LoomValues::shared().observe(
-      std::static_pointer_cast<LoomValues::Compiled>(compiled), std::move(callback), onUIThread);
+      std::static_pointer_cast<LoomValues::Compiled>(compiled),
+      [callback = std::move(callback)](const LoomValue& value) { callback(reinterpret_cast<const PropValue&>(value)); },
+      onUIThread);
   return scope.instance->own(scope.epoch, [id] { LoomValues::shared().unobserve(id); });
 }
 
@@ -558,7 +564,7 @@ std::optional<Props> Reads::typedProps(SurfaceId surfaceId, Tag tag) const {
   std::optional<Props> result;
   readSurface(*instance_, synced_, surfaceId, [&](const LoomRenderer& renderer, const LoomBinding::SurfaceConstraints&) {
     if (auto info = renderer.fabricNodeInfo(tag); info.has_value() && info->props != nullptr) {
-      result = *info->props;
+      result = Props(*info->props);
     }
   });
   return result;
@@ -644,11 +650,12 @@ void Renderer::updateProps(SurfaceId surfaceId, Tag tag, folly::dynamic props) c
 }
 
 void Renderer::updateProps(SurfaceId surfaceId, Tag tag, Props props) const {
-  instance_->withBinding([&](LoomBinding& binding) { binding.apiUpdateProps(surfaceId, tag, std::move(props)); });
+  instance_->withBinding(
+      [&](LoomBinding& binding) { binding.apiUpdateProps(surfaceId, tag, std::move(props.internalProps())); });
 }
 
 void Renderer::updateAnimatedProps(SurfaceId surfaceId, Tag tag, AnimatedPropBag props) const {
-  updateAnimatedProps(surfaceId, tag, loomPropsFromAnimatedProps(props));
+  updateAnimatedProps(surfaceId, tag, Props(loomPropsFromAnimatedProps(props)));
 }
 
 void Renderer::updateAnimatedProps(SurfaceId surfaceId, Tag tag, Props props) const {
@@ -662,7 +669,9 @@ void Renderer::updateAnimatedFrame(SurfaceId surfaceId, const std::vector<std::p
   if (frame.empty()) {
     return;
   }
-  instance_->withBinding([&](LoomBinding& binding) { binding.apiAnimatedFrame(surfaceId, frame); });
+  instance_->withBinding([&](LoomBinding& binding) {
+    binding.apiAnimatedFrame(surfaceId, reinterpret_cast<const std::vector<std::pair<Tag, LoomProps>>&>(frame));
+  });
 }
 
 bool Renderer::updateNativeProps(SurfaceId surfaceId, Tag tag, folly::dynamic props) const {
@@ -676,7 +685,8 @@ bool Renderer::updateNativeProps(SurfaceId surfaceId, Tag tag, folly::dynamic pr
 bool Renderer::updateNativeProps(SurfaceId surfaceId, Tag tag, Props props) const {
   bool accepted = false;
   instance_->withBinding([&](LoomBinding& binding) {
-    accepted = binding.apiRecordNativeProps(surfaceId, tag, std::move(props), /*knownPaint=*/false, /*viewApplied=*/false);
+    accepted = binding.apiRecordNativeProps(
+        surfaceId, tag, std::move(props.internalProps()), /*knownPaint=*/false, /*viewApplied=*/false);
   });
   return accepted;
 }
@@ -772,12 +782,249 @@ bool Renderer::updateState(SurfaceId surfaceId, Tag tag, const StateUpdate& upda
   return delivered;
 }
 
-std::optional<int> Renderer::setting(LoomSettingId id) const {
-  if (id >= LoomSettingId::Count) {
-    return std::nullopt;
+// ---- Expression tables, signals ------------------------------------------------------------------------
+
+} // namespace facebook::react::loom
+
+namespace facebook::react {
+
+/** The part of `LoomSources` an expression table evaluates through. */
+struct LoomSourcesAccess {
+  using Expr = LoomSources::Expr;
+  static uint32_t parse(const folly::dynamic& value, std::vector<Expr>& nodes, std::vector<uint64_t>& sources) {
+    return LoomSources::parse(value, nodes, sources);
   }
-  return LoomSettings::get(id);
+  static double evaluate(const LoomSources& sources, const std::vector<Expr>& nodes, uint32_t index) {
+    return sources.evaluate(nodes, index, true);
+  }
+  static bool stepFollowers(const std::vector<Expr>& nodes, double dt) {
+    return LoomSources::stepFollowers(nodes, dt);
+  }
+  static const double*& ext() {
+    return LoomSources::ext_;
+  }
+  static std::mutex& mutex(LoomSources& sources) {
+    return sources.mutex_;
+  }
+  static void retain(LoomSources& sources, const std::vector<uint64_t>& keys) {
+    sources.retainSources(keys);
+  }
+  static void release(LoomSources& sources, const std::vector<uint64_t>& keys) {
+    sources.releaseSources(keys);
+  }
+  static void markUsed() {
+    LoomSources::used_.store(true, std::memory_order_relaxed);
+  }
+};
+
+} // namespace facebook::react
+
+namespace facebook::react::loom {
+
+namespace {
+
+struct TableImpl {
+  std::vector<LoomSourcesAccess::Expr> nodes;
+  std::vector<uint64_t> sources;
+  bool motion{false};
+  std::atomic<int> active{0};
+};
+
+TableImpl& implOf(const std::shared_ptr<void>& impl) {
+  return *static_cast<TableImpl*>(impl.get());
 }
+
+/** One process-wide source-change listener, fanned out to every `onSourceChanged` callback. */
+struct SourceListeners {
+  std::mutex mutex;
+  uint64_t next{1};
+  std::shared_ptr<const std::vector<std::pair<uint64_t, std::function<void(uint64_t)>>>> callbacks =
+      std::make_shared<std::vector<std::pair<uint64_t, std::function<void(uint64_t)>>>>();
+  bool installed{false};
+};
+
+SourceListeners& sourceListeners() {
+  static auto* listeners = new SourceListeners();
+  return *listeners;
+}
+
+} // namespace
+
+ExpressionTable::ExpressionTable() : impl_(std::make_shared<TableImpl>()) {}
+ExpressionTable::~ExpressionTable() = default;
+ExpressionTable::ExpressionTable(ExpressionTable&& other) noexcept : impl_(std::move(other.impl_)) {
+  other.impl_ = std::make_shared<TableImpl>();
+}
+ExpressionTable& ExpressionTable::operator=(ExpressionTable&& other) noexcept {
+  if (this != &other) {
+    impl_ = std::move(other.impl_);
+    other.impl_ = std::make_shared<TableImpl>();
+  }
+  return *this;
+}
+
+int32_t ExpressionTable::add(const folly::dynamic& spec, std::string* error) {
+  auto& table = implOf(impl_);
+  if (table.active > 0) {
+    // Sources an active table reads are wanted from the start; a table is filled before it is activated.
+    if (error != nullptr) {
+      *error = "an active expression table takes no new expressions";
+    }
+    return -1;
+  }
+  int32_t index = -1;
+  try {
+    index = static_cast<int32_t>(LoomSourcesAccess::parse(spec, table.nodes, table.sources));
+  } catch (const std::exception& e) {
+    if (error != nullptr) {
+      *error = e.what();
+    }
+    return -1;
+  }
+  for (const auto& node : table.nodes) {
+    table.motion = table.motion || node.op == LoomSourcesAccess::Expr::Op::Timing ||
+        node.op == LoomSourcesAccess::Expr::Op::Spring;
+  }
+  LoomSourcesAccess::markUsed();
+  return index;
+}
+
+const std::vector<uint64_t>& ExpressionTable::sourceKeys() const {
+  return implOf(impl_).sources;
+}
+
+bool ExpressionTable::hasMotion() const {
+  return implOf(impl_).motion;
+}
+
+Subscription ExpressionTable::activate() const {
+  auto impl = std::static_pointer_cast<TableImpl>(impl_);
+  impl->active.fetch_add(1, std::memory_order_relaxed);
+  if (!impl->sources.empty()) {
+    LoomSourcesAccess::retain(LoomSources::shared(), impl->sources);
+  }
+  return Subscription([impl] {
+    impl->active.fetch_sub(1, std::memory_order_relaxed);
+    if (!impl->sources.empty()) {
+      LoomSourcesAccess::release(LoomSources::shared(), impl->sources);
+    }
+  });
+}
+
+ExpressionTable::Reader::Reader(const ExpressionTable& table, const double* context)
+    : table_(&table), previous_(LoomSourcesAccess::ext()), locked_(true) {
+  LoomSourcesAccess::mutex(LoomSources::shared()).lock();
+  LoomSourcesAccess::ext() = context;
+}
+
+ExpressionTable::Reader::Reader(Reader&& other) noexcept
+    : table_(other.table_), previous_(other.previous_), locked_(other.locked_) {
+  other.locked_ = false;
+}
+
+ExpressionTable::Reader::~Reader() {
+  if (locked_) {
+    LoomSourcesAccess::ext() = previous_;
+    LoomSourcesAccess::mutex(LoomSources::shared()).unlock();
+  }
+}
+
+void ExpressionTable::Reader::setContext(const double* context) {
+  LoomSourcesAccess::ext() = context;
+}
+
+double ExpressionTable::Reader::value(int32_t index) const {
+  const auto& table = implOf(table_->impl_);
+  if (index < 0 || static_cast<size_t>(index) >= table.nodes.size()) {
+    return 0;
+  }
+  return LoomSourcesAccess::evaluate(LoomSources::shared(), table.nodes, static_cast<uint32_t>(index));
+}
+
+bool ExpressionTable::Reader::step(double seconds) const {
+  const auto& table = implOf(table_->impl_);
+  return table.motion && LoomSourcesAccess::stepFollowers(table.nodes, seconds);
+}
+
+bool ExpressionTable::Reader::moving() const {
+  const auto& table = implOf(table_->impl_);
+  if (!table.motion) {
+    return false;
+  }
+  for (const auto& node : table.nodes) {
+    if (node.follow.moving) {
+      return true;
+    }
+  }
+  return false;
+}
+
+ExpressionTable::Reader ExpressionTable::read(const double* context) const {
+  return Reader(*this, context);
+}
+
+Subscription ExpressionTable::onSourceChanged(std::function<void(uint64_t)> callback) {
+  auto& listeners = sourceListeners();
+  uint64_t id = 0;
+  {
+    std::lock_guard lock(listeners.mutex);
+    id = listeners.next++;
+    auto next = std::make_shared<std::vector<std::pair<uint64_t, std::function<void(uint64_t)>>>>(*listeners.callbacks);
+    next->emplace_back(id, std::move(callback));
+    std::atomic_store(&listeners.callbacks, std::shared_ptr<const std::vector<std::pair<uint64_t, std::function<void(uint64_t)>>>>(next));
+    if (!listeners.installed) {
+      listeners.installed = true;
+      LoomSources::setChangeListener([](uint64_t key) {
+        const auto callbacks = std::atomic_load(&sourceListeners().callbacks);
+        for (const auto& [ignored, fn] : *callbacks) {
+          fn(key);
+        }
+      });
+    }
+  }
+  return Subscription([id] {
+    auto& listeners = sourceListeners();
+    std::lock_guard lock(listeners.mutex);
+    auto next = std::make_shared<std::vector<std::pair<uint64_t, std::function<void(uint64_t)>>>>(*listeners.callbacks);
+    next->erase(
+        std::remove_if(next->begin(), next->end(), [id](const auto& entry) { return entry.first == id; }), next->end());
+    std::atomic_store(&listeners.callbacks, std::shared_ptr<const std::vector<std::pair<uint64_t, std::function<void(uint64_t)>>>>(next));
+  });
+}
+
+namespace Signals {
+void set(uint32_t id, double value) {
+  LoomSources::shared().signalSet(id, value);
+}
+Subscription onDemand(uint32_t id, std::function<void(bool)> hook, Thread thread) {
+  const auto token =
+      LoomSources::shared().addDemandHook(LoomSources::kSignalBase | id, std::move(hook), thread == Thread::UI);
+  return Subscription([token] { LoomSources::shared().removeDemandHook(token); });
+}
+} // namespace Signals
+
+Subscription onDisplayFrame(std::function<void(double)> callback) {
+  const auto id = LoomDisplayLink::add(std::move(callback));
+  return Subscription([id] { LoomDisplayLink::remove(id); });
+}
+
+bool isBound(Tag tag, PropKey key) {
+  return LoomSources::used() && LoomSources::shared().owns(tag, key);
+}
+
+void reportScroll(Tag scrollTag, double x, double y) {
+  loom_sources::scrolled(scrollTag, x, y);
+}
+
+namespace internal {
+std::optional<int> settingNamed(const Scope& scope, std::string_view name) {
+  return live(scope) ? loom::setting(name) : std::nullopt;
+}
+
+std::shared_ptr<void> expressionCompileValue(const Scope& scope, const PropValue& spec) {
+  return live(scope) ? LoomSources::compile(spec.toDynamic()) : nullptr;
+}
+} // namespace internal
 
 } // namespace facebook::react::loom
 

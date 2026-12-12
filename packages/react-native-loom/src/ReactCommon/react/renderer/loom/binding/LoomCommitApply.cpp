@@ -386,6 +386,10 @@ void applyCommit(
   if (!renderer.exists(rootTag)) {
     renderer.completeRoot(rootTag, {}, /*runCommit*/ false);
   }
+  if (state.libraries != nullptr) {
+    // Before the ops, so the commit's change set records them.
+    LoomLibraries::attach(*state.libraries, renderer);
+  }
   // A removed subtree keeps the edges of its own views for this commit's diff (and for layout
   // animations), as the draft path does before it applies a commit.
   std::vector<Tag> removalRoots;
@@ -537,10 +541,9 @@ void applyCommit(
     }
   }
 
-  if (state.extensions != nullptr) {
-    LoomExtensions::attach(*state.extensions, renderer);
+  if (state.libraries != nullptr) {
     // Channel messages: in the order JS sent them, in the same batch as the nodes they belong to.
-    LoomExtensions::deliverAll(*state.extensions, renderer, commit.channelOps);
+    LoomLibraries::deliverAll(*state.libraries, renderer, commit.channelOps);
   }
 
   {
@@ -578,9 +581,6 @@ void applyCommit(
 }
 
 void forgetNodes(SurfaceState& state, const std::vector<Tag>& tags) {
-  if (state.extensions != nullptr && state.extensions->renderer != nullptr && LoomExtensions::wantsNodesDeleted()) {
-    LoomExtensions::nodesDeleted(*state.extensions, *state.extensions->renderer, tags);
-  }
   if (state.styleBaseline.empty()) {
     return;
   }

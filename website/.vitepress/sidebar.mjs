@@ -134,6 +134,7 @@ export const sidebar = {
         {text: 'Animating from C++', link: '/docs/libraries/animating'},
         {text: 'Native values', link: '/docs/libraries/native-values'},
         {text: 'Adding props and style keys', link: '/docs/libraries/extending'},
+        {text: 'The Loom API', link: '/docs/libraries/loom-api'},
         {text: 'Threads', link: '/docs/libraries/threads'},
         {text: 'What keeps working', link: '/docs/libraries/fallback'},
         {text: 'Testing and versioning', link: '/docs/libraries/testing'},

@@ -455,6 +455,13 @@ bool LoomRenderer::inlineAttachmentFrame(
     float& top,
     float& width,
     float& height) const {
+  if (node.customPlaced && node.cold != nullptr) {
+    left = node.cold->placedFrame[0];
+    top = node.cold->placedFrame[1];
+    width = node.cold->placedFrame[2];
+    height = node.cold->placedFrame[3];
+    return true;
+  }
   if (!node.inlineAttachment || node.attachmentParagraph == 0) {
     return false;
   }

@@ -14,10 +14,7 @@ std::map<SurfaceId, std::vector<std::pair<Tag, loom::Props>>> surfaces;
 for (auto tag : tags) {
   loom::Props props;
   props.set(loom::Key::Opacity, 1.0);
-  auto* transform = new loom::PropTransform();
-  transform->operations.push_back(
-      {loom::PropTransform::Op::TranslateX, loom::PropTransform::Unit::Number, 0, 0});
-  props.set(loom::Key::Transform, loom::PropValue::adopt(transform));
+  props.set(loom::Key::Transform, loom::PropValue::transform({{loom::TransformOp::Op::TranslateX}}));
   surfaces[*runtime.surfaceOf(tag)].emplace_back(tag, std::move(props));
 }
 
@@ -25,13 +22,13 @@ for (auto tag : tags) {
 callback_ = backend->start([this, runtime](AnimationTimestamp now) {
   for (auto& [surfaceId, views] : surfaces) {
     for (auto& [tag, props] : views) {
-      for (auto& entry : props.mutableEntries()) {        // no copy: the list is the driver's alone
-        if (entry.key == loom::Key::Opacity) {
-          entry.value = opacityAt(tag, now);
-        } else if (auto* transform = entry.value.uniqueTransform()) {
-          transform->operations[0].value = translateXAt(tag, now);
-        } else {                                          // still shared: a fresh transform
-          entry.value = loom::PropValue::adopt(translateXTransform(translateXAt(tag, now)));
+      for (size_t i = 0; i < props.size(); ++i) {         // no copy: the list is the driver's alone
+        if (props.begin()[i].key == loom::Key::Opacity) {
+          props.setValueAt(i, opacityAt(tag, now));
+        } else {
+          const loom::TransformOp translate{
+              loom::TransformOp::Op::TranslateX, loom::TransformOp::Unit::Number, 0, translateXAt(tag, now)};
+          props.setTransformAt(i, {&translate, 1});
         }
       }
     }
@@ -60,7 +57,7 @@ callback_ = backend->start([views](AnimationTimestamp now) {
 - **The backend:** `UIManagerBinding::getBinding(rt)->getUIManager().unstable_getAnimationBackend()`.
   React Native without Loom has it only when its shared animation backend is enabled; without it,
   `animate()` returns `false`.
-- **Nothing is allocated per frame.** `mutableEntries()` and `uniqueTransform()` hand back the
+- **Nothing is allocated per frame.** `setValueAt()` and `setTransformAt()` write into the
   driver's own values once the previous frame was applied. If a frame still holds them, the write
   makes a fresh value, and the driver's list is its own again from the next frame on.
 - **Paint and layout:** paint-only writes to mounted views reach the views in one host call per

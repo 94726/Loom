@@ -98,12 +98,14 @@ void LoomBinding::loomCommit(
   if (surfaceState == nullptr) {
     surfaceState = std::make_shared<loom_commit::SurfaceState>();
   }
-  if (surfaceState->extensions == nullptr) {
-    surfaceState->extensions = std::make_shared<LoomExtensionSurface>();
-    surfaceState->extensions->surface = surface;
-    surfaceState->extensions->submit = [this, token](std::function<void()> work) {
+  if (surfaceState->libraries == nullptr) {
+    surfaceState->libraries = std::make_shared<LoomLibrarySurface>();
+    surfaceState->libraries->surface = surface;
+    surfaceState->libraries->submit = [this, token](std::function<void()> work) {
       submitWorkerOperation(token, LoomWorker::Task(std::move(work)), std::function<void()>{}, false, true, false);
     };
+    std::lock_guard state(stateMutex_);
+    librarySurfaces_[surface] = surfaceState->libraries;
   }
   std::shared_ptr<loom_commit::Stats> statsOwner;
   loom_commit::Stats* stats = nullptr;

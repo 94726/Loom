@@ -44,6 +44,7 @@ struct Stats;
 } // namespace facebook::react::loom_commit
 
 namespace facebook::react {
+struct LoomLibrarySurface;
 
 class RuntimeScheduler;
 class LoomMountHooks;
@@ -175,8 +176,6 @@ class LoomBinding final : public UIManagerBinding {
    * Android and iOS surface-start hooks; a surface without a usable snapshot is a normal launch.
    */
   static void startSnapshotReplay(UIManager& manager, SurfaceId surfaceId, std::string appKey);
-  /** Runs `global.__loomNativeEvent(name, args)` on the JavaScript thread of the first live binding (`loom::emitToJs`). */
-  static void emitToJs(const std::string& name, std::vector<LoomValue> args);
   /** A surface started before its binding existed (iOS bridgeless): replayed when it is installed. */
   struct PendingSnapshotReplay {
     UIManager* manager{nullptr};
@@ -824,6 +823,8 @@ class LoomBinding final : public UIManagerBinding {
   std::shared_ptr<loom_commit::Tables> loomCommitTables_;
   std::unordered_map<SurfaceId, std::shared_ptr<loom_commit::SurfaceState>>
       loomSurfaceStates_;
+  /** Each surface's library state, for `CommitPhase::SurfaceStopped`. Guarded by `stateMutex_`. */
+  std::unordered_map<SurfaceId, std::weak_ptr<LoomLibrarySurface>> librarySurfaces_;
   /**
    * Per-commit numbers of the recent `loomCommit`s (newest last), kept only
    * when profiling. A commit's entry is filled by the JS thread (read) and by

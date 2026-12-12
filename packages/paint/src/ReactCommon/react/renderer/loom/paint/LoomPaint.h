@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <react/loom/Loom.h>
 #include <react/renderer/core/ReactPrimitives.h>
 
 #include <folly/dynamic.h>
@@ -146,6 +147,8 @@ class LoomPaint {
  private:
   struct State {
     std::shared_ptr<const Program> program;
+    /** Keeps the program's sources read while it is set. */
+    loom::Subscription active;
     double width{0};
     double height{0};
     std::shared_ptr<Touch> touch;
