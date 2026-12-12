@@ -1126,8 +1126,8 @@ static char kLoomInputFrameSyncKey;
 {
 #if LOOM_RENDERER
   const auto surfaceId = surface.surfaceHandler.getSurfaceId();
-  _directBatchesAwaitingRoot.erase(surfaceId);
   dispatch_block_t releaseDirectViews = ^{
+    self->_directBatchesAwaitingRoot.erase(surfaceId);
     [self _releaseDirectViewsOfSurface:surfaceId];
   };
   if (RCTIsMainQueue()) {
@@ -1599,9 +1599,6 @@ static void RCTLoomNoteFirstMount()
           if constexpr (std::is_same_v<Operation, DirectCreateOperation>) {
             _directComponentNames[operation.tag] = componentNameByReactViewName(operation.componentName);
             _directSurfaceByTag[operation.tag] = surfaceId;
-            if (operation.tag >= 1000000000) {
-              replayedTreeMounted = true; // a replayed node (LoomRenderer::kReplayTagOffset)
-            }
             // A create may re-use a tag: React switches a View between flattened and
             // native (for example when it gains a backgroundColor), or re-uses a tag
             // for another component. The batch has already detached the previous
@@ -1745,6 +1742,11 @@ static void RCTLoomNoteFirstMount()
               }
             }
           } else if constexpr (std::is_same_v<Operation, DirectInsertOperation>) {
+            if (operation.tag >= 1000000000) {
+              // A replayed node (LoomRenderer::kReplayTagOffset) placed in the tree: this batch shows the replay.
+              // Creating one is not enough, a sliced replay creates first.
+              replayedTreeMounted = true;
+            }
             auto *parent = [registry findComponentViewWithTag:operation.parentTag];
             auto *child = [registry findComponentViewWithTag:operation.tag];
             if (parent && child) {
