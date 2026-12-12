@@ -408,7 +408,8 @@ internal class LoomViewApplier(
       LoomDrawGuard.afterDraw(surfaceId) { drainPendingBatches(surfaceId) }
       return
     }
-    val manager = surface(surfaceId)
+    // A drain queued behind a draw can outlive its surface: a stopped surface has nothing left to apply.
+    val manager = mountingManager.getSurfaceManager(surfaceId) ?: return
     while (true) {
       val batches = synchronized(ownershipLock) {
         if (!manager.isRootViewAttached || dispatchingSurfaces.contains(surfaceId)) {
