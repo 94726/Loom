@@ -99,8 +99,11 @@ inline bool isCoreHostProp(const std::string& key) {
 class ListInbox {
  public:
   static ListInbox& get();
-  std::shared_ptr<HostState> add(Tag tag);
+  /** Publishes a fresh state for `tag` with `wake` already set: a host that finds it never sees `wake` change. */
+  std::shared_ptr<HostState> add(Tag tag, std::function<void()> wake);
   void remove(Tag tag);
+  /** Removes the state only while it is still `state`: a controller made again for the tag keeps its own. */
+  void remove(Tag tag, const std::shared_ptr<HostState>& state);
   /** Any thread. Stores the offset and queues one step when none is queued. */
   void publish(Tag tag, double offset, double velocity, bool touching, int64_t applied = INT64_MAX);
   void publishDrag(Tag tag, int phase, uint64_t key, double center, double cross);

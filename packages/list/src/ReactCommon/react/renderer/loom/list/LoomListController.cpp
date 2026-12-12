@@ -39,18 +39,25 @@ ListInbox& ListInbox::get() {
   return inbox;
 }
 
-std::shared_ptr<HostState> ListInbox::add(Tag tag) {
+std::shared_ptr<HostState> ListInbox::add(Tag tag, std::function<void()> wake) {
+  auto state = std::make_shared<HostState>();
+  state->wake = std::move(wake);
   std::lock_guard lock(mutex_);
-  auto& state = states_[tag];
-  if (state == nullptr) {
-    state = std::make_shared<HostState>();
-  }
+  states_[tag] = state;
   return state;
 }
 
 void ListInbox::remove(Tag tag) {
   std::lock_guard lock(mutex_);
   states_.erase(tag);
+}
+
+void ListInbox::remove(Tag tag, const std::shared_ptr<HostState>& state) {
+  std::lock_guard lock(mutex_);
+  const auto found = states_.find(tag);
+  if (found != states_.end() && found->second == state) {
+    states_.erase(found);
+  }
 }
 
 std::shared_ptr<HostState> ListInbox::find(Tag tag) {
@@ -204,6 +211,7 @@ ListController::ListController(Tag tag, std::shared_ptr<HostState> host) : tag_(
 
 ListController::~ListController() {
   rememberAverage();
+  ListInbox::get().remove(tag_, host_);
 }
 
 void ListController::rememberAverage() {
@@ -1624,13 +1632,12 @@ void ListController::step(loom::NodeTree& renderer) {
 ListController& ListManager::controllerFor(Tag tag) {
   auto& slot = controllers_[tag];
   if (slot == nullptr) {
-    auto host = ListInbox::get().add(tag);
     std::weak_ptr<ListManager> weak = weak_from_this();
-    host->wake = [weak, tag] {
+    auto host = ListInbox::get().add(tag, [weak, tag] {
       if (auto self = weak.lock()) {
         self->wake(tag);
       }
-    };
+    });
     slot = std::make_unique<ListController>(tag, std::move(host));
     slot->attach(current_);
   }
@@ -1848,7 +1855,6 @@ void ListManager::forget(const std::vector<Tag>& tags) {
     const auto found = controllers_.find(tag);
     if (found != controllers_.end()) {
       controllers_.erase(found);
-      ListInbox::get().remove(tag);
     }
   }
 }
