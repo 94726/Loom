@@ -695,6 +695,11 @@ bool LoomRenderer::metricsRelativeTo(
     if (ancestorTag != 0 && current->tag == ancestorTag) {
       break;
     }
+    // As Fabric's getRelativeLayoutMetrics: a RootNodeKind ancestor is the origin of its content
+    // (its own frame and transform are not applied; its content offset and scroll above were).
+    if (current != node && current->roleRootNodeKind) {
+      break;
+    }
     if (current->yogaNode != nullptr) {
       auto width = YGNodeLayoutGetWidth(current->yogaNode);
       auto height = YGNodeLayoutGetHeight(current->yogaNode);

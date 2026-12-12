@@ -1521,6 +1521,8 @@ class LoomRenderer final {
     bool roleFormsStackingContext : 1 {false};
     /** `collapsableChildren={false}`: this node's children keep their host views (Fabric's trait). */
     bool roleCollapsableChildrenFalse : 1 {false};
+    /** Its ShadowNode is a RootNodeKind (a presented RNHostView): measuring its content stops at it. */
+    bool roleRootNodeKind : 1 {false};
     /** The flag flipped in this prepare; the children's skip check must not run. */
     bool roleCollapsableChildrenFlipped : 1 {false};
     /** `overflow` is "hidden" or "scroll": the node's own bounds clip. */
@@ -1632,9 +1634,10 @@ class LoomRenderer final {
       YGMeasureMode heightMode);
   /**
    * Creates or re-props the node's compat ShadowNode when its component needs
-   * one, and queues its state for the host when that changed.
+   * one, and queues its state for the host when that changed. True when the
+   * ShadowNode was built or re-propped, so the roles read from its traits are stale.
    */
-  void syncCompatNode(Node& node);
+  bool syncCompatNode(Node& node);
 
   Node* find(Tag tag);
   const Node* find(Tag tag) const;

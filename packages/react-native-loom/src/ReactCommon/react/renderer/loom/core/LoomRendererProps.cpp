@@ -1340,7 +1340,20 @@ void LoomRenderer::refreshRoleFlags(Node& node) {
   // Android routes no touches through. A component whose ShadowNode clears that trait keeps its
   // view, framed around its children as Fabric lays it out (gesture-handler's detector).
   node.roleContentsBox = false;
-  if (!node.roleIsLayoutOnlyView && !node.roleIsText && !node.roleIsParagraph &&
+  node.roleRootNodeKind = false;
+  if (const auto* compat = node.compatNode(); compat != nullptr) {
+    // Fabric mounts a component by its own ShadowNode's traits (sliceChildShadowNodeViewPairs),
+    // which a hand-written ShadowNode may set from its props.
+    const auto traits = compat->shadowNode().getTraits();
+    node.roleRootNodeKind = traits.check(ShadowNodeTraits::Trait::RootNodeKind);
+    if (traits.check(ShadowNodeTraits::Trait::ForceFlattenView) ||
+        !traits.check(ShadowNodeTraits::Trait::FormsView)) {
+      node.roleIsLayoutOnlyView = true;
+    } else if (const auto* display = node.props.get(LoomKey::Display);
+               display != nullptr && display->isString() && display->getString() == "contents") {
+      node.roleContentsBox = true;
+    }
+  } else if (!node.roleIsLayoutOnlyView && !node.roleIsText && !node.roleIsParagraph &&
       !node.roleIsTextInput) {
     if (const auto* display = node.props.get(LoomKey::Display);
         display != nullptr && display->isString() &&
@@ -1417,6 +1430,9 @@ void LoomRenderer::refreshStackingRoles(Node& node) {
   }
   if (node.hostOwned) {
     node.roleFormsStackingContext = true;
+  } else if (const auto* compat = node.compatNode(); compat != nullptr) {
+    node.roleFormsStackingContext =
+        compat->shadowNode().getTraits().check(ShadowNodeTraits::Trait::FormsStackingContext);
   } else {
     node.roleFormsStackingContext = formsStackingContext(parseViewProps(node.props));
   }
@@ -1424,15 +1440,16 @@ void LoomRenderer::refreshStackingRoles(Node& node) {
 }
 
 void LoomRenderer::refreshChildrenStackingContext(Node& node) {
-  // Fabric's ChildrenFormStackingContext: set by `collapsableChildren={false}`, or by the
-  // component's own ShadowNode (Expo views set it in their constructor). The prop is read with
-  // one lookup, no ViewProps parse: this runs for every node on every props change.
-  const auto* collapsableChildren = node.props.get(LoomKey::CollapsableChildren);
-  const auto* compat = node.compatNode();
-  const bool keeps = (collapsableChildren != nullptr && collapsableChildren->isBool() &&
-                      !collapsableChildren->asBool()) ||
-      (compat != nullptr &&
-       compat->shadowNode().getTraits().check(ShadowNodeTraits::Trait::ChildrenFormStackingContext));
+  // Fabric's ChildrenFormStackingContext. A component with its own ShadowNode sets it as it likes
+  // (Expo's views from `collapsableChildren` being true); a View sets it for `collapsableChildren={false}`,
+  // read with one lookup, no ViewProps parse: this runs for every node on every props change.
+  bool keeps = false;
+  if (const auto* compat = node.compatNode(); compat != nullptr) {
+    keeps = compat->shadowNode().getTraits().check(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+  } else if (const auto* collapsableChildren = node.props.get(LoomKey::CollapsableChildren);
+             collapsableChildren != nullptr && collapsableChildren->isBool()) {
+    keeps = !collapsableChildren->asBool();
+  }
   if (keeps != node.roleCollapsableChildrenFalse) {
     node.roleCollapsableChildrenFalse = keeps;
     node.roleCollapsableChildrenFlipped = true;
@@ -1452,7 +1469,7 @@ bool LoomRenderer::hoistsChildrenUnder(Node& parent, Node& child) {
   // indistinguishable from hoisting them, so the expensive parse is skipped.
   if (!child.orderChain || child.layoutOnlyNode || child.virtualNode ||
       child.hostOwned ||
-      !child.componentRoles.has(LoomComponentTable::Box)) {
+      (!child.componentRoles.has(LoomComponentTable::Box) && child.compatNode() == nullptr)) {
     return false;
   }
   // sliceChildShadowNodeViewPairs: a child of a ChildrenFormStackingContext

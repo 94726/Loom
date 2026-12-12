@@ -6348,59 +6348,161 @@ TEST(LoomRendererTest, OnlyReactNativeTextInputsHaveTheTextInputRole) {
 
 namespace {
 
-// Sets ChildrenFormStackingContext in its constructor rather than from a prop, as Expo's views do.
-inline constexpr char kStackingChildrenName[] = "LoomTestStackingChildren";
-class StackingChildrenShadowNode final
-    : public ConcreteViewShadowNode<kStackingChildrenName, ViewProps, ViewEventEmitter> {
+// Sets its traits from its props in its constructor, as Expo's views do: ChildrenFormStackingContext
+// while `collapsableChildren` is true, no ForceFlattenView under `display: contents` with nativeID
+// "keep" (Expo's `disableForceFlatten`), and RootNodeKind with nativeID "root" (`layoutRoot`).
+inline constexpr char kTraitsFromPropsName[] = "LoomTestTraitsFromProps";
+class TraitsFromPropsShadowNode final
+    : public ConcreteViewShadowNode<kTraitsFromPropsName, ViewProps, ViewEventEmitter> {
  public:
-  StackingChildrenShadowNode(
+  TraitsFromPropsShadowNode(
       const ShadowNodeFragment& fragment,
       const ShadowNodeFamily::Shared& family,
       ShadowNodeTraits traits)
       : ConcreteViewShadowNode(fragment, family, traits) {
-    traits_.set(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+    initialize();
   }
-  StackingChildrenShadowNode(const ShadowNode& source, const ShadowNodeFragment& fragment)
+  TraitsFromPropsShadowNode(const ShadowNode& source, const ShadowNodeFragment& fragment)
       : ConcreteViewShadowNode(source, fragment) {
-    traits_.set(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+    initialize();
+  }
+
+ private:
+  void initialize() {
+    const auto& props = getConcreteProps();
+    if (props.collapsableChildren) {
+      traits_.set(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+    } else {
+      traits_.unset(ShadowNodeTraits::Trait::ChildrenFormStackingContext);
+    }
+    if (props.nativeId == "keep") {
+      traits_.unset(ShadowNodeTraits::Trait::ForceFlattenView);
+    }
+    if (props.nativeId == "root") {
+      traits_.set(ShadowNodeTraits::Trait::RootNodeKind);
+    } else {
+      traits_.unset(ShadowNodeTraits::Trait::RootNodeKind);
+    }
   }
 };
-using StackingChildrenDescriptor = ConcreteComponentDescriptor<StackingChildrenShadowNode>;
+using TraitsFromPropsDescriptor = ConcreteComponentDescriptor<TraitsFromPropsShadowNode>;
 
-} // namespace
-
-TEST(LoomRendererTest, ChildrenKeepTheirViewsUnderAComponentWhoseShadowNodeFormsTheirStackingContext) {
+std::shared_ptr<LoomCompat> traitsFromPropsCompat(
+    std::shared_ptr<const ComponentDescriptorRegistry>& registry) {
   auto contextContainer = std::make_shared<ContextContainer>();
   ComponentDescriptorProviderRegistry providerRegistry{};
-  providerRegistry.add(concreteComponentDescriptorProvider<StackingChildrenDescriptor>());
-  std::shared_ptr<const ComponentDescriptorRegistry> registry =
-      providerRegistry.createComponentDescriptorRegistry(ComponentDescriptorParameters{
-          .eventDispatcher = EventDispatcher::Shared{},
-          .contextContainer = contextContainer,
-          .flavor = nullptr});
+  providerRegistry.add(concreteComponentDescriptorProvider<TraitsFromPropsDescriptor>());
+  registry = providerRegistry.createComponentDescriptorRegistry(ComponentDescriptorParameters{
+      .eventDispatcher = EventDispatcher::Shared{},
+      .contextContainer = contextContainer,
+      .flavor = nullptr});
   contextContainer->insert(
       "ComponentDescriptorRegistry_DO_NOT_USE_PRETTY_PLEASE",
       std::weak_ptr<const ComponentDescriptorRegistry>(registry));
+  return std::make_shared<LoomCompat>(contextContainer);
+}
 
-  std::vector<Tag> created;
-  auto operations = testOperations();
-  operations.applyBatch = [&created](SurfaceId, LoomMountBatch batch) {
-    for (const auto& operation : batch.operations) {
-      if (const auto* create = std::get_if<DirectCreateOperation>(&operation)) {
-        created.push_back(create->tag);
+/** Tags created with a host view or flattened away, per batch; a flattened node is created too, but not layoutable. */
+struct ViewLog {
+  std::vector<Tag> views;
+  std::vector<Tag> deleted;
+  void attach(LoomRenderer::NativeOperations& operations) {
+    operations.applyBatch = [this](SurfaceId, LoomMountBatch batch) {
+      for (const auto& operation : batch.operations) {
+        if (const auto* create = std::get_if<DirectCreateOperation>(&operation);
+            create != nullptr && create->layoutable) {
+          views.push_back(create->tag);
+        } else if (const auto* remove = std::get_if<DirectDeleteOperation>(&operation)) {
+          deleted.push_back(remove->tag);
+        }
       }
-    }
-  };
+    };
+  }
+  bool hasView(Tag tag) const {
+    return std::find(views.begin(), views.end(), tag) != views.end();
+  }
+  bool lostView(Tag tag) const {
+    return std::find(deleted.begin(), deleted.end(), tag) != deleted.end();
+  }
+};
+
+} // namespace
+
+TEST(LoomRendererTest, ChildrenKeepTheirViewsWhileTheComponentsShadowNodeFormsTheirStackingContext) {
+  std::shared_ptr<const ComponentDescriptorRegistry> registry;
+  ViewLog log;
+  auto operations = testOperations();
+  log.attach(operations);
   LoomRenderer renderer(1, std::move(operations));
-  renderer.setCompat(std::make_shared<LoomCompat>(contextContainer));
+  renderer.setCompat(traitsFromPropsCompat(registry));
   makeRoot(renderer);
-  renderer.createNode(2, kStackingChildrenName, folly::dynamic::object("width", 100.0)("height", 100.0));
-  renderer.createNode(3, "RCTView", folly::dynamic::object("flexDirection", "row")("width", 50.0));
+  const auto parentProps = [](bool collapsableChildren) {
+    return folly::dynamic::object("width", 100.0)("height", 100.0)(
+        "collapsableChildren", collapsableChildren);
+  };
+  renderer.createNode(2, kTraitsFromPropsName, parentProps(true));
+  renderer.createNode(3, "View", folly::dynamic::object("flexDirection", "row")("width", 50.0));
+  renderer.createNode(4, "View", folly::dynamic::object("width", 10.0)("height", 10.0));
+  renderer.setChildren(3, {4});
+  renderer.setChildren(2, {3});
+  renderer.completeRoot(1, {2});
+  EXPECT_TRUE(log.hasView(3)) << "a layout-only child of the component keeps its view, as in Fabric";
+  EXPECT_FALSE(log.hasView(4)) << "its own layout-only child is flattened, as in Fabric";
+
+  // The trait follows the component's props: without it the child is flattened again.
+  renderer.cloneNodeWithNewProps(2, parentProps(false));
+  renderer.completeRoot(1, {2});
+  EXPECT_TRUE(log.lostView(3));
+
+  log.views.clear();
+  renderer.cloneNodeWithNewProps(2, parentProps(true));
+  renderer.completeRoot(1, {2});
+  EXPECT_TRUE(log.hasView(3));
+}
+
+TEST(LoomRendererTest, DisplayContentsKeepsAViewOnlyWhereTheComponentsShadowNodeClearsForceFlatten) {
+  std::shared_ptr<const ComponentDescriptorRegistry> registry;
+  ViewLog log;
+  auto operations = testOperations();
+  log.attach(operations);
+  LoomRenderer renderer(1, std::move(operations));
+  renderer.setCompat(traitsFromPropsCompat(registry));
+  makeRoot(renderer);
+  renderer.createNode(
+      2, kTraitsFromPropsName, folly::dynamic::object("display", "contents")("nativeID", "keep"));
+  renderer.createNode(3, kTraitsFromPropsName, folly::dynamic::object("display", "contents"));
+  renderer.completeRoot(1, {2, 3});
+  EXPECT_TRUE(log.hasView(2));
+  EXPECT_FALSE(log.hasView(3)) << "the same component without the opt-out is force-flattened";
+}
+
+TEST(LoomRendererTest, MeasureStopsAtAnAncestorWhoseShadowNodeIsARootNodeKind) {
+  std::shared_ptr<const ComponentDescriptorRegistry> registry;
+  LoomRenderer renderer(1, testOperations());
+  renderer.setCompat(traitsFromPropsCompat(registry));
+  makeRoot(renderer, 400, 400);
+  const auto hostProps = [](const char* nativeID) {
+    return folly::dynamic::object("marginTop", 30.0)("width", 200.0)("height", 200.0)(
+        "nativeID", nativeID);
+  };
+  renderer.createNode(2, "View", folly::dynamic::object("marginTop", 50.0)("collapsable", false));
+  renderer.createNode(3, kTraitsFromPropsName, hostProps("root"));
+  renderer.createNode(
+      4, "View", folly::dynamic::object("marginTop", 10.0)("height", 20.0)("collapsable", false));
+  renderer.setChildren(3, {4});
   renderer.setChildren(2, {3});
   renderer.completeRoot(1, {2});
 
-  EXPECT_NE(std::find(created.begin(), created.end(), 3), created.end())
-      << "a layout-only child of the component keeps its view, as in Fabric";
+  LoomRenderer::Metrics metrics;
+  ASSERT_TRUE(renderer.metricsRelativeTo(4, 0, metrics));
+  EXPECT_EQ(metrics.y, 10) << "measured from the root kind, the space its own touches arrive in";
+  ASSERT_TRUE(renderer.metricsRelativeTo(3, 0, metrics));
+  EXPECT_EQ(metrics.y, 80) << "the root kind itself is measured from outside";
+
+  renderer.cloneNodeWithNewProps(3, hostProps("other"));
+  renderer.completeRoot(1, {2});
+  ASSERT_TRUE(renderer.metricsRelativeTo(4, 0, metrics));
+  EXPECT_EQ(metrics.y, 90);
 }
 
 } // namespace facebook::react

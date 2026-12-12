@@ -83,7 +83,7 @@ void LoomRenderer::syncYogaNode(Node& node) {
           : nullptr);
 }
 
-void LoomRenderer::syncCompatNode(Node& node) {
+bool LoomRenderer::syncCompatNode(Node& node) {
   if (!node.compatChecked) {
     node.compatChecked = true;
     const auto* descriptor = compat_ != nullptr && !node.hostOwned
@@ -96,8 +96,9 @@ void LoomRenderer::syncCompatNode(Node& node) {
     }
   }
   if (node.compatDescriptor() == nullptr) {
-    return;
+    return false;
   }
+  bool rebuilt = false;
   auto& cold = *node.cold;
   try {
     // Props the descriptor parsed from the JSI value on the JS thread, when
@@ -122,6 +123,7 @@ void LoomRenderer::syncCompatNode(Node& node) {
                 // The compatibility boundary: a Fabric descriptor parses `RawProps`.
                 node.props.toDynamic());
       cold.compat->propsGeneration = node.propsGeneration;
+      rebuilt = true;
     } else if (cold.compat->propsGeneration != node.propsGeneration) {
       if (parsed != nullptr) {
         cold.compat->updateProps(std::move(parsed));
@@ -129,6 +131,7 @@ void LoomRenderer::syncCompatNode(Node& node) {
         cold.compat->updateProps(node.props.toDynamic());
       }
       cold.compat->propsGeneration = node.propsGeneration;
+      rebuilt = true;
     }
   } catch (const std::exception& error) {
     // A descriptor that cannot take these props leaves the node on Loom's
@@ -136,12 +139,13 @@ void LoomRenderer::syncCompatNode(Node& node) {
     LOG(ERROR) << "Loom compat: " << node.componentName << " tag " << node.tag
                << ": " << error.what();
     node.resetCompat();
-    return;
+    return true;
   }
   if (cold.compat->stateDirty && cold.compat->state() != nullptr) {
     node.needsState = true;
     stateUpdates_.push_back(node.tag);
   }
+  return rebuilt;
 }
 
 YGSize LoomRenderer::measureCompat(
