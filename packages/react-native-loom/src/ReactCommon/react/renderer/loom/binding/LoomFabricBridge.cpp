@@ -350,7 +350,9 @@ std::shared_ptr<const ShadowNode> LoomBinding::newestShadowNode(
       [&](LoomBinding& binding,
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
         binding.synchronizeForFabricRead();
-        result = binding.fabricNodeFromRenderer(*liveRenderer, tag, nullptr);
+        binding.worker_->readBetweenComputes([&] {
+          result = binding.fabricNodeFromRenderer(*liveRenderer, tag, nullptr);
+        });
       });
   return result;
 }
@@ -366,25 +368,27 @@ std::optional<LayoutMetrics> LoomBinding::relativeLayoutMetrics(
       [&](LoomBinding& binding,
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
         binding.synchronizeForFabricRead();
-        const auto ancestorTag = ancestorShadowNode == nullptr ||
-                ancestorShadowNode->getTag() == surfaceId
-            ? Tag{0}
-            : ancestorShadowNode->getTag();
-        LoomRenderer::Metrics metrics;
-        if (!liveRenderer->metricsRelativeTo(
-                shadowNode.getTag(),
-                ancestorTag,
-                metrics,
-                policy.includeTransform)) {
-          result = EmptyLayoutMetrics;
-          return;
-        }
-        if (ancestorTag == 0 && policy.includeViewportOffset) {
-          const auto constraints = binding.constraintsFor(surfaceId);
-          metrics.x += constraints.viewportOffsetX;
-          metrics.y += constraints.viewportOffsetY;
-        }
-        result = layoutMetricsFrom(metrics);
+        binding.worker_->readBetweenComputes([&] {
+          const auto ancestorTag = ancestorShadowNode == nullptr ||
+                  ancestorShadowNode->getTag() == surfaceId
+              ? Tag{0}
+              : ancestorShadowNode->getTag();
+          LoomRenderer::Metrics metrics;
+          if (!liveRenderer->metricsRelativeTo(
+                  shadowNode.getTag(),
+                  ancestorTag,
+                  metrics,
+                  policy.includeTransform)) {
+            result = EmptyLayoutMetrics;
+            return;
+          }
+          if (ancestorTag == 0 && policy.includeViewportOffset) {
+            const auto constraints = binding.constraintsFor(surfaceId);
+            metrics.x += constraints.viewportOffsetX;
+            metrics.y += constraints.viewportOffsetY;
+          }
+          result = layoutMetricsFrom(metrics);
+        });
       });
   return result;
 }
@@ -472,6 +476,11 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
   }
 
   synchronizeForFabricRead();
+  // The renderer is read between computes; released before the transaction, which runs caller code.
+  std::shared_lock<std::shared_mutex> computeGate;
+  if (!worker_->onComputingThread()) {
+    computeGate = worker_->readLock();
+  }
   const auto rootTag = liveRenderer.rootTag();
 
   // The held nodes and every ancestor up to the surface root; a node that is
@@ -538,6 +547,11 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
   if (built.empty()) {
     return std::nullopt;
   }
+  TagMap<uint64_t> identities;
+  for (const auto& entry : built) {
+    identities[entry.first] = liveRenderer.identityOf(entry.first);
+  }
+  computeGate = {};
 
   const auto currentRoot = shadowTree.getCurrentRevision().rootShadowNode;
   auto partialRoot = std::static_pointer_cast<const RootShadowNode>(
@@ -583,7 +597,7 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
 
   auto token = tokenFor(surfaceId);
   for (auto& [tag, props] : patches) {
-    stageNativeProps(tag, liveRenderer.identityOf(tag), token, LoomProps::hoisted(props));
+    stageNativeProps(tag, identities[tag], token, LoomProps::hoisted(props));
   }
   return ShadowTreeCommitStatus::Succeeded;
 }

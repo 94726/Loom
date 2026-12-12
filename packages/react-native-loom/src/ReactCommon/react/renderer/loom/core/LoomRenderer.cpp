@@ -196,6 +196,9 @@ void LoomRenderer::dropSubtree(Tag tag) {
   if (node->query != nullptr) {
     queryNodes_.erase(tag);
   }
+  if (node->textRoot) {
+    noteTextRoot(tag, false);
+  }
   nodes_.erase(tag);
 }
 

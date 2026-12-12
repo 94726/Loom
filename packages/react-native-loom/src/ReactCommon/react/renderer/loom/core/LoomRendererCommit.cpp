@@ -106,7 +106,11 @@ void LoomRenderer::prepare(
     node.text.reset();
   }
   node.inlineAttachment = insideText && !node.hostOwned && !text;
-  node.textRoot = !node.hostOwned && (paragraph || textInput) && !insideText;
+  const bool textRoot = !node.hostOwned && (paragraph || textInput) && !insideText;
+  if (textRoot != node.textRoot) {
+    noteTextRoot(node.tag, textRoot);
+  }
+  node.textRoot = textRoot;
   // ParagraphShadowNode (Android) forms no stacking context: its inline views mount in its host
   // ancestor. That is a platform trait, so it is known before the children are prepared; the
   // Box hoisting decision cannot be (it needs `orderChain`, computed bottom-up).
