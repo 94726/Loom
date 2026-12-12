@@ -53,6 +53,12 @@ public class LoomPaintState(private val view: View) : LoomViewDecoration {
 
   override fun reset() {
     layer = null
+    // A recycled view takes its next tag's props only: a warp or curl left from the last one would still draw.
+    dropWarp()
+    if (warpTouch) {
+      warpTouch = false
+      LoomPaintHost.untrack(view)
+    }
   }
 
   /** C++ changed the view's `paint`: adds or drops its draw state and redraws. */
