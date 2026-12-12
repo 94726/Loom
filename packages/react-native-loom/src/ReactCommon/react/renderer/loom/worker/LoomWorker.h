@@ -412,7 +412,8 @@ class LoomWorker final {
     {
       std::lock_guard lock(mutex_);
       // Computing ahead, results waiting for the UI thread are in order in `ready_`; this job's
-      // result joins the end of that queue, so they do not make the worker busy.
+      // result joins the end of that queue, so they do not make the worker busy. The worker is busy
+      // while this job computes, as it is while it computes one itself.
       if (stopping_ || running_ || result_ || completed_ || (!forget() && !ready_.empty()) ||
           !jobs_.empty())
         return false;
@@ -420,7 +421,7 @@ class LoomWorker final {
         job->submitted = LoomWorkerProfile::Clock::now();
         job->profileId = ++profileSequence_;
       }
-      running_ = !forget();
+      running_ = true;
       ++submitted_;
     }
     auto owned = std::move(job);
@@ -452,6 +453,7 @@ class LoomWorker final {
       if (stopping_)
         return true;
       if (forget()) {
+        running_ = false;
         ++computed_;
         ready_.push_back({std::move(owned), std::move(result)});
       } else {
