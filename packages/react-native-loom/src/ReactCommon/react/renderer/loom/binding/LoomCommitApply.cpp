@@ -401,7 +401,9 @@ void applyCommit(
   if (!removalRoots.empty()) {
     renderer.captureRemovedMountedEdgesFrom(TagMap<uint64_t>{}, removalRoots);
   }
-  const bool onlyUpdates = !commit.ops.empty() &&
+  // A commit with channel messages applies its updates in order: the library callbacks that handle the messages see the
+  // new props, and may edit the tree, which the paint-only path would not commit.
+  const bool onlyUpdates = !commit.ops.empty() && commit.channelOps.empty() &&
       std::all_of(commit.ops.begin(), commit.ops.end(), [](const Op& op) {
         return op.code == Opcode::Update;
       });
