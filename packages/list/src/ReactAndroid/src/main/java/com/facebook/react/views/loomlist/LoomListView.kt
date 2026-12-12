@@ -1119,7 +1119,11 @@ internal class LoomListView(context: Context) : ReactViewGroup(context), NestedS
       local > viewportPx() - edge -> (local - (viewportPx() - edge)) / edge * 18f * density
       else -> 0f
     }
-    if (autoScroll != 0f) postOnAnimation(autoScrollStep)
+    if (autoScroll != 0f) {
+      // Each step posts the next: a second chain per move event would multiply the speed.
+      removeCallbacks(autoScrollStep)
+      postOnAnimation(autoScrollStep)
+    }
   }
 
   private val dragFrameStep = object : Runnable {
@@ -1318,7 +1322,10 @@ internal class LoomListView(context: Context) : ReactViewGroup(context), NestedS
       local > viewportPx() - edge -> (local - (viewportPx() - edge)) / edge * 18f * density
       else -> 0f
     }
-    if (foreignScroll != 0f) postOnAnimation(foreignScrollStep)
+    if (foreignScroll != 0f) {
+      removeCallbacks(foreignScrollStep)
+      postOnAnimation(foreignScrollStep)
+    }
   }
 
   private val foreignScrollStep = object : Runnable {
@@ -1458,6 +1465,10 @@ internal class LoomListView(context: Context) : ReactViewGroup(context), NestedS
     super.onAttachedToWindow()
     liveTags.add(id)
     synchronized(views) { views.add(java.lang.ref.WeakReference(this)) }
+    if (refreshing) {
+      refreshPull = refreshThreshold
+      refreshSpinner.start()
+    }
     publishBudget()
     publishScroll(0.0)
   }
@@ -1465,6 +1476,15 @@ internal class LoomListView(context: Context) : ReactViewGroup(context), NestedS
   override fun onDetachedFromWindow() {
     stopFling()
     removeCallbacks(longPress)
+    // A list that leaves the window mid-gesture must not keep a drag overlay, a frame loop or a spinner running.
+    endReorder(true)
+    removeCallbacks(dragFrameStep)
+    removeCallbacks(autoScrollStep)
+    removeCallbacks(foreignScrollStep)
+    foreignScroll = 0f
+    refreshAnimator?.cancel()
+    refreshSpinner.stop()
+    if (!refreshing) refreshPull = 0f
     liveTags.remove(id)
     synchronized(views) { views.removeAll { it.get() == null || it.get() === this } }
     if (rowChecks != null) logCheck()
