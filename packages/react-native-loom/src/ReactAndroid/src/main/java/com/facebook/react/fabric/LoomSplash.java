@@ -60,7 +60,7 @@ public final class LoomSplash {
     sFolder = folder;
     final File manifest = new File(folder, "splash.json");
     // The early prefetch can see a different window than the surface; the last environment wins.
-    if (folder.equals(sLoadingFolder) || !manifest.exists()) {
+    if (sPresented || folder.equals(sLoadingFolder) || !manifest.exists()) {
       return;
     }
     sLoadingFolder = folder;
@@ -268,6 +268,10 @@ public final class LoomSplash {
     }
     final JSONObject stored = sStored;
     final Bitmap[] bitmaps = sBitmaps;
+    // The splash plays once per launch: the overlay's drawables hold the bitmaps while it plays, nothing else does.
+    sStored = null;
+    sBitmaps = null;
+    sLoading = null;
     View top = anyView.getRootView();
     if (stored == null || bitmaps == null || !(top instanceof ViewGroup)) {
       return;
