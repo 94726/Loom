@@ -24,12 +24,15 @@ internal object LoomPropNames {
     LoomPropKeyIds.FIXED_NAMES.forEachIndexed { id, name -> table[id] = name.intern() }
   }
 
+  @Volatile private var registered = LoomPropKeyIds.FIXED_COUNT
+
   fun name(id: Int): String = names[id] ?: error("Loom: prop key $id has no name")
 
   /** The name of `id`, or null for an id no name was registered for. */
   fun nameOrNull(id: Int): String? = names.getOrNull(id)
 
-  fun count(): Int = names.size
+  /** One more than the highest id a name was registered for (the table is larger than that). */
+  fun count(): Int = registered
 
   @Synchronized
   fun register(firstId: Int, newNames: Array<String?>) {
@@ -50,6 +53,7 @@ internal object LoomPropNames {
       }
     }
     names = table
+    if (end > registered) registered = end
   }
 }
 
