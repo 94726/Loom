@@ -251,6 +251,33 @@ void LoomEventManager::enqueue(
   }
 }
 
+std::vector<SharedEventTarget> LoomEventManager::takeSurfaceTargets(SurfaceId surfaceId) {
+  const auto prefix = static_cast<uint64_t>(static_cast<uint32_t>(surfaceId)) << 32;
+  std::vector<SharedEventTarget> taken;
+  std::unordered_set<uint64_t> keys;
+  {
+    std::lock_guard lock(targetsMutex_);
+    for (auto it = targets_.begin(); it != targets_.end();) {
+      if ((it->first & 0xffffffff00000000ULL) == prefix) {
+        keys.insert(it->first);
+        taken.push_back(std::move(it->second));
+        it = targets_.erase(it);
+      } else {
+        ++it;
+      }
+    }
+  }
+  std::lock_guard captureLock(pointerCaptureMutex_);
+  for (auto it = pointerCaptureTargets_.begin(); it != pointerCaptureTargets_.end();) {
+    if (keys.count(it->second) != 0) {
+      it = pointerCaptureTargets_.erase(it);
+    } else {
+      ++it;
+    }
+  }
+  return taken;
+}
+
 void LoomEventManager::unregisterTarget(SurfaceId surfaceId, Tag tag) {
   const auto targetKey = key(surfaceId, tag);
   {

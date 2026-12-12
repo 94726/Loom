@@ -586,8 +586,14 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
   clearSnapshotReplay(surfaceId);
   forgetPendingSnapshotReplay(surfaceId);
   {
+    // Their instance handles are JS references: destroyed on the JS thread, with the other released families.
     std::lock_guard families(fabricFamiliesMutex_);
-    fabricFamilies_.erase(surfaceId);
+    if (const auto found = fabricFamilies_.find(surfaceId); found != fabricFamilies_.end()) {
+      for (auto& entry : found->second) {
+        releasedFabricFamilies_.push_back(std::move(entry.second.family));
+      }
+      fabricFamilies_.erase(found);
+    }
   }
   // Released after `stateMutex_`, with what it holds.
   std::shared_ptr<loom_commit::SurfaceState> droppedState;

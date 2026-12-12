@@ -25,6 +25,8 @@ class LoomEventManager final {
   ~LoomEventManager();
   void registerTarget(SurfaceId, Tag, InstanceHandle::Shared);
   void unregisterTarget(SurfaceId, Tag);
+  /** Removes every target of the surface and returns them: they hold JS references, so the caller frees them on the JS thread. */
+  std::vector<SharedEventTarget> takeSurfaceTargets(SurfaceId);
   static void clearSurface(SurfaceId);
   static void setPointerCapture(SurfaceId, Tag, int32_t pointerId);
   static void releasePointerCapture(SurfaceId, Tag, int32_t pointerId);

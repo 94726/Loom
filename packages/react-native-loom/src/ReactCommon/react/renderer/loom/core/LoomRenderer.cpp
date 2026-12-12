@@ -67,6 +67,16 @@ LoomRenderer::~LoomRenderer() {
     }
     unregisterEventTargets(std::move(released));
   }
+  // Nodes still here when the surface stops were never deleted: what libraries and sources hold for them goes now.
+  for (const auto& entry : nodes_) {
+    if (LoomLibraries::active()) {
+      LoomLibraries::nodeDeleted(
+          surfaceId_, entry.first, entry.second->componentName.str(), entry.second->props);
+    }
+    if (LoomSources::used()) {
+      LoomSources::shared().dropTag(entry.first);
+    }
+  }
   for (auto& entry : nodes_) {
     if (entry.second->yogaNode != nullptr) {
       YGNodeFree(entry.second->yogaNode);
