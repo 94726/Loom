@@ -47,6 +47,9 @@ PaintNodes& nodes() {
 void set(const loom::NodeRef& node, bool isPaint, const loom::PropValue& value) {
   auto& state = nodes();
   std::lock_guard lock(state.mutex);
+  if (value.isNull() && state.nodes.find(node.tag) == state.nodes.end()) {
+    return; // nothing to remove: a node of a stopped surface is released after its state
+  }
   auto& entry = state.nodes[node.tag];
   entry.surface = node.surface;
   (isPaint ? entry.paint : entry.warp) = value;
@@ -101,6 +104,10 @@ void apply(PaintNodes& state, Tag tag) {
  */
 class LoomPaintModule : public TurboModule {
  public:
+  ~LoomPaintModule() override {
+    LoomPaint::setHitHandler(nullptr); // it holds this runtime's JS function
+  }
+
   explicit LoomPaintModule(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule("LoomPaint", std::move(jsInvoker)) {
     methodMap_["watchHits"] = MethodMetadata{1, [](jsi::Runtime& rt, TurboModule& module, const jsi::Value* args, size_t count) {
       if (count < 1 || !args[0].isObject() || !args[0].getObject(rt).isFunction(rt)) {
@@ -166,6 +173,18 @@ void loomRegisterPaint() {
           if (const auto size = tree.layoutSizeOf(tag)) {
             LoomPaint::shared().setSize(tag, size->width, size->height);
           }
+        }
+      }
+    });
+    api.onCommit(loom::CommitPhase::SurfaceStopped, [](loom::NodeTree& tree, const loom::ChangeSet&) {
+      auto& state = nodes();
+      std::lock_guard lock(state.mutex);
+      for (auto it = state.nodes.begin(); it != state.nodes.end();) {
+        if (it->second.surface == tree.surface()) {
+          LoomPaint::shared().dropTag(it->first);
+          it = state.nodes.erase(it);
+        } else {
+          ++it;
         }
       }
     });

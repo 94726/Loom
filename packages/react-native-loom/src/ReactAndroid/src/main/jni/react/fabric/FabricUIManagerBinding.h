@@ -114,6 +114,7 @@ class FabricUIManagerBinding : public jni::HybridClass<FabricUIManagerBinding>,
   void loomFailSurface(SurfaceId, const std::string&);
   void loomRegisterEventTarget(SurfaceId, Tag, InstanceHandle::Shared);
   void loomUnregisterEventTarget(SurfaceId, Tag);
+  void releaseLoomEventTargets(SurfaceId);
   void loomDispatchEvent(
       SurfaceId, Tag, const std::string&, folly::dynamic, RawEvent::Category, bool);
   std::optional<Size> loomMeasureText(

@@ -623,6 +623,7 @@ void FabricUIManagerBinding::stopSurface(jint surfaceId) {
   // The Loom renderer keeps its own Yoga tree and tag bookkeeping per
   // surface; a restarted surface must not inherit it.
   LoomBinding::releaseSurface(surfaceId);
+  releaseLoomEventTargets(surfaceId);
 #endif
 }
 
@@ -664,6 +665,7 @@ void FabricUIManagerBinding::stopSurfaceWithSurfaceHandler(
   mountingManager->onSurfaceStop(surfaceHandler.getSurfaceId());
 #if LOOM_RENDERER
   LoomBinding::releaseSurface(surfaceHandler.getSurfaceId());
+  releaseLoomEventTargets(surfaceHandler.getSurfaceId());
 #endif
 }
 
@@ -980,6 +982,25 @@ void FabricUIManagerBinding::loomRegisterEventTarget(
   }
   if (eventManager)
     eventManager->registerTarget(surfaceId, tag, std::move(instanceHandle));
+}
+
+// Targets the stopped surface's nodes still held: freed on the JS thread, their instance handles are JS references.
+void FabricUIManagerBinding::releaseLoomEventTargets(SurfaceId surfaceId) {
+  std::shared_ptr<LoomEventManager> eventManager;
+  {
+    std::shared_lock lock(installMutex_);
+    eventManager = eventManager_;
+  }
+  if (!eventManager) {
+    return;
+  }
+  auto targets = eventManager->takeSurfaceTargets(surfaceId);
+  if (targets.empty()) {
+    return;
+  }
+  if (const auto scheduler = loomRuntimeScheduler_.lock()) {
+    scheduler->scheduleWork([targets = std::move(targets)](jsi::Runtime&) mutable { targets.clear(); });
+  }
 }
 
 void FabricUIManagerBinding::loomUnregisterEventTarget(
