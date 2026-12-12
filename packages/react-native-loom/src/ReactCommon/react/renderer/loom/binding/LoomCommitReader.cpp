@@ -247,6 +247,7 @@ void defineStyle(Reader& r) {
   }
   auto style = std::make_unique<StyleDefinition>();
   r.readEntries(count, style->entries);
+  compileStyle(*style);
   if (r.tables.styles[id] == nullptr) {
     r.tables.styles[id] = std::move(style);
   }
