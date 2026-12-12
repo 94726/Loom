@@ -576,7 +576,9 @@ void RCTLoomListSetPublishers(RCTLoomListPublishers publishers)
     return;
   }
   _animateSeq = value[1].integerValue;
-  CGPoint target = _horizontal ? CGPointMake([self mirroredOffsetX:value[0].doubleValue], 0) : CGPointMake(0, value[0].doubleValue);
+  _coreOffsetApplied = YES;
+  const CGFloat native = value[0].doubleValue - [self mainInset];
+  CGPoint target = _horizontal ? CGPointMake([self mirroredOffsetX:native], 0) : CGPointMake(0, native);
   [_scrollView setContentOffset:target animated:YES];
 }
 
