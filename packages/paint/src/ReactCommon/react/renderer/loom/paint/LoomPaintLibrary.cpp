@@ -126,12 +126,11 @@ class LoomPaintModule : public TurboModule {
           rt, args[6].getObject(rt).getFunction(rt), static_cast<LoomPaintModule&>(module).jsInvoker_);
       std::vector<float> frame;
       LoomPaint::shared().evaluate(jsi::dynamicFromValue(rt, args[0]), width, height, 0, frame);
-      const double bleedX = frame.size() > 4 ? frame[2] + frame[4] : 0;
-      const double bleedY = frame.size() > 4 ? frame[1] + frame[3] : 0;
-      const int pixelWidth = std::max(1, static_cast<int>(std::lround((width + bleedX) * scale)));
-      const int pixelHeight = std::max(1, static_cast<int>(std::lround((height + bleedY) * scale)));
+      // The platforms add the bleed and apply the scale themselves: they take the size in points.
+      const int pointWidth = std::max(1, static_cast<int>(std::lround(width)));
+      const int pointHeight = std::max(1, static_cast<int>(std::lround(height)));
       LoomPaint::shared().exportImage(
-          std::move(frame), pixelWidth, pixelHeight, scale, format, quality, [done](bool ok, std::string result) {
+          std::move(frame), pointWidth, pointHeight, scale, format, quality, [done](bool ok, std::string result) {
             done->call(ok, std::move(result));
           });
       return jsi::Value::undefined();
