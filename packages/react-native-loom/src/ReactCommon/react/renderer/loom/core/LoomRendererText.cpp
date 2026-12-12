@@ -199,6 +199,9 @@ std::shared_ptr<const TextAttributes> LoomRenderer::attributesFor(
             isParagraph ? &paragraphAttributes : nullptr)
       : inherited;
   if (isParagraph) {
+    if (!(text.paragraphAttributes == paragraphAttributes)) {
+      ++text.paragraphGeneration;
+    }
     text.paragraphAttributes = std::move(paragraphAttributes);
   }
   cached.valid = true;
@@ -311,17 +314,24 @@ void LoomRenderer::buildTextContent(Node& root) {
       std::make_shared<const AttributedString>(std::move(attributedString));
   const bool measurementInputsChanged = !text.hasTextMeasurementCache ||
       !sameTextMeasurementContent(text.measuredAttributedString, built) ||
-      text.measuredParagraphAttributes != text.paragraphAttributes;
+      text.measuredParagraphGeneration != text.paragraphGeneration;
   text.attributedString = built;
-  text.attachmentTags = std::move(buildingAttachmentTags_);
-  text.attachmentFragments = std::move(buildingAttachmentFragments_);
+  if (buildingAttachmentTags_.empty()) {
+    text.attachments.reset();
+  } else {
+    if (!text.attachments) {
+      text.attachments = std::make_unique<Node::TextData::AttachmentData>();
+    }
+    text.attachments->tags = std::move(buildingAttachmentTags_);
+    text.attachments->fragments = std::move(buildingAttachmentFragments_);
+    // Unmeasured: the next measurement fills the fragments' sizes in.
+    text.attachments->sizes.assign(text.attachments->tags.size(), Size{-1, -1});
+  }
   buildingAttachmentTags_.clear();
   buildingAttachmentFragments_.clear();
-  // Unmeasured: the next measurement fills the fragments' sizes in.
-  text.attachmentSizes.assign(text.attachmentTags.size(), Size{-1, -1});
-  if (!text.attachmentTags.empty()) {
-    for (size_t index = 0; index < text.attachmentTags.size(); ++index) {
-      if (auto* attachment = find(text.attachmentTags[index]);
+  if (text.attachments) {
+    for (size_t index = 0; index < text.attachments->tags.size(); ++index) {
+      if (auto* attachment = find(text.attachments->tags[index]);
           attachment != nullptr) {
         attachment->attachmentParagraph = root.tag;
         attachment->attachmentFragmentIndex = static_cast<uint32_t>(index);
@@ -371,22 +381,23 @@ bool LoomRenderer::measureAttachments(
     Node& paragraph,
     const Size& maximumSize) {
   // Plain text pays one pointer check and one empty-vector check.
-  if (!paragraph.text || paragraph.text->attachmentTags.empty()) {
+  if (!paragraph.text || !paragraph.text->attachments) {
     return false;
   }
   auto& text = *paragraph.text;
+  auto& attached = *text.attachments;
   const float scale = pointScaleFactor_ > 0 ? pointScaleFactor_ : 1.0f;
   // Fabric's rounding: bias by 0.01 so a size that landed a hair below the pixel grid still fills its line, then
   // round up to the nearest pixel.
   const auto roundUp = [scale](float value) {
     return std::ceil((std::max(0.0f, value) + 0.01f) * scale) / scale;
   };
-  if (text.attachmentSizes.size() != text.attachmentTags.size()) {
-    text.attachmentSizes.assign(text.attachmentTags.size(), Size{-1, -1});
+  if (attached.sizes.size() != attached.tags.size()) {
+    attached.sizes.assign(attached.tags.size(), Size{-1, -1});
   }
   bool changed = false;
-  for (size_t index = 0; index < text.attachmentTags.size(); ++index) {
-    auto* attachment = find(text.attachmentTags[index]);
+  for (size_t index = 0; index < attached.tags.size(); ++index) {
+    auto* attachment = find(attached.tags[index]);
     if (attachment == nullptr || attachment->yogaNode == nullptr) {
       continue;
     }
@@ -398,8 +409,8 @@ bool LoomRenderer::measureAttachments(
     const auto size = Size{
         roundUp(YGNodeLayoutGetWidth(attachment->yogaNode)),
         roundUp(YGNodeLayoutGetHeight(attachment->yogaNode))};
-    if (!(text.attachmentSizes[index] == size)) {
-      text.attachmentSizes[index] = size;
+    if (!(attached.sizes[index] == size)) {
+      attached.sizes[index] = size;
       changed = true;
     }
     attachment->attachmentParagraph = paragraph.tag;
@@ -413,16 +424,16 @@ bool LoomRenderer::measureAttachments(
   auto sized = std::make_shared<AttributedString>(
       Node::TextData::stringOf(text.measurementAttributedString));
   auto& fragments = sized->getFragments();
-  for (size_t index = 0; index < text.attachmentTags.size(); ++index) {
-    if (index >= text.attachmentFragments.size()) {
+  for (size_t index = 0; index < attached.tags.size(); ++index) {
+    if (index >= attached.fragments.size()) {
       break;
     }
-    const auto fragmentIndex = text.attachmentFragments[index];
+    const auto fragmentIndex = attached.fragments[index];
     if (fragmentIndex >= fragments.size()) {
       continue;
     }
     fragments[fragmentIndex].parentShadowView.layoutMetrics.frame.size =
-        text.attachmentSizes[index];
+        attached.sizes[index];
   }
   text.attributedString = sized;
   text.measurementAttributedString = std::move(sized);
@@ -567,11 +578,11 @@ void LoomRenderer::storeTextMeasurement(
   }
   auto& text = *node.text;
   text.measuredAttributedString = text.measurementAttributedString;
-  text.measuredParagraphAttributes = text.paragraphAttributes;
+  text.measuredParagraphGeneration = text.paragraphGeneration;
   text.hasTextMeasurementCache = true;
   text.measuredContentGeneration = text.measurementContentGeneration;
   text.preparedAttributedString = text.measurementAttributedString;
-  text.preparedParagraphAttributes = text.paragraphAttributes;
+  text.preparedParagraphGeneration = text.paragraphGeneration;
   // Remember this constraint pair too, so the next pass that asks for it
   // again does not rebuild the platform layout.
   const auto slot = text.recentTextMeasurementCount_ <

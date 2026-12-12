@@ -277,7 +277,10 @@ void LoomRenderer::measureDirtyAttachmentParagraphs() {
       continue;
     }
     const auto& text = *paragraph->text;
-    for (const Tag attachmentTag : text.attachmentTags) {
+    if (!text.attachments) {
+      continue;
+    }
+    for (const Tag attachmentTag : text.attachments->tags) {
       const auto* attachment = find(attachmentTag);
       if (attachment != nullptr && attachment->yogaNode != nullptr &&
           YGNodeIsDirty(attachment->yogaNode)) {
@@ -302,13 +305,13 @@ void LoomRenderer::layoutAttachments() {
     }
     const auto& text = *paragraph->text;
     const auto frames = text.latestAttachments();
-    if (frames == nullptr) {
+    if (frames == nullptr || !text.attachments) {
       continue;
     }
     for (size_t index = 0;
-         index < text.attachmentTags.size() && index < frames->size();
+         index < text.attachments->tags.size() && index < frames->size();
          ++index) {
-      auto* attachment = find(text.attachmentTags[index]);
+      auto* attachment = find(text.attachments->tags[index]);
       if (attachment == nullptr || attachment->yogaNode == nullptr) {
         continue;
       }
