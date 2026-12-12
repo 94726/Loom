@@ -608,6 +608,7 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
   }
   nativePropsOverlays_.erase(surfaceId);
   submittedIdentities_.erase(surfaceId);
+  paintLedger_.erase(surfaceId);
   // A surface started again under this id begins with a fresh state: its libraries post under its own token.
   if (auto found = loomSurfaceStates_.find(surfaceId); found != loomSurfaceStates_.end()) {
     droppedState = std::move(found->second);

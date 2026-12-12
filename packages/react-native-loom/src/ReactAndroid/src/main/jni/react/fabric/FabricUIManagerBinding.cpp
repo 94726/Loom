@@ -920,6 +920,9 @@ void FabricUIManagerBinding::uninstallFabricUIManager() {
     loomHost_->invalidate();
     loomHost_ = nullptr;
   }
+  // These hold the Java UI manager; a reload installs its own.
+  LoomBinding::setModalSeedSizeProvider({});
+  LoomBinding::setModalSizeObserver({});
   eventManager_ = nullptr;
   directTextLayoutManager_ = nullptr;
 #endif
