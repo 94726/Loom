@@ -154,7 +154,12 @@ void loomRegisterTransitions() {
       if (next == nullptr || previous == nullptr || !next->isNumber() || !previous->isNumber() || *next == *previous) {
         return std::nullopt;
       }
-      static const auto transitionKey = loom::PropKeys::idOf("transition");
+      // Looked up, not registered: a key no one registered is on no node, and registering it would turn every batch's
+      // `transition` work on for an app that never uses one.
+      const auto transitionKey = loom::PropKeys::find("transition");
+      if (transitionKey == 0) {
+        return std::nullopt;
+      }
       const auto* transition = patch.get(transitionKey);
       if (transition == nullptr) {
         transition = current.get(transitionKey);
