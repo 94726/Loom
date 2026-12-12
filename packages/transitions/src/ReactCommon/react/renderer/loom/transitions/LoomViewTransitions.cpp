@@ -97,7 +97,7 @@ std::shared_ptr<LoomViewTransitions::Pending> LoomViewTransitions::beforeBatch(
     std::lock_guard guard(lock());
     auto& map = waiting().count(surface) != 0 ? waiting() : open();
     const auto found = map.find(surface);
-    if (found == map.end() || found->second->captured != nullptr) {
+    if (found == map.end() || found->second->captureDone) {
       return nullptr;
     }
     // The transition's own batch touches one of its views; an earlier batch still in flight is left alone.
@@ -111,9 +111,7 @@ std::shared_ptr<LoomViewTransitions::Pending> LoomViewTransitions::beforeBatch(
     hooks = platform();
   }
   pending->captured = hooks.capture ? hooks.capture(*pending) : nullptr;
-  if (pending->captured == nullptr) {
-    pending->captured = std::make_shared<int>(0);
-  }
+  pending->captureDone = true;
   return pending;
 }
 
