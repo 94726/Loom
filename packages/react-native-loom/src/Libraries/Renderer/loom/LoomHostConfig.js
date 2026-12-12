@@ -30,6 +30,7 @@ const {
   writeCreateText,
   sameProps,
   hasOps,
+  switchRoot,
   commit,
 } = require('./LoomBuffer');
 const {allocateTags, getType, Instance, TextInstance, resolveContainer} = require('./LoomTypes');
@@ -1454,6 +1455,7 @@ const screenSnapshotCalls = [];
 let commitStartedAt = 0;
 function prepareForCommit(container) {
   committingSurface = containerTag(container);
+  switchRoot(committingSurface);
   if (__DEV__) {
     committingContainer = container;
   }

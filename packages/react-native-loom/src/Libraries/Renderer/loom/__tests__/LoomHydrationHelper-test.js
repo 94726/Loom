@@ -10,7 +10,7 @@ jest.mock('../LoomBuffer', () => ({
   sideIndex: value => value,
   writeUpdate: jest.fn(),
   writeOp: jest.fn(),
-  hasOps: () => false,
+  hasOps: () => false, switchRoot: () => {}, currentRoot: () => 0,
   commit: jest.fn(),
   takeProfile: () => null,
   defineKey: name => name,

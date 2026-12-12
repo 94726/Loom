@@ -73,6 +73,9 @@ const side = [];
 const keyIds = new Map();
 const channelIds = new Map();
 let lastRoot = 0;
+// The surface the buffer's ops belong to (0: not known). Ops of two surfaces never share the buffer: a write for another
+// surface sends what is there first, so each `loomCommit` carries one surface's ops.
+let writeRoot = 0;
 let flushQueued = false;
 const stringIds = new Map();
 let typeCount = 0;
@@ -1279,6 +1282,21 @@ function hasOps() {
   return len > 0;
 }
 
+/** Called before writing ops for `root`'s surface. */
+function switchRoot(root) {
+  if (root !== writeRoot) {
+    if (len > 0 && writeRoot !== 0) {
+      commit(writeRoot);
+    }
+    writeRoot = root;
+  }
+}
+
+/** The surface of the ops in the buffer, 0 when it is not known. */
+function currentRoot() {
+  return writeRoot;
+}
+
 /**
  * Sends the commit. The writer is reset first, so nothing is replayed if the
  * call throws; native stores every definition before it can fail on an op, so
@@ -1292,6 +1310,7 @@ function commit(rootTag) {
   const opsLength = len;
   defsLen = 0;
   len = 0;
+  writeRoot = 0;
   if (loomCommit === null) {
     loomCommit = global.nativeFabricUIManager.loomCommit;
     if (__DEV__) {
@@ -1391,6 +1410,8 @@ module.exports = {
   queueFlush,
   sameProps,
   hasOps,
+  switchRoot,
+  currentRoot,
   commit,
   takeProfile,
 };

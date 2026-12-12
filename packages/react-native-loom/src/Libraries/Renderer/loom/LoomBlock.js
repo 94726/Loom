@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const {OP_TEXT, OP_ADOPT, sideIndex, writeProps, writeUpdate, writeOp, writeCreate, writeCreateText, sameProps, writeWord, writeStyle, writeDynamicEntries, defineTemplate, writeInstantiate} = require('./LoomBuffer');
+const {OP_TEXT, OP_ADOPT, sideIndex, writeProps, writeUpdate, writeOp, writeCreate, writeCreateText, sameProps, writeWord, writeStyle, writeDynamicEntries, defineTemplate, writeInstantiate, switchRoot} = require('./LoomBuffer');
 const {registerHostBind, inBoundUpdates} = require('./LoomListHost');
 const {allocateTags, getType, Instance} = require('./LoomTypes');
 const Snapshot = require('./LoomSnapshot');
@@ -414,6 +414,7 @@ function refreshHosted(block, index) {
     }
   }
   if (!sameProps(before, after, owner.propCount)) {
+    switchRoot(typeof block.container === 'number' ? block.container : block.container.containerTag);
     writeUpdate(owner, before, after);
     Bind.scheduleBoundCommit(block.container);
   }

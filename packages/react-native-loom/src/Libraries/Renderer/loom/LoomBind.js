@@ -28,7 +28,7 @@
  */
 'use strict';
 
-const {OP_TEXT, sideIndex, writeUpdate, writeOp, hasOps, commit, styleTable, processValue, resolveKey, resolveStyleKey} = require('./LoomBuffer');
+const {OP_TEXT, sideIndex, writeUpdate, writeOp, hasOps, commit, switchRoot, currentRoot, styleTable, processValue, resolveKey, resolveStyleKey} = require('./LoomBuffer');
 const {allocateTags, getType, Instance, TextInstance} = require('./LoomTypes');
 const {processColor} = require('./LoomRNContract');
 const {inBoundUpdates} = require('./LoomListHost');
@@ -607,12 +607,11 @@ function flushBoundCommits() {
   commitScheduled = false;
   const containers = Array.from(pendingContainers);
   pendingContainers.clear();
-  for (let i = 0; i < containers.length; i++) {
-    if (!hasOps()) {
-      // React's own commit already flushed the shared buffer.
-      break;
-    }
-    commit(containerTagOf(containers[i]));
+  // What is left in the buffer belongs to the surface written last; React's own commits and the writes of the other
+  // surfaces already sent theirs.
+  if (hasOps() && containers.length > 0) {
+    const root = currentRoot();
+    commit(root !== 0 ? root : containerTagOf(containers[0]));
   }
   flushNativeSets();
 }
@@ -1250,6 +1249,7 @@ function writeBound(instance, binding, value) {
     }
     return;
   }
+  switchRoot(containerTagOf(instance.container));
   writeUpdate(instance, oldProps, next);
   scheduleBoundCommit(instance.container);
 }
@@ -1298,6 +1298,7 @@ function setSubtreeHidden(node, hidden) {
     if (instance.pausedProps !== undefined) {
       const from = instance.pausedProps;
       instance.pausedProps = undefined;
+      switchRoot(containerTagOf(instance.container));
       writeUpdate(instance, from, instance.currentProps);
       scheduleBoundCommit(instance.container);
     }
@@ -1382,6 +1383,7 @@ function writeTextOp(instance, text) {
   if (inBoundUpdates()) {
     return; // a LoomList catch-up: the cell's binding already shows this item's value (LoomListHost.js)
   }
+  switchRoot(containerTagOf(instance.container));
   writeOp(OP_TEXT, instance.nativeTag, sideIndex(text));
   scheduleBoundCommit(instance.container);
 }
@@ -1497,6 +1499,7 @@ function writeTextAt(container, tag, text) {
   if (inBoundUpdates()) {
     return; // a LoomList catch-up: the cell's binding already shows this item's value (LoomListHost.js)
   }
+  switchRoot(containerTagOf(container));
   writeOp(OP_TEXT, tag, sideIndex(text));
   scheduleBoundCommit(container);
 }
