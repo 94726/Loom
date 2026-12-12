@@ -126,9 +126,14 @@ struct LoomComponentTable {
     }
     return roles;
   }
-  /** `TextInput` is matched by name fragment: hosts spell it differently. */
+  /**
+   * React Native's own text input, under every name a host gives it (as `componentNameByReactViewName`).
+   * Exact names: a library component whose name contains `TextInput` is not one and measures itself.
+   */
   static bool isTextInput(const std::string& name) {
-    return name.find("TextInput") != std::string::npos;
+    return name == "TextInput" || name == "AndroidTextInput" ||
+        name == "RCTSinglelineTextInputView" || name == "RCTMultilineTextInputView" ||
+        name == "SinglelineTextInputView" || name == "MultilineTextInputView";
   }
   std::string hostName(const std::string& reactName) const {
     const auto it = hostNames.find(reactName);

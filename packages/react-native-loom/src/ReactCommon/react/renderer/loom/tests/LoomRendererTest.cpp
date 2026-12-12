@@ -6337,3 +6337,12 @@ TEST(LoomApiTypedValues, ASourceHoldsAnyValueAndExpressionsReadObserveAndBindIt)
 }
 
 } // namespace facebook::react
+
+TEST(LoomRendererTest, OnlyReactNativeTextInputsHaveTheTextInputRole) {
+  for (const char* name : {"TextInput", "AndroidTextInput", "RCTSinglelineTextInputView", "RCTMultilineTextInputView"}) {
+    EXPECT_TRUE(LoomComponentTable::isTextInput(name)) << name;
+  }
+  for (const char* name : {"EnrichedTextInputView", "MyTextInput", "TextInputWrapper"}) {
+    EXPECT_FALSE(LoomComponentTable::isTextInput(name)) << name;
+  }
+}
