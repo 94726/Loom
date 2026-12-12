@@ -103,6 +103,9 @@ TEST(LoomListBindTest, NumbersFormatExactlyAsJavaScriptDoes) {
   EXPECT_EQ(run(R"(["call","toFixed",["l",1234.56],["l",1]])").asString(), "1234.6");
   EXPECT_EQ(run(R"(["call","toFixed",["l",2.5],["l",0]])").asString(), "3");
   EXPECT_EQ(run(R"(["call","toFixed",["l",0.005],["l",2]])").asString(), "0.01");
+  // A method the receiver does not have is undefined, not an error: one row of another type must not stop the list.
+  EXPECT_TRUE(run(R"(["call","toFixed",["l","12"],["l",1]])").isNull());
+  EXPECT_TRUE(run(R"(["call","trim",["l",12]])").isNull());
 }
 
 TEST(LoomListBindTest, OperatorsFollowJavaScript) {

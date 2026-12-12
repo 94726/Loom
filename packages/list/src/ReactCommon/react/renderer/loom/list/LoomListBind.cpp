@@ -233,7 +233,7 @@ loom::PropValue stringMethod(const std::string& name, const std::string& receive
     }
     return out;
   }
-  malformed("an unknown string method");
+  return nullptr; // a method this receiver does not have: the value is undefined, as in JavaScript
 }
 
 loom::PropValue numberMethod(const std::string& name, double receiver, const std::vector<loom::PropValue>& args) {
@@ -258,7 +258,7 @@ loom::PropValue numberMethod(const std::string& name, double receiver, const std
   if (name == "valueOf") {
     return receiver;
   }
-  malformed("an unknown number method");
+  return nullptr; // a method this receiver does not have: the value is undefined, as in JavaScript
 }
 
 bool isNumberLike(const loom::PropValue& value) {
