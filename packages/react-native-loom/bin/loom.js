@@ -48,7 +48,8 @@ Maintainer commands (run inside the react-native-loom repo):
                                         capture a checkout's working tree back into
                                         overrides (inverse of overlay)
 
-Common: --upstream <dir> uses that react-native package instead of fetching it.
+Common: --help prints this and runs nothing.
+        --upstream <dir> uses that react-native package instead of fetching it.
 `;
 
 function parse(argv) {
@@ -78,6 +79,10 @@ function upstreamFor(args) {
 function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const args = parse(rest);
+  if (cmd === 'help' || cmd === '--help' || cmd === '-h' || args.help || rest.includes('-h')) {
+    process.stdout.write(USAGE);
+    return;
+  }
   switch (cmd) {
     case 'setup':
       return require('../lib/setup').setup(args).then(code => process.exit(code));

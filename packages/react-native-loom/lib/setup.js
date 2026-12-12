@@ -378,14 +378,20 @@ function findInfoPlist(root) {
 /**
  * Yarn Berry installs Plug'n'Play by default, which has no node_modules for native builds to read. Sets
  * `nodeLinker: node-modules` in the project's .yarnrc.yml; returns null when nothing is needed, else what was done.
+ * Looks from the app up to its repository root (the first folder holding yarn.lock or .git), never at or above
+ * the home folder.
  */
-function linkerStep(root, dryRun) {
+function linkerStep(root, dryRun, home = require('os').homedir()) {
   let rc = null;
   let pnp = false;
-  for (let dir = root; ; dir = path.dirname(dir)) {
+  const outside = dir => {
+    const rel = path.relative(dir, home);
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  };
+  for (let dir = root; !outside(dir); dir = path.dirname(dir)) {
     if (rc === null && fs.existsSync(path.join(dir, '.yarnrc.yml'))) rc = path.join(dir, '.yarnrc.yml');
     if (fs.existsSync(path.join(dir, '.pnp.cjs')) || fs.existsSync(path.join(dir, '.pnp.js'))) pnp = true;
-    if (path.dirname(dir) === dir) break;
+    if (fs.existsSync(path.join(dir, 'yarn.lock')) || fs.existsSync(path.join(dir, '.git')) || path.dirname(dir) === dir) break;
   }
   if (rc === null && !pnp) return null;
   rc = rc || path.join(root, '.yarnrc.yml');

@@ -31,6 +31,7 @@ Options:
 - **`--yes`**: take the defaults without asking, and run `pod install`.
 - **`--skip-pods`**: don't run `pod install`.
 - **`--dry-run`**: report what would change, and write nothing.
+- **`--help`**: print the commands and options, and run nothing. Every `loom` command takes it.
 
 ### `loom validate`
 
