@@ -1510,9 +1510,7 @@ static void RCTLoomNoteFirstMount()
         "surface=" + std::to_string(surfaceId) + " queued=" + std::to_string(queued.size()));
     return;
   }
-  // Text resized by an animation frame is drawn in this frame (RCTParagraphComponentView).
   RCTLoomNoteFirstMount();
-  LoomTextSetApplyingAnimationFrame(batch.animationFrame);
   RCTScheduler *scheduler = [self scheduler];
   if (!scheduler) {
     return;
@@ -1521,6 +1519,11 @@ static void RCTLoomNoteFirstMount()
   if (!descriptors) {
     return;
   }
+  // Text resized by an animation frame is drawn in this frame (RCTParagraphComponentView). Cleared on any way out.
+  struct AnimationFrameScope {
+    explicit AnimationFrameScope(bool animationFrame) { LoomTextSetApplyingAnimationFrame(animationFrame); }
+    ~AnimationFrameScope() { LoomTextSetApplyingAnimationFrame(false); }
+  } animationFrameScope(batch.animationFrame);
 
   auto registry = _mountingManager.componentViewRegistry;
   auto context = PropsParserContext{surfaceId, *_contextContainer};
@@ -1835,6 +1838,7 @@ static void RCTLoomNoteFirstMount()
               }
             }
           } else if constexpr (std::is_same_v<Operation, DirectDeleteOperation>) {
+            _directImageStateDeferred.erase(operation.tag);
             // A delete in the create phase retires a view replaced under the same tag:
             // the create that follows retires the old view and keeps the tag's
             // bookkeeping (instance handle, event target) for the new one.
@@ -2639,6 +2643,7 @@ static void RCTLoomNoteFirstMount()
     self->_directInstanceHandles.erase(tag);
     self->_directPendingStates.erase(tag);
     self->_directImageProps.erase(tag);
+    self->_directImageStateDeferred.erase(tag);
     self->_directImageStates.erase(tag);
     self->_directScrollStates.erase(tag);
     self->_directTextStates.erase(tag);
