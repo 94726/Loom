@@ -1085,14 +1085,16 @@ static bool LoomMeasureLayoutIsDrawable(
         _nsCache.erase(it);
       }
     }
-    if (!value) {
-      value = wrapManagedObject(RCTNSAttributedStringFromAttributedString(attributedString));
-      if (_nsCache.emplace(key, NSAttributedStringSlot{attributedString, value}).second) {
-        _nsCacheOrder.push_back(key);
-        while (_nsCacheOrder.size() > 256) {
-          _nsCache.erase(_nsCacheOrder.front());
-          _nsCacheOrder.pop_front();
-        }
+  }
+  if (!value) {
+    // Built outside the lock: fonts and attributes are the slow part, and the worker and the main thread both come here.
+    value = wrapManagedObject(RCTNSAttributedStringFromAttributedString(attributedString));
+    std::lock_guard<std::mutex> lock(_nsCacheMutex);
+    if (_nsCache.emplace(key, NSAttributedStringSlot{attributedString, value}).second) {
+      _nsCacheOrder.push_back(key);
+      while (_nsCacheOrder.size() > 256) {
+        _nsCache.erase(_nsCacheOrder.front());
+        _nsCacheOrder.pop_front();
       }
     }
   }
