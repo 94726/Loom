@@ -1,0 +1,130 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cpp: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.cpp }}
+      docs: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.docs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        if: github.event_name != 'workflow_dispatch'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            cpp:
+              - 'packages/*/src/ReactCommon/**'
+              - 'packages/react-native-loom/hosts/**'
+              - 'packages/react-native-loom/overrides.json'
+              - 'packages/react-native-loom/lib/**'
+              - 'packages/react-native-loom/scripts/test-cpp.sh'
+              - 'packages/*/package.json'
+              - 'yarn.lock'
+              - '.github/workflows/ci.yml'
+            docs:
+              - 'website/**'
+              - '.github/workflows/ci.yml'
+
+  js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile --non-interactive
+      - name: Overrides
+        run: |
+          node packages/react-native-loom/bin/loom.js validate
+          node packages/react-native-loom/bin/loom.js validate --listing
+      - name: Jest
+        working-directory: packages/react-native-loom
+        run: npx jest --ci
+      - name: Node tests
+        working-directory: packages/react-native-loom
+        run: node --test tests/*.test.js
+
+  cpp:
+    needs: changes
+    if: needs.changes.outputs.cpp == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1500M
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      LOOM_APP: build/ci-app
+      LOOM_BUILD_DIR: ${{ github.workspace }}/build/loom-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: sudo apt-get update -q && sudo apt-get install -yq ninja-build ccache
+      - name: App manifest for materialize
+        run: |
+          mkdir -p build/ci-app
+          node -e "
+            const fs = require('fs');
+            const deps = {'react-native-loom': '*'};
+            for (const d of fs.readdirSync('packages')) {
+              const p = require('./packages/' + d + '/package.json');
+              if (p.loomFeature) deps[p.name] = '*';
+            }
+            fs.writeFileSync('build/ci-app/package.json', JSON.stringify({name: 'loom-ci-app', private: true, dependencies: deps}));
+          "
+      - uses: actions/cache@v4
+        with:
+          path: build/loom-core/_deps
+          key: cpp-deps-${{ runner.os }}-${{ hashFiles('packages/react-native-loom/hosts/headless/CMakeLists.txt', 'yarn.lock') }}
+          restore-keys: cpp-deps-${{ runner.os }}-
+      - uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-
+      - run: ccache -z
+      - name: C++ tests
+        run: sh packages/react-native-loom/scripts/test-cpp.sh
+      - run: ccache -s
+
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run build
