@@ -1,6 +1,6 @@
 /**
- * The messages LoomList's controller sends to native: one `loom.list` channel (Libraries/Renderer/loom/LoomExtensions.js
- * `defineChannel`), the first number of a message says what it is. Read by ListManager (LoomListExtension.cpp).
+ * The messages LoomList's controller sends to native: one `loom.list` channel (Libraries/Renderer/loom/LoomApi.js
+ * `defineChannel`), the first number of a message says what it is. Read by ListManager (LoomListLibrary.cpp).
  *
  * @flow
  * @format

@@ -7,7 +7,7 @@
 #include "../core/LoomMarks.h"
 #include "../core/LoomRendererShared.h"
 #include "../binding/LoomCommitProfile.h"
-#include "../core/LoomExtensions.h"
+#include "../core/LoomLibraries.h"
 
 #include <algorithm>
 #include <cmath>
@@ -125,7 +125,7 @@ bool isImageName(const std::string& name) {
 }
 
 bool isContainerName(const std::string& name) {
-  return name == "View" || name == "RCTView" || LoomExtensions::virtualizedContainer(name) != nullptr || name.find("ScrollView") != std::string::npos ||
+  return name == "View" || name == "RCTView" || LoomLibraries::persistence(name) != nullptr || name.find("ScrollView") != std::string::npos ||
       name.find("ScrollContentView") != std::string::npos || name == "SafeAreaView";
 }
 
@@ -225,7 +225,7 @@ Snapshot LoomRenderer::exportSnapshot(
       }
       // A virtualized container places its children at content positions and scrolls natively, so a child is kept
       // when it shows in the viewport, and is stored at its viewport position: the replay has no scroll offset.
-      const auto* container = node != nullptr ? LoomExtensions::virtualizedContainer(node->componentName.str()) : nullptr;
+      const auto* container = node != nullptr ? LoomLibraries::persistence(node->componentName.str()) : nullptr;
       if (container != nullptr && node->yogaNode != nullptr) {
         const bool horizontal = boolPropOf(tag, "horizontal");
         const float shift = container->scrollOffset ? static_cast<float>(container->scrollOffset(tag)) : 0.0f;
@@ -503,7 +503,7 @@ Snapshot LoomRenderer::exportSnapshot(
           overflow->second.getString() == "hidden") {
         childClip = RoundedClip{true, round2(x), round2(y), round2(width), round2(height), radius};
       }
-      if (LoomExtensions::virtualizedContainer(name) == nullptr) {
+      if (LoomLibraries::persistence(name) == nullptr) {
         for (const auto child : childrenAfterPrune(tag)) {
           collect(child, x, y, opacity, limitBottom, color, childClip, rects);
         }
@@ -589,13 +589,13 @@ Snapshot LoomRenderer::exportSnapshot(
         }
       }
       exported.props = reactProps.toDynamic();
-      const auto* exportedContainer = LoomExtensions::virtualizedContainer(exported.componentName);
+      const auto* exportedContainer = LoomLibraries::persistence(exported.componentName);
       if (exportedContainer != nullptr && exported.props.isObject()) {
         std::vector<std::string> core;
         for (const auto& [key, value] : exported.props.items()) {
           if (key.isString() &&
-              std::find(exportedContainer->hostProps.begin(), exportedContainer->hostProps.end(), key.getString()) !=
-                  exportedContainer->hostProps.end()) {
+              std::find(exportedContainer->transientProps.begin(), exportedContainer->transientProps.end(), key.getString()) !=
+                  exportedContainer->transientProps.end()) {
             core.push_back(key.getString());
           }
         }
@@ -796,7 +796,7 @@ void LoomRenderer::buildSnapshotReplay(const Snapshot& snapshot, Tag tagOffset, 
     // A shell root reports no children to React (an unclaimed mirror child is a hydration
     // mismatch); its placeholders are removed when the real children mount. A list's cells are its
     // core's: they stay until it shows its own (`takeRestoredChildren`).
-    if (LoomExtensions::virtualizedContainer(node.componentName) != nullptr) {
+    if (LoomLibraries::persistence(node.componentName) != nullptr) {
       auto& cells = restoredChildren_[mirrored.tag];
       for (const auto child : node.children) {
         cells.push_back(child + tagOffset);

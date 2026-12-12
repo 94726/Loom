@@ -70,7 +70,7 @@ function LoomScreenSnapshot(props) {
 LoomSnapshotSplash.presets = require('./src/Libraries/Renderer/loom/LoomSplashPresets');
 
 function inertDefine() {
-  throw new TypeError('defineProp, defineStyle, defineChannel, callNativeFunction and onNativeEvent need the Loom renderer, which this app is not running.');
+  throw new TypeError('defineProp, defineStyle and defineChannel need the Loom renderer, which this app is not running.');
 }
 
 function measureText() {
@@ -166,8 +166,6 @@ module.exports = {
   defineProp: inertDefine,
   defineStyle: inertDefine,
   defineChannel: inertDefine,
-  callNativeFunction: inertDefine,
-  onNativeEvent: inertDefine,
   registerViewTransitionClass: () => {},
   LoomPerformance,
   createSource,

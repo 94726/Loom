@@ -178,10 +178,7 @@ class Backend {
       }
       loom::Props props;
       props.set(loom::Key::Opacity, 1.0);
-      auto* transform = new loom::PropTransform();
-      transform->operations.push_back(
-          {loom::PropTransform::Op::TranslateX, loom::PropTransform::Unit::Number, 0, 0});
-      props.set(loom::Key::Transform, loom::PropValue::adopt(transform));
+      props.set(loom::Key::Transform, loom::PropValue::transform({{loom::TransformOp::Op::TranslateX}}));
       driver->surfaces[*surfaceId].emplace_back(tag, std::move(props));
       driver->indexes[*surfaceId].push_back(index++);
     }
@@ -233,17 +230,14 @@ class Backend {
         const auto& order = indexes[surfaceId];
         for (size_t i = 0; i < frame.size(); ++i) {
           const auto wave = waveAt(order[i], nowMs - *startMs);
-          // The list is this driver's alone once the previous frame was applied: no copy.
-          for (auto& entry : frame[i].second.mutableEntries()) {
-            if (entry.key == loom::Key::Opacity) {
-              entry.value = wave.opacity;
-            } else if (auto* transform = entry.value.uniqueTransform()) {
-              transform->operations[0].value = wave.translateX;
+          // The list is this driver's alone once the previous frame was applied: no copy, no allocation.
+          auto& props = frame[i].second;
+          for (size_t entry = 0; entry < props.size(); ++entry) {
+            if (props.begin()[entry].key == loom::Key::Opacity) {
+              props.setValueAt(entry, wave.opacity);
             } else {
-              auto* fresh = new loom::PropTransform();
-              fresh->operations.push_back(
-                  {loom::PropTransform::Op::TranslateX, loom::PropTransform::Unit::Number, 0, wave.translateX});
-              entry.value = loom::PropValue::adopt(fresh);
+              const loom::TransformOp translate{loom::TransformOp::Op::TranslateX, loom::TransformOp::Unit::Number, 0, wave.translateX};
+              props.setTransformAt(entry, {&translate, 1});
             }
           }
         }
@@ -455,6 +449,7 @@ class LoomExampleModule : public TurboModule {
   // The library's native values belong to the React instance it runs in, which is known at the first call from JS.
   // They end with it: a new instance (a reload) makes this module again and defines the kind afresh.
   bool nativeValues(jsi::Runtime& rt) {
+#if defined(LOOM_RENDERER) && LOOM_RENDERER
     if (!values_) {
       values_ = loom::Renderer::from(rt);
       if (!values_) {
@@ -486,6 +481,10 @@ class LoomExampleModule : public TurboModule {
       kind_ = loom::SourceKind::define(*values_, "loomexample.pulse", 1, std::move(hooks));
     }
     return true;
+#else
+    (void)rt;
+    return false;
+#endif
   }
 
   // The backend is created on first use, with the JS runtime of the call.
@@ -561,6 +560,7 @@ class LoomExampleModule : public TurboModule {
     if (!module.nativeValues(rt)) {
       return jsi::Value(false);
     }
+#if defined(LOOM_RENDERER) && LOOM_RENDERER
     const auto created = loom::Source::create(*module.values_, args[0].asString(rt).utf8(rt), 1);
     if (!created) {
       return jsi::Value(false);
@@ -577,6 +577,10 @@ class LoomExampleModule : public TurboModule {
       }
     });
     return jsi::Value(true);
+#else
+    (void)args;
+    return jsi::Value(false);
+#endif
   }
 
   static jsi::Value stopPublishing(jsi::Runtime&, TurboModule& self, const jsi::Value*, size_t) {
@@ -591,9 +595,13 @@ class LoomExampleModule : public TurboModule {
     if (!module.nativeValues(rt)) {
       return jsi::Value::null();
     }
+#if defined(LOOM_RENDERER) && LOOM_RENDERER
     if (const auto expression = loom::Expression::compile(*module.values_, jsi::dynamicFromValue(rt, args[0]))) {
       return jsi::Value(expression->value());
     }
+#else
+    (void)args;
+#endif
     return jsi::Value::null();
   }
 
@@ -604,6 +612,7 @@ class LoomExampleModule : public TurboModule {
     if (!module.nativeValues(rt)) {
       return jsi::Value::null();
     }
+#if defined(LOOM_RENDERER) && LOOM_RENDERER
     const auto label = loom::ValueSource::create(*module.values_, "loomexample.label", 1);
     const auto index = loom::Source::create(*module.values_, "loomexample.labelIndex", 1);
     if (!label || !index) {
@@ -619,8 +628,11 @@ class LoomExampleModule : public TurboModule {
             folly::dynamic::array(folly::dynamic::array("const", "literal"), folly::dynamic::array("value", label->id(), 0))));
     if (chosen) {
       const auto value = chosen->value();
-      return jsi::String::createFromUtf8(rt, value.isString() ? value.getString() : "");
+      return jsi::String::createFromUtf8(rt, value.isString() ? value.asString() : "");
     }
+#else
+    (void)args;
+#endif
     return jsi::Value::null();
   }
 
@@ -653,12 +665,16 @@ class LoomExampleModule : public TurboModule {
     std::atomic<int> wanted{0};
     std::atomic<int> heard{0};
     std::atomic<double> last{-1};
+#if defined(LOOM_RENDERER) && LOOM_RENDERER
     loom::Subscription observing;
     loom::Subscription demand;
+#endif
   };
   std::shared_ptr<KindState> kindState_ = std::make_shared<KindState>();
+#if defined(LOOM_RENDERER) && LOOM_RENDERER
   loom::Subscription kind_;
   std::optional<loom::Renderer> values_;
+#endif
 };
 
 } // namespace

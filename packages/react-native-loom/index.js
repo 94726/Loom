@@ -162,8 +162,6 @@ module.exports = {
   defineProp: api.defineProp,
   defineStyle: api.defineStyle,
   defineChannel: api.defineChannel,
-  callNativeFunction: api.callNativeFunction,
-  onNativeEvent: api.onNativeEvent,
   registerViewTransitionClass: api.registerViewTransitionClass,
   LoomPerformance: api.LoomPerformance,
   useScrollSource: api.useScrollSource,

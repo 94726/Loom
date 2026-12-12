@@ -1310,7 +1310,11 @@ function templateOf(desc) {
     let flags = own ? T_OWN_HANDLE : 0;
     let staticProps = node.staticProps;
     let staticStyle = staticProps.style;
-    if (node.isText && node.dynamic.length > 0) {
+    if (node.type.styled === false || node.type.expanding.length !== 0) {
+      flags |= T_FULL_PROPS; // its style is composed from its props (LoomBuffer.js `styleOf`), per instance
+      staticProps = EMPTY;
+      staticStyle = undefined;
+    } else if (node.isText && node.dynamic.length > 0) {
       if (node.textStatic === null) {
         flags |= T_FULL_PROPS; // its props are mapped in JS (Text.js) from the whole set, per instance
         staticProps = EMPTY;

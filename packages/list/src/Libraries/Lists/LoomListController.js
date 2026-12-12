@@ -30,6 +30,15 @@ const {Unbindable, processorOf, evaluateFor, programKey, getterOut, renderedOut,
 const {KeyInterner, diffData} = require('./LoomListDiff');
 
 // Row flags, as in LoomListTypes.h.
+/** The list's C++ TurboModule (LoomListLibrary.cpp), or null without the Loom renderer. */
+let listModule;
+function nativeListModule(): ?{cellKey: (tag: number, slot: number) => number} {
+  if (listModule === undefined) {
+    listModule = global.nativeFabricUIManager?.loomCommit != null ? require('../TurboModule/TurboModuleRegistry').get('LoomList') : null;
+  }
+  return listModule;
+}
+
 const FLAG_FULL = 1;
 const FLAG_STICKY = 2;
 const FLAG_NO_DRAG = 4;
@@ -418,9 +427,9 @@ class LoomListController {
   cellKeyRead: ?(tag: number, slot: number) => number = null;
 
   constructor() {
-    const ui = global.nativeFabricUIManager;
-    if (ui != null && typeof ui.loomCall === 'function') {
-      this.cellKeyRead = (tag, slot) => ui.loomCall('loom.list.cellKey', [tag, slot]);
+    const module = nativeListModule();
+    if (module != null) {
+      this.cellKeyRead = module.cellKey;
     }
   }
 

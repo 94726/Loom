@@ -14,6 +14,7 @@
 //   LoomBindingAnimation.cpp  native props, the animation lane, layout animation frames
 //   LoomBindingNodes.cpp      node references, drafts and Fabric compat props
 
+#include <react/renderer/loom/core/LoomLibraries.h>
 #include <ReactCommon/LoomUICallFence.h>
 #include "../core/LoomMountHooks.h"
 #include <react/renderer/loom/core/LoomSources.h>
@@ -32,6 +33,8 @@ LoomBinding::LoomBinding(
     : UIManagerBinding(std::move(uiManager)) {
   lifetime_ = std::make_shared<Lifetime>();
   lifetime_->binding = this;
+  // What the installed packages define (their C++ TurboModules included) exists before JavaScript runs.
+  LoomLibraries::registerInstalled();
   // Registered before the JS runtime installs this binding, by the platform
   // that owns the UI manager; the context container is all this reads.
   if (const auto container = getUIManager().getContextContainer()) {
@@ -561,6 +564,24 @@ void LoomBinding::applyConstraints(
 }
 
 void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
+  {
+    // `SurfaceStopped` sees the surface's last tree, then its library state goes.
+    std::shared_ptr<LoomLibrarySurface> libraries;
+    std::shared_ptr<LoomRenderer> renderer;
+    {
+      std::lock_guard state(stateMutex_);
+      if (auto found = librarySurfaces_.find(surfaceId); found != librarySurfaces_.end()) {
+        libraries = found->second.lock();
+        librarySurfaces_.erase(found);
+      }
+      if (auto found = renderers_.find(surfaceId); found != renderers_.end()) {
+        renderer = found->second;
+      }
+    }
+    if (libraries != nullptr) {
+      LoomLibraries::detach(*libraries);
+    }
+  }
   // A stopped surface forgets its replay; a later start (reload, fast refresh) replays again.
   clearSnapshotReplay(surfaceId);
   forgetPendingSnapshotReplay(surfaceId);

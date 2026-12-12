@@ -15,7 +15,16 @@
 const Sources = require('./LoomSources');
 const {isSignal} = require('./LoomSignals');
 const RNContract = require('./LoomRNContract');
-const {callNativeFunction, onNativeEvent} = require('./LoomExtensions');
+
+/** Paint's C++ TurboModule (LoomPaintLibrary.cpp), or null without the Loom renderer. */
+let paintModule;
+function nativeModule() {
+  if (paintModule === undefined) {
+    paintModule =
+      global.nativeFabricUIManager?.loomCommit != null ? require('../../TurboModule/TurboModuleRegistry').get('LoomPaint') : null;
+  }
+  return paintModule;
+}
 
 const {nativeValue, isNativeValue} = Sources;
 const SIGNAL_BASE = 0x80000000;
@@ -282,12 +291,12 @@ function installHits() {
   if (hitsInstalled) {
     return;
   }
-  if (typeof global.nativeFabricUIManager?.loomCall !== 'function') {
+  const module = nativeModule();
+  if (module == null) {
     return;
   }
   hitsInstalled = true;
-  callNativeFunction('loom.paint.watchHits');
-  onNativeEvent('loom.paint.hit', (kind, ids, x, y) => {
+  module.watchHits((kind, ids, x, y) => {
     for (const id of ids) {
       const held = hitHandlers.get(id);
       const handlers = held === undefined ? undefined : typeof WeakRef === 'function' ? held.deref() : held;
@@ -1030,29 +1039,6 @@ function createMotionSource() {
 
 // ---- Export -----------------------------------------------------------------------------------------------------
 
-let nextExport = 0;
-const exports_ = new Map();
-let hookInstalled = false;
-
-function installExportHook() {
-  if (hookInstalled) {
-    return;
-  }
-  hookInstalled = true;
-  onNativeEvent('loom.paint.exported', (id, ok, result) => {
-    const pending = exports_.get(id);
-    if (pending === undefined) {
-      return;
-    }
-    exports_.delete(id);
-    if (ok) {
-      pending.resolve({uri: result, width: pending.width, height: pending.height});
-    } else {
-      pending.reject(new Error(`Loom paint: ${result}`));
-    }
-  });
-}
-
 /**
  * Renders a paint to an image file, including its bleed: `toImage(p, {width, height, scale, format, quality})`.
  * Native values are sampled as they are now.
@@ -1072,23 +1058,24 @@ function toImage(program, options) {
   if (!(scale > 0) || scale > 8) {
     return Promise.reject(new TypeError(`Loom paint: toImage() scale is above 0 up to 8, got ${String(scale)}.`));
   }
-  if (typeof global.nativeFabricUIManager?.loomCall !== 'function') {
+  const module = nativeModule();
+  if (module == null) {
     return Promise.reject(new Error('Loom paint: toImage() needs the Loom renderer.'));
   }
-  installExportHook();
-  const id = ++nextExport;
   const sides = program.bleed.map(side => (typeof side === 'number' ? side : 0));
+  const width = Math.max(1, Math.round((options.width + sides[1] + sides[3]) * scale));
+  const height = Math.max(1, Math.round((options.height + sides[0] + sides[2]) * scale));
   return new Promise((resolve, reject) => {
-    exports_.set(id, {
-      resolve,
-      reject,
-      width: Math.max(1, Math.round((options.width + sides[1] + sides[3]) * scale)),
-      height: Math.max(1, Math.round((options.height + sides[0] + sides[2]) * scale)),
-    });
+    const quality = options.quality === undefined ? 0.92 : options.quality;
     try {
-      callNativeFunction('loom.paint.export', id, program, options.width, options.height, scale, format, options.quality === undefined ? 0.92 : options.quality);
+      module.exportImage(program, options.width, options.height, scale, format, quality, (ok, result) => {
+        if (ok) {
+          resolve({uri: result, width, height});
+        } else {
+          reject(new Error(`Loom paint: ${result}`));
+        }
+      });
     } catch (error) {
-      exports_.delete(id);
       reject(error);
     }
   });

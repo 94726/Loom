@@ -10,9 +10,9 @@
 #include <vector>
 
 #include <folly/dynamic.h>
-#include <react/loom/LoomExtensions.h>
+#include <react/loom/LoomApi.h>
 #include <react/renderer/core/ReactPrimitives.h>
-#include <react/renderer/loom/props/LoomProps.h>
+#include <react/loom/LoomTypes.h>
 
 namespace facebook::react::loom_list {
 
@@ -51,7 +51,7 @@ struct ListOp {
   };
   std::vector<Row> rows;
   /** Fields: per item, the fields that changed, as (path slot, value). */
-  std::vector<std::pair<uint64_t, std::vector<std::pair<uint32_t, LoomValue>>>> fields;
+  std::vector<std::pair<uint64_t, std::vector<std::pair<uint32_t, loom::PropValue>>>> fields;
   /** Template: the programs; Cell: the bindings; Signal: `[id, value]`. */
   folly::dynamic payload{nullptr};
 };

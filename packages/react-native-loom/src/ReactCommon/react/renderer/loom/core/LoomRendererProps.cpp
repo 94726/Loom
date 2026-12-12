@@ -365,8 +365,8 @@ bool isLayoutOnlyView(bool isBox, const LoomProps& props) {
   if (collapsable != nullptr && collapsable->isBool() && !collapsable->asBool()) {
     return false;
   }
-  // A node with a prop an extension acts on through its view keeps the view, however its props reached here.
-  if (LoomExtensions::active()) {
+  // A node with a prop a library acts on through its view keeps the view, however its props reached here.
+  if (LoomLibraries::active()) {
     for (const auto& entry : props) {
       if (!entry.value.isNull() && LoomPropKeys::has(entry.key, kLoomKeyKeepsView)) {
         return false;
@@ -1368,6 +1368,7 @@ void LoomRenderer::refreshRoleFlags(Node& node) {
       }
     }
   }
+  refreshCustomLayout(node);
   if (compatLeaf != node.roleCompatLeaf) {
     node.roleCompatLeaf = compatLeaf;
     node.childrenDirty = true;

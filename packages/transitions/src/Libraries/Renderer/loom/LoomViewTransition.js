@@ -4,7 +4,14 @@
  */
 'use strict';
 
-const {callNativeFunction} = require('./LoomExtensions');
+/** The transitions' C++ TurboModule (LoomTransitionsLibrary.cpp), or null without it. */
+let transitionsModule;
+function nativeModule() {
+  if (transitionsModule === undefined) {
+    transitionsModule = require('../../TurboModule/TurboModuleRegistry').get('LoomTransitions');
+  }
+  return transitionsModule;
+}
 
 const EASINGS = {
   linear: [0, 0, 1, 1],
@@ -65,11 +72,11 @@ function timingOfClass(className) {
 
 /** Entries are [name, tag, className, timing]: what the platform snapshots (begin) and animates to (end). */
 function begin(surface, entries) {
-  callNativeFunction('loom.transitions.beginViewTransition', surface, entries);
+  nativeModule()?.beginViewTransition(surface, entries);
 }
 
 function end(surface, entries) {
-  callNativeFunction('loom.transitions.endViewTransition', surface, entries);
+  nativeModule()?.endViewTransition(surface, entries);
 }
 
 module.exports = {available: true, begin, end, registerViewTransitionClass, timingOfClass};

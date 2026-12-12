@@ -646,9 +646,12 @@ export interface LoomPropOptions<Value = any> {
   diff?: (previous: Value, next: Value) => boolean;
   /**
    * The props and style keys the value stands for, written in its place (and reset when it stops emitting them).
-   * They sit under the props the element sets itself. The result is cached by the value, unless `cache` is false.
+   * Its style keys are a style layer under or over the element's `style` (`precedence`); its other props sit under
+   * the props the element sets itself. The result is cached by the value, unless `cache` is false.
    */
   expand?: (value: Value, env: LoomEnv) => {readonly [name: string]: unknown} | null | undefined;
+  /** Whether the style keys of `expand` sit under the element's `style` (`'below'`, the default) or over it. */
+  precedence?: 'below' | 'above';
   /** False when `expand` reads `env` or anything but the value. Default true. */
   cache?: boolean;
   /** Takes the prop over from another library that defined it; the app that installed both owns the choice. */
@@ -671,18 +674,12 @@ export function defineProp<Value = any>(name: string, options?: LoomPropOptions<
 export function defineStyle<Value = any>(name: string, options?: LoomStyleOptions<Value>): void;
 
 /**
- * A channel of ordered messages to a native extension (`Extension::messageChannel`). Returns the function that sends
+ * A channel of ordered messages to a library's native side (`loom::Api::defineChannel`). Returns the function that sends
  * one: a node tag (or 0), numbers, and values Loom can pass natively. Messages travel with the next commit.
  */
 export function defineChannel(
   name: string,
 ): (tag: number, numbers?: readonly number[], values?: readonly unknown[]) => void;
-
-/** Calls a function a native extension defined with `Extension::callableFromJs`. Needs the Loom renderer. */
-export function callNativeFunction(name: string, ...args: unknown[]): any;
-
-/** Runs `handler` when a native extension calls `loom::emitToJs(name, args)`. Returns a function that stops it. */
-export function onNativeEvent(name: string, handler: (...args: any[]) => void): () => void;
 
 /**
  * The props libraries add to React Native's components: augment these with `declare module 'react-native-loom'`, and

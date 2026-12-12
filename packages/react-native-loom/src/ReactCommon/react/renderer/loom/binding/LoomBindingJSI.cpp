@@ -18,7 +18,7 @@
 #include "../core/LoomStyleMath.h"
 #include "../core/LoomMountHooks.h"
 #include <jsi/JSIDynamic.h>
-#include "../core/LoomExtensions.h"
+#include "../core/LoomLibraries.h"
 #include <react/renderer/runtimescheduler/LoomFrameMonitor.h>
 #include <react/renderer/runtimescheduler/LoomSettings.h>
 
@@ -60,28 +60,6 @@ void LoomMountHooks::syncNextCommit() {
     if (auto* binding = lifetime->binding) {
       binding->forceNextCommitSync_ = true;
     }
-  }
-}
-
-void LoomBinding::emitToJs(const std::string& name, std::vector<LoomValue> args) {
-  for (const auto& lifetime : bindingSnapshot()) {
-    std::shared_lock lock(lifetime->gate);
-    auto* binding = lifetime->binding;
-    if (binding == nullptr || !binding->runtimeExecutor_) {
-      continue;
-    }
-    binding->runtimeExecutor_([name, args = std::move(args)](jsi::Runtime& runtime) {
-      auto hook = runtime.global().getProperty(runtime, "__loomNativeEvent");
-      if (!hook.isObject() || !hook.asObject(runtime).isFunction(runtime)) {
-        return;
-      }
-      jsi::Array list(runtime, args.size());
-      for (size_t i = 0; i < args.size(); ++i) {
-        list.setValueAtIndex(runtime, i, jsi::valueFromDynamic(runtime, args[i].toDynamic()));
-      }
-      hook.asObject(runtime).asFunction(runtime).call(runtime, jsi::String::createFromUtf8(runtime, name), list);
-    });
-    return;
   }
 }
 
@@ -231,32 +209,6 @@ jsi::Value LoomBinding::get(
                 renderer.setSignalValues(values);
               });
           return jsi::Value::undefined();
-        });
-  }
-  if (method == "loomCall") {
-    // A function an extension defines (`Extension::function`), called synchronously from JS: `loomCall(name, args)`.
-    return jsi::Function::createFromHostFunction(
-        runtime,
-        name,
-        2,
-        [](jsi::Runtime& rt,
-           const jsi::Value&,
-           const jsi::Value* arguments,
-           size_t count) -> jsi::Value {
-          requireArguments(rt, "loomCall", 2, count);
-          const auto function = arguments[0].asString(rt).utf8(rt);
-          const auto list = arguments[1].asObject(rt).asArray(rt);
-          std::vector<LoomValue> values;
-          const auto size = list.size(rt);
-          values.reserve(size);
-          for (size_t i = 0; i < size; i++) {
-            values.push_back(LoomValue::fromJsi(rt, list.getValueAtIndex(rt, i)));
-          }
-          LoomValue result;
-          if (!LoomExtensions::callFunction(function, values, result)) {
-            throw jsi::JSError(rt, "Loom: no extension defines the function '" + function + "'.");
-          }
-          return jsi::valueFromDynamic(rt, result.toDynamic());
         });
   }
   if (method == "loomSignalSet") {
@@ -1796,14 +1748,6 @@ requireArguments(rt, "setIsJSResponder", 3, count);
   return UIManagerBinding::get(runtime, name);
 }
 
-
-namespace loom::internal {
-
-void emitToJs(const std::string& name, std::vector<PropValue> args) {
-  LoomBinding::emitToJs(name, std::move(args));
-}
-
-} // namespace loom::internal
 
 } // namespace facebook::react
 #endif // LOOM_RENDERER

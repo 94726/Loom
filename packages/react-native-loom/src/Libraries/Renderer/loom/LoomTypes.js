@@ -6,7 +6,7 @@
 
 const {ViewConfigRegistry} = require('./LoomRNContract');
 const {defineType, addStyleSource, forgetKey, forgetStyleKey} = require('./LoomBuffer');
-const Extensions = require('./LoomExtensions');
+const LoomApi = require('./LoomApi');
 
 let nextTag = 2;
 
@@ -47,12 +47,17 @@ function getType(name) {
     if (valid.style != null && typeof valid.style === 'object') {
       addStyleSource(valid.style, name + '.style');
     }
-    Extensions.extend(name, valid);
+    // As Fabric: the native view is the config's `uiViewClassName`, and a config without `style` takes none.
+    const host = viewConfig.uiViewClassName || name;
+    LoomApi.extend(name, valid, host);
     type = {
-      id: defineType(name),
+      id: defineType(host),
       name,
+      host,
       viewConfig,
       valid,
+      styled: valid.style != null,
+      expanding: expandingOf(valid),
       attrs: Object.create(null),
       process: Object.create(null),
       diffs: Object.create(null),
@@ -63,14 +68,27 @@ function getType(name) {
   return type;
 }
 
-Extensions.onDefine((kind, entry) => {
+/** The names of the props in `valid` whose `expand` may give style keys. */
+function expandingOf(valid) {
+  const names = [];
+  for (const name in valid) {
+    const config = valid[name];
+    if (name !== 'style' && config != null && typeof config === 'object' && typeof config.expand === 'function') {
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+LoomApi.onDefine((kind, entry) => {
   if (kind === 'style') {
     forgetStyleKey(entry.name);
     return;
   }
   types.forEach(type => {
-    if (Extensions.matches(entry.targets, type.name)) {
+    if (LoomApi.matches(entry.targets, type.name, type.host)) {
       type.valid[entry.name] = entry.config;
+      type.expanding = expandingOf(type.valid);
       forgetKey(type, entry.name);
     }
   });

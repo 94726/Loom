@@ -79,6 +79,7 @@ set(LOOM_RN_SUBDIRS
     react/cxxstableapi
     react/debug
     react/featureflags
+    react/nativemodule/core
     react/performance/timeline
     react/renderer/attributedstring
     react/renderer/bridging
@@ -173,7 +174,7 @@ add_executable(loom-core-tests
     "${REACT_COMMON_DIR}/react/renderer/loom/tests/LoomWorkerTest.cpp"
     "${REACT_COMMON_DIR}/react/renderer/loom/tests/LoomPropsTest.cpp"
     "${REACT_COMMON_DIR}/react/renderer/loom/tests/LoomApiConformanceTest.cpp"
-    "${REACT_COMMON_DIR}/react/renderer/loom/tests/LoomExtensionsTest.cpp")
+    "${REACT_COMMON_DIR}/react/renderer/loom/tests/LoomLibrariesTest.cpp")
 # Tests a feature package ships (react-native-loom/lib/featurePackages.js): built when the package is installed.
 foreach(feature_test LoomListControllerTest.cpp LoomPaintTest.cpp LoomSnapshotTest.cpp)
   if(EXISTS "${REACT_COMMON_DIR}/react/renderer/loom/tests/${feature_test}")

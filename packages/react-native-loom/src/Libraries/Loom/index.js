@@ -29,7 +29,7 @@ const LoomScreenSnapshot = require('./LoomScreenSnapshot');
 const LoomScreenPrerender = require('./LoomScreenPrerender');
 const {LoomDevOverlay} = require('../Renderer/loom/LoomDevOverlay');
 const {measureText} = require('../Renderer/loom/LoomMeasureText');
-const {defineProp, defineStyle, defineChannel, callNativeFunction, onNativeEvent} = require('../Renderer/loom/LoomExtensions');
+const {defineProp, defineStyle, defineChannel} = require('../Renderer/loom/LoomApi');
 const {registerViewTransitionClass} = require('../Renderer/loom/LoomViewTransition');
 const {LoomPerformance} = require('../Renderer/loom/LoomPerformance');
 const Sources = require('../Renderer/loom/LoomSources');
@@ -208,8 +208,6 @@ module.exports = {
   defineProp,
   defineStyle,
   defineChannel,
-  callNativeFunction,
-  onNativeEvent,
   registerViewTransitionClass,
   LoomPerformance,
   useScrollSource,

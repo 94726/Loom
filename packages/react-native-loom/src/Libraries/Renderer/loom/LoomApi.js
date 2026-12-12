@@ -1,5 +1,5 @@
 /**
- * Extensions: props and style keys a library adds to React Native's host components (`defineProp`, `defineStyle`).
+ * The Loom API in JavaScript: props and style keys a library adds to React Native's host components (`defineProp`, `defineStyle`).
  *
  * A definition is an attribute config in React Native's own form (`{process, diff}`) plus `expand`, which turns the
  * prop's value into other props and style keys. The commit buffer writer resolves a name through the type's
@@ -27,12 +27,15 @@ function configOf(name, options) {
   if (options == null || typeof options !== 'object') {
     return true;
   }
-  const {process, diff, expand, cache} = options;
+  const {process, diff, expand, cache, precedence} = options;
   if (process != null && typeof process !== 'function') {
     throw new TypeError(`Loom: the "process" of "${name}" must be a function.`);
   }
   if (expand != null && typeof expand !== 'function') {
     throw new TypeError(`Loom: the "expand" of "${name}" must be a function.`);
+  }
+  if (precedence != null && precedence !== 'below' && precedence !== 'above') {
+    throw new TypeError(`Loom: the "precedence" of "${name}" must be 'below' or 'above'.`);
   }
   if (process == null && diff == null && expand == null) {
     return true;
@@ -47,11 +50,12 @@ function configOf(name, options) {
   if (expand != null) {
     config.expand = expand;
     config.cache = cache !== false;
+    config.above = precedence === 'above';
   }
   return config;
 }
 
-function matches(targets, typeName) {
+function matchesName(targets, typeName) {
   for (let i = 0; i < targets.length; i++) {
     const group = GROUPS[targets[i]];
     if (group === null) {
@@ -62,6 +66,11 @@ function matches(targets, typeName) {
     }
   }
   return false;
+}
+
+/** True when `targets` take in a host type, by its name or by the native view it mounts as (`uiViewClassName`). */
+function matches(targets, typeName, host) {
+  return matchesName(targets, typeName) || (host !== undefined && host !== typeName && matchesName(targets, host));
 }
 
 function targetsOf(name, on) {
@@ -81,7 +90,9 @@ function targetsOf(name, on) {
  *
  * `on` is `'host'` (every host component, the default), `'View'`, `'Text'`, `'Image'`, `'ScrollView'`, `'TextInput'`,
  * a host type name, or a list of them. `process` and `diff` are React Native's attribute options. `expand(value, env)`
- * returns the props and style keys the value stands for; they sit under the props the element sets itself.
+ * returns the props and style keys the value stands for. Its style keys are a style layer under the element's `style`
+ * (`precedence: 'below'`, the default) or over it (`precedence: 'above'`); its other props sit under the props the
+ * element sets itself.
  * Defining a name twice is an error unless the second one has `takesOver: true`: it then takes the prop over, and
  * the app that installed both libraries owns the choice.
  */
@@ -123,9 +134,9 @@ function defineStyle(name, options) {
 }
 
 /** Adds the props that target `typeName` to its `validAttributes`; the base config's own entries stay when not overridden. */
-function extend(typeName, valid) {
+function extend(typeName, valid, host) {
   props.forEach(entry => {
-    if (matches(entry.targets, typeName)) {
+    if (matches(entry.targets, typeName, host)) {
       valid[entry.name] = entry.config;
     }
   });
@@ -138,7 +149,7 @@ function onDefine(listener) {
 }
 
 /**
- * A channel of ordered messages to a native extension (`Extension::messageChannel`). Returns the function that sends
+ * A channel of ordered messages to a native library (`loom::Api::defineChannel`). Returns the function that sends
  * one: `send(tag, numbers, values)`, where `tag` is a node's tag (or 0), `numbers` are numbers and `values` any values
  * Loom can pass natively. Messages travel with the next commit.
  *
@@ -154,38 +165,6 @@ function defineChannel(name) {
   return function send(tag, numbers = [], values = []) {
     Buffer.writeChannel(id, tag, numbers, values);
     Buffer.queueFlush();
-  };
-}
-
-/** Calls a function a native extension defined with `Extension::callableFromJs`, and returns its result. */
-function callNativeFunction(name, ...args) {
-  const call = global.nativeFabricUIManager?.loomCall;
-  if (typeof call !== 'function') {
-    throw new Error('Loom: callNativeFunction needs the Loom renderer.');
-  }
-  return call(name, args);
-}
-
-const nativeEventHandlers = new Map();
-
-/** Runs `handler(...args)` when a native extension calls `loom::emitToJs(name, args)`. Returns a function that stops it. */
-function onNativeEvent(name, handler) {
-  let handlers = nativeEventHandlers.get(name);
-  if (handlers === undefined) {
-    handlers = new Set();
-    nativeEventHandlers.set(name, handlers);
-  }
-  handlers.add(handler);
-  global.__loomNativeEvent = (eventName, args) => {
-    const set = nativeEventHandlers.get(eventName);
-    if (set !== undefined) {
-      for (const fn of [...set]) {
-        fn(...args);
-      }
-    }
-  };
-  return () => {
-    handlers.delete(handler);
   };
 }
 
@@ -206,8 +185,6 @@ module.exports = {
   defineProp,
   defineStyle,
   defineChannel,
-  callNativeFunction,
-  onNativeEvent,
   extend,
   onDefine,
   matches,

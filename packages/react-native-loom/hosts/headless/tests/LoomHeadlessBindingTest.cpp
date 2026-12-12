@@ -637,12 +637,12 @@ TEST_F(LoomHeadlessBindingTest, LibraryAnimatedFrameWritesInPlaceAndReachesTheVi
   host_->drainUIQueue();
   EXPECT_NEAR(latestOpacity(), 0.25, 1e-9);
 
-  frame[0].second.mutableEntries()[0].value = 0.75;
+  frame[0].second.set(loom::Key::Opacity, 0.75);
   runtime->updateAnimatedFrame(1, frame);
   host_->drainUIQueue();
   EXPECT_NEAR(latestOpacity(), 0.75, 1e-9);
   // Loom kept its own copy of the values (the paint ledger): the driver's list is its alone again.
-  EXPECT_TRUE(frame[0].second.isUnique());
+  EXPECT_TRUE(reinterpret_cast<const LoomProps&>(frame[0].second).isUnique());
   EXPECT_TRUE(host_->takeFailures().empty());
 }
 

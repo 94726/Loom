@@ -17,7 +17,7 @@
 
 #include <folly/dynamic.h>
 #include <folly/json.h>
-#include <react/renderer/loom/core/LoomExtensions.h>
+#include <react/renderer/loom/core/LoomLibraries.h>
 #include <react/renderer/loom/core/LoomRenderer.h>
 #include <react/renderer/loom/list/LoomListBind.h>
 #include <react/renderer/loom/list/LoomListController.h>
@@ -60,10 +60,10 @@ folly::dynamic run(const std::string& json, const folly::dynamic& fields = folly
   loom_list::FieldRow row(names.size());
   for (size_t i = 0; i < names.size(); ++i) {
     if (const auto* value = fields.get_ptr(names[i])) {
-      row[i] = LoomValue::fromDynamic(*value);
+      row[i] = loom::PropValue::fromDynamic(*value);
     }
   }
-  const LoomValue signalValues = signals != nullptr ? LoomValue::fromDynamic(*signals) : LoomValue();
+  const loom::PropValue signalValues = signals != nullptr ? loom::PropValue::fromDynamic(*signals) : loom::PropValue();
   EvalContext context;
   context.fields[0] = &row;
   context.signals = signals != nullptr ? &signalValues : nullptr;
@@ -168,15 +168,15 @@ class LoomListControllerTest : public ::testing::Test {
         folly::dynamic::object("position", "absolute")("left", 0.0)("top", 0.0)("width", kCross)("height", kViewport)(
             "collapsable", false)("loomHold", true));
     renderer_->completeRoot(kRoot, {kList});
-    extension_ = std::make_shared<LoomExtensionSurface>();
-    extension_->surface = 1;
-    extension_->renderer = renderer_.get();
+    libraries_ = std::make_shared<LoomLibrarySurface>();
+    libraries_->surface = 1;
+    libraries_->renderer = renderer_.get();
     lists_ = std::make_shared<loom_list::ListManager>();
     lists_->setSubmit([this](std::function<void(loom::NodeTree&)> work) {
-      submit([this, work = std::move(work)] { LoomExtensions::withTree(*extension_, *renderer_, work); });
+      submit([this, work = std::move(work)] { LoomLibraries::withTree(*libraries_, *renderer_, work); });
     });
-    renderer_->setExtensionAfterCommit([this] {
-      LoomExtensions::withTree(*extension_, *renderer_, [this](loom::NodeTree& tree) { lists_->resized(tree); });
+    renderer_->setLibraryAfterCommit([this] {
+      LoomLibraries::withTree(*libraries_, *renderer_, [this](loom::NodeTree& tree) { lists_->resized(tree); });
     });
   }
 
@@ -205,7 +205,7 @@ class LoomListControllerTest : public ::testing::Test {
   }
 
   void process(std::vector<loom_list::ListOp> ops) {
-    LoomExtensions::withTree(*extension_, *renderer_, [&](loom::NodeTree& tree) {
+    LoomLibraries::withTree(*libraries_, *renderer_, [&](loom::NodeTree& tree) {
       for (auto& op : ops) {
         lists_->applyOp(tree, std::move(op));
       }
@@ -255,7 +255,7 @@ class LoomListControllerTest : public ::testing::Test {
     op.code = loom_list::OpKind::Fields;
     op.tag = kList;
     for (const auto key : keys) {
-      std::vector<std::pair<uint32_t, LoomValue>> values;
+      std::vector<std::pair<uint32_t, loom::PropValue>> values;
       values.emplace_back(0, height);
       values.emplace_back(1, "item " + std::to_string(key));
       op.fields.emplace_back(key, std::move(values));
@@ -327,7 +327,7 @@ class LoomListControllerTest : public ::testing::Test {
 
   std::unique_ptr<LoomRenderer> renderer_;
   std::shared_ptr<loom_list::ListManager> lists_;
-  std::shared_ptr<LoomExtensionSurface> extension_;
+  std::shared_ptr<LoomLibrarySurface> libraries_;
   std::vector<std::function<void()>> pending_;
   bool inside_{false};
   int submits_{0};

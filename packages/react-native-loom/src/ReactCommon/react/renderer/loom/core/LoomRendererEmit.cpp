@@ -257,8 +257,9 @@ void LoomRenderer::emitLayout(
     width = box.size.width;
     height = box.size.height;
   }
-  if (node.inlineAttachment) {
-    // An inline view is placed by the text layout, not by Yoga; the frame is computed in one place.
+  if (node.inlineAttachment || node.customPlaced) {
+    // An inline view is placed by the text layout, and a custom layout's child by that layout, not by Yoga; the frame
+    // is computed in one place.
     float attachmentLeft = 0;
     float attachmentTop = 0;
     float attachmentWidth = 0;

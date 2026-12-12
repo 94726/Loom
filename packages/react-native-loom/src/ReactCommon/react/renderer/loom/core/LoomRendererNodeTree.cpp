@@ -1,6 +1,6 @@
 /* Copyright (c) Meta Platforms, Inc. and affiliates. */
 
-// LoomRenderer: what an extension reads from and sends through the tree (`loom::NodeTree`).
+// LoomRenderer: what a library reads from and sends through the tree (`loom::NodeTree`).
 
 #include "LoomRenderer.h"
 #include "LoomRendererInternals.h"

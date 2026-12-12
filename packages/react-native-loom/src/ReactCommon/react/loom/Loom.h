@@ -6,7 +6,8 @@
  */
 
 /**
- * Loom's native API for libraries (LOOM_API_VERSION 1).
+ * The Loom API for libraries (LOOM_API_VERSION 1): the renderer handle and native values here, definitions in
+ * LoomApi.h, the mount pipeline in LoomMount.h, value types in LoomTypes.h.
  *
  * With `LOOM_RENDERER` defined, a library talks to Loom directly instead of going through the Fabric
  * compatibility layer (which stays as the fallback for libraries that have not adopted this API).
@@ -54,16 +55,14 @@
  *   Props props;
  *   props.set(Key::Opacity, 0.5);                                // fixed keys: compile-time ids
  *   props.set(PropKeys::idOf("myCustomProp"), "on");             // any name: look the id up once, keep it
- *   auto* transform = new PropTransform();
- *   transform->operations.push_back({PropTransform::Op::TranslateX, PropTransform::Unit::Number, 0, 12});
- *   props.set(Key::Transform, PropValue::adopt(transform));
+ *   props.set(Key::Transform, PropValue::transform({{TransformOp::Op::TranslateX, TransformOp::Unit::Number, 0, 12}}));
  *   renderer.updateAnimatedProps(surfaceId, tag, props);
  *
  * A key's value takes the form the same JS prop takes (numbers, strings such as "50%" or "auto", colors
  * as processed ints, objects, arrays, a parsed transform), and `style` is never nested: its keys are
  * top-level, as `Props::hoisted` makes them from a React props object. A null value resets the prop.
  * An animation that writes the same keys every frame can keep its `Props` and overwrite the values
- * (`mutableEntries()`, or `assignValues`): once the frame that carried them is done the list is the
+ * (`setValueAt`, or `assignValues`): once the frame that carried them is done the list is the
  * caller's alone again and no allocation happens.
  *
  * Value types are React Native's own (`Tag`, `SurfaceId`, `LayoutMetrics`, `Size`, `folly::dynamic`)
@@ -111,10 +110,7 @@
 #include <react/renderer/core/ReactPrimitives.h>
 #include <react/renderer/core/StateUpdate.h>
 #include <react/renderer/graphics/Size.h>
-#include <react/loom/LoomExtensions.h>
 #include <react/loom/LoomTypes.h>
-#include <react/renderer/loom/props/LoomProps.h>
-#include <react/renderer/runtimescheduler/LoomSettings.h>
 #include <react/utils/ContextContainer.h>
 
 namespace facebook::react::loom {
@@ -233,18 +229,20 @@ uint64_t expressionObserve(
     std::function<void(double)> callback,
     bool onUIThread);
 uint64_t bindingCreate(const Scope& scope, Tag tag, const folly::dynamic& spec);
-void valuePublish(const Scope& scope, uint32_t id, uint8_t channel, LoomValue value);
-LoomValue valueRead(const Scope& scope, uint32_t id, uint8_t channel);
+void valuePublish(const Scope& scope, uint32_t id, uint8_t channel, PropValue value);
+PropValue valueRead(const Scope& scope, uint32_t id, uint8_t channel);
 std::shared_ptr<void> valueCompile(const Scope& scope, const folly::dynamic& spec);
-LoomValue valueEvaluate(const Scope& scope, const std::shared_ptr<void>& compiled);
+PropValue valueEvaluate(const Scope& scope, const std::shared_ptr<void>& compiled);
 std::vector<std::pair<uint32_t, uint8_t>> valueInputs(const std::shared_ptr<void>& compiled);
 folly::dynamic valueSpec(const std::shared_ptr<void>& compiled);
 uint64_t valueObserve(
     const Scope& scope,
     const std::shared_ptr<void>& compiled,
-    std::function<void(const LoomValue&)> callback,
+    std::function<void(const PropValue&)> callback,
     bool onUIThread);
 uint64_t valueBind(const Scope& scope, Tag tag, std::vector<std::pair<std::string, std::shared_ptr<void>>> entries);
+std::shared_ptr<void> expressionCompileValue(const Scope& scope, const PropValue& spec);
+std::optional<int> settingNamed(const Scope& scope, std::string_view name);
 } // namespace internal
 
 class Renderer;
@@ -392,8 +390,14 @@ class Renderer {
   bool updateState(SurfaceId surfaceId, Tag tag, const StateUpdate& update) const;
 
   // ---- Settings ------------------------------------------------------------------------------------
-  /** A Loom setting's value (bool settings are 0 or 1). */
-  std::optional<int> setting(LoomSettingId id) const;
+  /**
+   * A Loom setting's value by the name apps set it under (`transitions`, `asyncText`, ...); bool settings are 0 or 1.
+   * Nullopt for a name this version does not have.
+   */
+  std::optional<int> setting(std::string_view name) const {
+    return internal::settingNamed(scope(), name);
+  }
+
 
  private:
   friend class Source;
@@ -586,6 +590,15 @@ class Expression {
     }
     return Expression(std::move(scope), std::move(compiled));
   }
+  /** The same, from a spec a prop carried (a native value in a prop's value). */
+  static std::optional<Expression> compile(const Renderer& renderer, const PropValue& spec) {
+    auto scope = renderer.scope();
+    auto compiled = internal::expressionCompileValue(scope, spec);
+    if (compiled == nullptr) {
+      return std::nullopt;
+    }
+    return Expression(std::move(scope), std::move(compiled));
+  }
   /** The value now, from any thread. */
   double value() const {
     return internal::expressionValue(scope_, compiled_);
@@ -613,7 +626,7 @@ class Expression {
 };
 
 inline Subscription Source::observe(uint8_t channel, std::function<void(double)> callback, Thread thread) const {
-  const auto expression = internal::expressionCompile(scope_, folly::dynamic::array("source", info_.id, channel));
+  const auto expression = internal::expressionCompile(scope_, folly::dynamic::array("source", static_cast<int64_t>(info_.id), static_cast<int64_t>(channel)));
   if (expression == nullptr) {
     return Subscription();
   }
@@ -623,7 +636,7 @@ inline Subscription Source::observe(uint8_t channel, std::function<void(double)>
 class ValueExpression;
 
 /**
- * A source of values that are not numbers: `channels` slots under one name, each holding a `LoomValue`
+ * A source of values that are not numbers: `channels` slots under one name, each holding a `PropValue`
  * (a string, a boolean, an array, an object; scalars are inline, the rest shared, so a copy never copies contents). It is separate from `Source`, whose channels are numbers evaluated every
  * frame on the fast path, and nothing about numbers changes for it. Publish from any thread; a value equal to the
  * current one is not an update. Read it, observe it, or bind a view's prop to it with a `ValueExpression`. A name is
@@ -655,11 +668,11 @@ class ValueSource {
     return info_.channels;
   }
   /** Publishes a channel's value, from any thread. */
-  void set(uint8_t channel, LoomValue value) const {
+  void set(uint8_t channel, PropValue value) const {
     internal::valuePublish(scope_, info_.id, channel, std::move(value));
   }
   /** A channel's value now (null before anything published it). */
-  LoomValue get(uint8_t channel) const {
+  PropValue get(uint8_t channel) const {
     return internal::valueRead(scope_, info_.id, channel);
   }
   /** As `Source::onDemand`: `hook(true)` when something starts reading this source, `hook(false)` when nothing does. */
@@ -667,7 +680,7 @@ class ValueSource {
     return Source::subscription(scope_, internal::sourceDemand(scope_, info_.id, std::move(hook), thread == Thread::UI));
   }
   /** `callback(value)` on `thread` whenever the channel changes. */
-  inline Subscription observe(uint8_t channel, std::function<void(const LoomValue&)> callback, Thread thread = Thread::Publisher) const;
+  inline Subscription observe(uint8_t channel, std::function<void(const PropValue&)> callback, Thread thread = Thread::Publisher) const;
 
  private:
   friend class ValueExpression;
@@ -699,7 +712,7 @@ class ValueExpression {
     return ValueExpression(std::move(scope), std::move(compiled));
   }
   /** The value now, from any thread. */
-  LoomValue value() const {
+  PropValue value() const {
     return internal::valueEvaluate(scope_, compiled_);
   }
   /** The `(source id, channel)` pairs it reads, typed and numeric. */
@@ -710,7 +723,7 @@ class ValueExpression {
     return internal::valueSpec(compiled_);
   }
   /** `callback(value)` on `thread` whenever the value changes. */
-  Subscription observe(std::function<void(const LoomValue&)> callback, Thread thread = Thread::Publisher) const {
+  Subscription observe(std::function<void(const PropValue&)> callback, Thread thread = Thread::Publisher) const {
     return Source::subscription(scope_, internal::valueObserve(scope_, compiled_, std::move(callback), thread == Thread::UI));
   }
 
@@ -723,13 +736,92 @@ class ValueExpression {
   std::shared_ptr<void> compiled_;
 };
 
-inline Subscription ValueSource::observe(uint8_t channel, std::function<void(const LoomValue&)> callback, Thread thread) const {
-  auto compiled = internal::valueCompile(scope_, folly::dynamic::array("value", info_.id, channel));
+inline Subscription ValueSource::observe(uint8_t channel, std::function<void(const PropValue&)> callback, Thread thread) const {
+  auto compiled = internal::valueCompile(scope_, folly::dynamic::array("value", static_cast<int64_t>(info_.id), static_cast<int64_t>(channel)));
   if (compiled == nullptr) {
     return Subscription();
   }
   return ValueExpression(scope_, std::move(compiled)).observe(std::move(callback), thread);
 }
+
+/**
+ * Expressions compiled into one table and evaluated together: a library that draws a whole program of native values
+ * each frame (a draw list whose numbers and colors follow sources). Process-wide, as native values are: a table is
+ * not tied to a renderer. Confine one table to one thread at a time; reads lock the values for the reader's life.
+ */
+class ExpressionTable {
+ public:
+  ExpressionTable();
+  ~ExpressionTable();
+  ExpressionTable(ExpressionTable&& other) noexcept;
+  ExpressionTable& operator=(ExpressionTable&& other) noexcept;
+  ExpressionTable(const ExpressionTable&) = delete;
+  ExpressionTable& operator=(const ExpressionTable&) = delete;
+
+  /**
+   * Compiles `spec` (a native value's `toSpec`) into the table: its index, or -1 when it is not an expression (with
+   * why in `error`).
+   */
+  int32_t add(const folly::dynamic& spec, std::string* error = nullptr);
+  /** The sources the table reads, as opaque keys (what `onSourceChanged` reports). */
+  const std::vector<uint64_t>& sourceKeys() const;
+  /** True when an expression moves on its own (a `timing`, a `spring`): it needs `step` per frame. */
+  bool hasMotion() const;
+  /** The table's sources count as read until the subscription ends: their producers (a sensor) run meanwhile. */
+  Subscription activate() const;
+
+  /** Reads values consistently: one at a time per thread, never two readers at once. */
+  class Reader {
+   public:
+    ~Reader();
+    Reader(Reader&& other) noexcept;
+    Reader(const Reader&) = delete;
+    Reader& operator=(const Reader&) = delete;
+    /** What the expressions' `ext(index)` slots read from now on in this read. */
+    void setContext(const double* context);
+    double value(int32_t index) const;
+    /** Advances the table's motions by `seconds`; true while any of them still moves. */
+    bool step(double seconds) const;
+    /** True while a motion still moves (after `value` or `step`). */
+    bool moving() const;
+
+   private:
+    friend class ExpressionTable;
+    Reader(const ExpressionTable& table, const double* context);
+    const ExpressionTable* table_;
+    const double* previous_;
+    bool locked_;
+  };
+  Reader read(const double* context = nullptr) const;
+
+  /** `callback(key)` whenever a source changes, on the thread that changed it. Process-wide. */
+  static Subscription onSourceChanged(std::function<void(uint64_t key)> callback);
+
+ private:
+  std::shared_ptr<void> impl_;
+};
+
+/**
+ * Numbered process-wide numbers JavaScript reads as `signal(id)` in native values (a sensor, a device motion). Setting
+ * one redraws what reads it, without a commit.
+ */
+namespace Signals {
+void set(uint32_t id, double value);
+/** `hook(true)` when something starts reading the signal, `hook(false)` when nothing does. */
+Subscription onDemand(uint32_t id, std::function<void(bool wanted)> hook, Thread thread = Thread::Publisher);
+} // namespace Signals
+
+/**
+ * `callback(timestampSeconds)` on the UI thread at every display frame (the platform's display link) until the
+ * subscription ends: for native motion a library drives itself. Any thread.
+ */
+Subscription onDisplayFrame(std::function<void(double timestampSeconds)> callback);
+
+/** True when a native-value binding drives `key` of `tag` (a write of that key would be overwritten). */
+bool isBound(Tag tag, PropKey key);
+
+/** A scroll view's content offset changed (DIP): scroll-driven native values and sticky views follow. UI thread. */
+void reportScroll(Tag scrollTag, double x, double y);
 
 /**
  * Binds a view's props to expressions, so Loom writes them natively every time an input changes: paint keys
@@ -808,4 +900,7 @@ class Binding {
   uint64_t token_{0};
 };
 
+
 } // namespace facebook::react::loom
+
+#include <react/loom/LoomApi.h>

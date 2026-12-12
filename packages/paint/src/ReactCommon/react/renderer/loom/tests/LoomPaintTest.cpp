@@ -7,7 +7,8 @@
 
 #include <folly/json.h>
 
-#include <react/renderer/loom/core/LoomExtensions.h>
+#include <react/renderer/loom/core/LoomLibraries.h>
+#include <react/renderer/loom/props/LoomProps.h>
 
 #include <cmath>
 
@@ -560,13 +561,13 @@ TEST(LoomPaintSources, MotionSensorsRunWhileABindingReadsAMotionChannel) {
 
 void loomRegisterPaint();
 
-TEST(LoomPaintExtension, DefinesItsPropsAndFunctions) {
-  LoomExtensions::reset();
+TEST(LoomPaintLibrary, DefinesItsProps) {
+  LoomLibraries::reset();
   loomRegisterPaint();
-  EXPECT_TRUE(LoomExtensions::active());
-  LoomValue result;
-  EXPECT_TRUE(LoomExtensions::callFunction("loom.paint.watchHits", {}, result));
-  LoomExtensions::reset();
+  EXPECT_TRUE(LoomLibraries::active());
+  EXPECT_NE(LoomLibraries::find(LoomPropKeys::idOf("paint")), nullptr);
+  EXPECT_NE(LoomLibraries::find(LoomPropKeys::idOf("warp")), nullptr);
+  LoomLibraries::reset();
 }
 
 } // namespace facebook::react

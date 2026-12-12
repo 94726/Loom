@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "../core/LoomRenderer.h"
-#include "../core/LoomExtensions.h"
+#include "../core/LoomLibraries.h"
 #include "LoomCommitFormat.h"
 
 #if LOOM_RENDERER
@@ -33,8 +33,8 @@ struct SurfaceState {
   std::vector<uint32_t> baselineSlot;
   std::vector<uint32_t> baselineStamp;
   uint32_t stamp{0};
-  /** The surface's extension state and its way back to the commit thread (created by the binding). */
-  std::shared_ptr<LoomExtensionSurface> extensions;
+  /** The surface's library state and its way back to the commit thread (created by the binding). */
+  std::shared_ptr<LoomLibrarySurface> libraries;
 };
 
 struct ApplyResult {

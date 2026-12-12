@@ -25,7 +25,7 @@
 
 #include <folly/dynamic.h>
 #include <react/renderer/core/ReactPrimitives.h>
-#include <react/loom/LoomExtensions.h>
+#include <react/loom/LoomApi.h>
 
 #include "LoomListBind.h"
 #include "LoomListCore.h"
@@ -170,11 +170,11 @@ class ListController {
     bool text{false};
     /** The prop it writes (a flat style key or a prop). */
     std::string key;
-    LoomPropKey propKey{0};
+    loom::PropKey propKey{0};
     uint32_t program{0};
     /** Writing it can change the cell's size (anything but a paint prop). */
     bool layout{true};
-    LoomValue last;
+    loom::PropValue last;
     bool hasLast{false};
   };
 
@@ -209,7 +209,7 @@ class ListController {
     bool shown{false};
     uint32_t contentVersion{0};
     /** Its cell-scoped signals (`scope: 'cell'`), `{id: value}`: cleared whenever it binds another item. */
-    LoomValue signals;
+    loom::PropValue signals;
   };
 
   // setup
@@ -280,7 +280,7 @@ class ListController {
   std::vector<bool> programReadsNeighbour_;
   bool anyNeighbourReads_{false};
   std::unordered_map<Key, FieldRow> fields_;
-  std::unordered_map<Key, LoomValue> signals_;
+  std::unordered_map<Key, loom::PropValue> signals_;
   /** Rows whose fields or signals changed since the last step. */
   std::unordered_set<Key> changed_;
 
@@ -387,9 +387,9 @@ class ListController {
 class ListManager : public std::enable_shared_from_this<ListManager> {
  public:
   /** Runs `work` on the commit thread with the surface's tree, in order with its commits. */
-  using Submit = loom::CommitThreadPoster;
+  using Submit = loom::CommitPoster;
 
-  /** `submit` is the surface's `NodeTree::commitThreadPoster()`; set before the first message. */
+  /** `submit` is the surface's `NodeTree::poster()`; set before the first message. */
   void setSubmit(Submit submit) {
     submit_ = std::move(submit);
   }

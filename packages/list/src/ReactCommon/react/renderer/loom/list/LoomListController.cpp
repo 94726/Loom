@@ -7,7 +7,6 @@
 #include <limits>
 
 #include <glog/logging.h>
-#include <react/renderer/loom/core/LoomSignalTable.h>
 
 #include "LoomListOp.h"
 
@@ -27,7 +26,7 @@ std::mutex gRememberedMutex;
 std::unordered_map<uint32_t, float> gRemembered;
 
 bool isLayoutKey(const std::string& key) {
-  return LoomSignalTable::paintKeys().count(key) == 0;
+  return !loom::PropKeys::isRepaintOnly(loom::PropKeys::idOf(key));
 }
 
 } // namespace
@@ -446,7 +445,7 @@ void ListController::cell(const ListOp& op) {
       binding.target = static_cast<Tag>(entry[0].asDouble());
       binding.text = entry[1].asDouble() == 1;
       binding.key = entry[2].isString() ? entry[2].getString() : std::string();
-      binding.propKey = binding.text || binding.key.empty() ? LoomPropKey{0} : LoomPropKeys::idOf(binding.key);
+      binding.propKey = binding.text || binding.key.empty() ? loom::PropKey{0} : loom::PropKeys::idOf(binding.key);
       binding.program = static_cast<uint32_t>(entry[3].asDouble());
       binding.layout = binding.text || isLayoutKey(binding.key);
       bindings.push_back(std::move(binding));
@@ -471,35 +470,24 @@ void ListController::cell(const ListOp& op) {
 namespace {
 /** `object` (an object value or null) with `id` set to `value`, or removed when there is none: a new object, since
  * values are shared. */
-LoomValue withMember(const LoomValue& object, const std::string& id, std::optional<LoomValue> value) {
-  auto* out = new LoomObject();
-  if (const auto* before = object.object()) {
-    out->items = before->items;
-  }
-  auto found = std::find_if(out->items.begin(), out->items.end(), [&](const auto& item) { return item.first == id; });
-  if (!value) {
-    if (found != out->items.end()) {
-      out->items.erase(found);
-    }
-  } else if (found != out->items.end()) {
-    found->second = std::move(*value);
+loom::PropValue withMember(const loom::PropValue& object, const std::string& id, std::optional<loom::PropValue> value) {
+  loom::ObjectBuilder out(object);
+  if (value) {
+    out.set(id, std::move(*value));
   } else {
-    out->items.emplace_back(id, std::move(*value));
+    out.erase(id);
   }
-  return LoomValue::adopt(out);
+  return out.build();
 }
 
-/** A transform value held parsed, as the renderer's props hold it (`LoomProps::hoisted`); as it is when it has an op
- * the parsed form does not represent. */
-LoomValue transformOf(const LoomValue& value) {
-  const auto* array = value.array();
-  auto* transform = array != nullptr ? LoomTransform::parse(*array) : nullptr;
-  return transform != nullptr ? LoomValue::adopt(transform) : value;
+/** A transform value held parsed, as props hold it. */
+loom::PropValue transformOf(const loom::PropValue& value) {
+  return loom::PropValue::transformFrom(value);
 }
 
 /** A prop key resolved once. */
-LoomPropKey keyOf(std::string_view name) {
-  return LoomPropKeys::idOf(name);
+loom::PropKey keyOf(std::string_view name) {
+  return loom::PropKeys::idOf(name);
 }
 } // namespace
 
@@ -509,7 +497,7 @@ void ListController::signal(const ListOp& op) {
     return;
   }
   const auto key = static_cast<Key>(op.words[0]);
-  const std::string id = op.payload[0].isString() ? op.payload[0].getString() : jsToString(LoomValue::fromDynamic(op.payload[0]));
+  const std::string id = op.payload[0].isString() ? op.payload[0].getString() : jsToString(loom::PropValue::fromDynamic(op.payload[0]));
   if (op.payload.size() > 3 && op.payload[3].isNumber()) {
     // A cell-scoped signal (`[id, value, deleted, slot]`): written only while the cell shows the item it was written
     // for; a cell that moved on started over.
@@ -517,14 +505,14 @@ void ListController::signal(const ListOp& op) {
     if (slot >= cells_.size() || !cells_[slot].live || cells_[slot].key != key) {
       return;
     }
-    cells_[slot].signals = withMember(cells_[slot].signals, id, LoomValue::fromDynamic(op.payload[1]));
+    cells_[slot].signals = withMember(cells_[slot].signals, id, loom::PropValue::fromDynamic(op.payload[1]));
     changed_.insert(key);
     dirty_ = true;
     return;
   }
   auto& values = signals_[key];
   const bool deleted = op.payload.size() > 2 && op.payload[2].isBool() && op.payload[2].getBool();
-  values = withMember(values, id, deleted ? std::optional<LoomValue>() : LoomValue::fromDynamic(op.payload[1]));
+  values = withMember(values, id, deleted ? std::optional<loom::PropValue>() : loom::PropValue::fromDynamic(op.payload[1]));
   changed_.insert(key);
   dirty_ = true;
 }
@@ -728,7 +716,7 @@ bool ListController::bindCell(loom::NodeTree& renderer, uint32_t slot, Key key) 
   Cell& cell = cells_[slot];
   bool layoutChanged = cell.key != key;
   if (layoutChanged) {
-    cell.signals = LoomValue(); // cell-scoped state starts over for the new item
+    cell.signals = loom::PropValue(); // cell-scoped state starts over for the new item
   }
   cell.key = key;
   publishCellKey(slot, key);
@@ -737,7 +725,7 @@ bool ListController::bindCell(loom::NodeTree& renderer, uint32_t slot, Key key) 
   }
   const auto context = contextFor(key, core_.indexOf(key), &cell);
   // One patch per view: the bindings of one node are written together.
-  std::vector<std::pair<Tag, LoomProps>> patches;
+  std::vector<std::pair<Tag, loom::Props>> patches;
   bool wrote = false;
   for (auto& binding : cell.bindings) {
     if (binding.program >= programs_.size()) {
@@ -753,16 +741,16 @@ bool ListController::bindCell(loom::NodeTree& renderer, uint32_t slot, Key key) 
     wrote = true;
     layoutChanged = layoutChanged || binding.layout;
     if (binding.text) {
-      renderer.setText(binding.target, value.getString());
+      renderer.setText(binding.target, value.asString());
     } else {
       auto it = std::find_if(patches.begin(), patches.end(), [&](const auto& p) { return p.first == binding.target; });
       if (it == patches.end()) {
-        patches.emplace_back(binding.target, LoomProps());
+        patches.emplace_back(binding.target, loom::Props());
         it = patches.end() - 1;
       }
       it->second.set(
           binding.propKey,
-          binding.propKey == LoomKey::Transform ? transformOf(value) : value);
+          binding.propKey == loom::Key::Transform ? transformOf(value) : value);
     }
     binding.last = std::move(value);
     binding.hasLast = true;
@@ -898,8 +886,8 @@ int32_t ListController::ensureCell(loom::NodeTree& renderer, Key key, bool mustF
 
 void ListController::hideCell(loom::NodeTree& renderer, Cell& cell) {
   if (cell.shown) {
-    LoomProps patch;
-    patch.set(LoomKey::Display, "none");
+    loom::Props patch;
+    patch.set(loom::Key::Display, "none");
     renderer.updateProps(cell.tag, patch);
     if (cell.placed.positioned) {
       cell.placed.flex = false;
@@ -930,49 +918,48 @@ void ListController::applyPlacement(loom::NodeTree& renderer, Cell& cell, const 
   // `itemTransition`: a row that stays bound to its cell moves to its new place natively (LoomTransitions) when the
   // data around it changes. Anything else (a cell bound to another row, a scroll correction, a jump) takes a new
   // transition id, which places it at once.
-  LoomProps transition;
+  loom::Props transition;
   if (itemDuration_ > 0) {
     const bool keep = animate && cell.placed.positioned && cell.transitionKey == placement.key && cell.transitionId >= 0;
     if (!keep) {
-      static const LoomPropKey kTransition = LoomPropKeys::idOf("transition");
-      auto* object = new LoomObject();
-      object->items.emplace_back("duration", LoomValue(itemDuration_));
-      object->items.emplace_back("delay", LoomValue(itemDelay_));
-      object->items.emplace_back("easing", LoomValue(itemEasing_));
-      auto* properties = new LoomArray();
-      properties->items.emplace_back(LoomValue("layout"));
-      object->items.emplace_back("properties", LoomValue::adopt(properties));
+      static const loom::PropKey kTransition = loom::PropKeys::idOf("transition");
       cell.transitionId = ++nextTransitionId_;
-      object->items.emplace_back("id", LoomValue(cell.transitionId));
-      transition.set(kTransition, LoomValue::adopt(object));
+      transition.set(
+          kTransition,
+          loom::PropValue::object(
+              {{"duration", itemDuration_},
+               {"delay", itemDelay_},
+               {"easing", itemEasing_},
+               {"properties", loom::PropValue::array({"layout"})},
+               {"id", cell.transitionId}}));
     }
     cell.transitionKey = placement.key;
   } else if (cell.transitionId >= 0) {
-    static const LoomPropKey kTransition = LoomPropKeys::idOf("transition");
-    transition.set(kTransition, LoomValue());
+    static const loom::PropKey kTransition = loom::PropKeys::idOf("transition");
+    transition.set(kTransition, loom::PropValue());
     cell.transitionId = -1;
   }
   // Right-to-left (the list's resolved direction): a horizontal list places its rows from the content's right edge
   // (`left` counted from it, as the scroll content is laid out), a vertical grid anchors its columns at the right.
   const bool rtl = renderer.isRtl(tag_);
-  const LoomPropKey startKey = horizontal_ ? LoomKey::Left : LoomKey::Top;
-  const LoomPropKey crossKey = horizontal_ ? LoomKey::Top : rtl ? LoomKey::Right : LoomKey::Left;
+  const loom::PropKey startKey = horizontal_ ? loom::Key::Left : loom::Key::Top;
+  const loom::PropKey crossKey = horizontal_ ? loom::Key::Top : rtl ? loom::Key::Right : loom::Key::Left;
   // Under right-to-left the x-axis start padding is the right one.
   const double xShift = rtl ? config_.padStartRtl - (horizontal_ ? config_.padStart : config_.padCrossStart) : 0;
   const double start = !horizontal_ ? placement.start
       : rtl ? rtlContent_ - (placement.start + xShift) - placement.size
             : placement.start;
   const double cross = horizontal_ ? placement.cross : placement.cross + xShift;
-  const LoomPropKey widthKey = horizontal_ ? LoomKey::Height : LoomKey::Width;
-  LoomProps patch;
+  const loom::PropKey widthKey = horizontal_ ? loom::Key::Height : loom::Key::Width;
+  loom::Props patch;
   if (!placed.positioned) {
-    patch.set(LoomKey::Position, "absolute");
+    patch.set(loom::Key::Position, "absolute");
   }
   if (placed.flex != true) {
-    patch.set(LoomKey::Display, "flex");
+    patch.set(loom::Key::Display, "flex");
   }
   if (placed.rtl != rtl && !horizontal_) {
-    patch.set(rtl ? LoomKey::Left : LoomKey::Right, LoomValue());
+    patch.set(rtl ? loom::Key::Left : loom::Key::Right, loom::PropValue());
     placed.cross.reset();
   }
   if (placed.start != start) {
@@ -999,18 +986,18 @@ void ListController::applyPlacement(loom::NodeTree& renderer, Cell& cell, const 
 void ListController::applyCross(loom::NodeTree& renderer, Cell& cell, float width) {
   // Shown at the width it is measured at: the start is set once the core has placed it (`applyFrame`).
   auto& placed = cell.placed;
-  LoomProps patch;
+  loom::Props patch;
   if (!placed.positioned) {
     placed = {};
     placed.positioned = true;
-    patch.set(LoomKey::Position, "absolute");
+    patch.set(loom::Key::Position, "absolute");
   }
   if (placed.flex != true) {
-    patch.set(LoomKey::Display, "flex");
+    patch.set(loom::Key::Display, "flex");
     placed.flex = true;
   }
   if (!placed.width || std::fabs(*placed.width - width) >= 0.01) {
-    patch.set(horizontal_ ? LoomKey::Height : LoomKey::Width, static_cast<double>(width));
+    patch.set(horizontal_ ? loom::Key::Height : loom::Key::Width, static_cast<double>(width));
     placed.width = width;
   }
   if (!patch.empty()) {
@@ -1207,21 +1194,19 @@ Key ListController::keyOfRowTag(Tag rowTag) const {
 }
 
 void ListController::publishHostProps(loom::NodeTree& renderer, const Frame& frame) {
-  static const LoomPropKey kContentSize = keyOf("loomContentSize");
-  static const LoomPropKey kMap = keyOf("loomMap");
-  static const LoomPropKey kOffset = keyOf("loomOffset");
-  static const LoomPropKey kAnimateTo = keyOf("loomAnimateTo");
-  static const LoomPropKey kShift = keyOf("loomShift");
-  static const LoomPropKey kSticky = keyOf("loomSticky");
-  static const LoomPropKey kHold = keyOf("loomHold");
-  static const LoomPropKey kRows = keyOf("loomRows");
-  static const LoomPropKey kBlank = keyOf("loomBlank");
-  const auto array = [](std::initializer_list<LoomValue> items) {
-    auto* out = new LoomArray();
-    out->items.assign(items);
-    return LoomValue::adopt(out);
+  static const loom::PropKey kContentSize = keyOf("loomContentSize");
+  static const loom::PropKey kMap = keyOf("loomMap");
+  static const loom::PropKey kOffset = keyOf("loomOffset");
+  static const loom::PropKey kAnimateTo = keyOf("loomAnimateTo");
+  static const loom::PropKey kShift = keyOf("loomShift");
+  static const loom::PropKey kSticky = keyOf("loomSticky");
+  static const loom::PropKey kHold = keyOf("loomHold");
+  static const loom::PropKey kRows = keyOf("loomRows");
+  static const loom::PropKey kBlank = keyOf("loomBlank");
+  const auto array = [](std::initializer_list<loom::PropValue> items) {
+    return loom::PropValue::array(std::vector<loom::PropValue>(items));
   };
-  LoomProps patch;
+  loom::Props patch;
   if (frame.contentSize != lastContentSize_) {
     lastContentSize_ = frame.contentSize;
     patch.set(kContentSize, static_cast<double>(frame.contentSize));
@@ -1270,9 +1255,12 @@ void ListController::publishHostProps(loom::NodeTree& renderer, const Frame& fra
   }
   if (sticky != lastSticky_) {
     lastSticky_ = sticky;
-    auto* out = new LoomArray();
-    out->items.assign(sticky.begin(), sticky.end());
-    patch.set(kSticky, LoomValue::adopt(out));
+    loom::ArrayBuilder out;
+    out.reserve(sticky.size());
+    for (const double value : sticky) {
+      out.push(value);
+    }
+    patch.set(kSticky, out.build());
   }
   if (releasing) {
     // The first frame whose visible rows are all there: the host shows the list from here.
@@ -1285,20 +1273,20 @@ void ListController::publishHostProps(loom::NodeTree& renderer, const Frame& fra
   if (testHooks_) {
     // Bench-only: each bound row's placement and content version, so the host can verify at draw time that nothing
     // visible is drawn at a stale position or with content that changed while it was on screen.
-    auto* rows = new LoomArray();
+    loom::ArrayBuilder rows;
     for (const auto& [key, slot] : rows_) {
       const Placement* placement = core_.attachedPlacement(key);
       if (placement == nullptr || !cells_[slot].shown) {
         continue;
       }
-      rows->items.push_back(array(
+      rows.push(array(
           {static_cast<double>(cells_[slot].tag),
            static_cast<double>(key),
            static_cast<double>(placement->start),
            static_cast<double>(placement->size),
            static_cast<double>(cells_[slot].contentVersion)}));
     }
-    patch.set(kRows, LoomValue::adopt(rows));
+    patch.set(kRows, rows.build());
     patch.set(kBlank, static_cast<double>(core_.visiblePendingPx(lastScroll_, lastViewport_)));
   }
   if (!patch.empty()) {
@@ -1732,7 +1720,7 @@ ListOp ListManager::decode(const loom::ChannelMessage& message) {
       for (size_t i = 0; i < count; i++) {
         const auto key = static_cast<uint64_t>(word(at++));
         const auto n = static_cast<size_t>(word(at++));
-        auto& values = op.fields.emplace_back(key, std::vector<std::pair<uint32_t, LoomValue>>{}).second;
+        auto& values = op.fields.emplace_back(key, std::vector<std::pair<uint32_t, loom::PropValue>>{}).second;
         values.reserve(n);
         for (size_t j = 0; j < n; j++) {
           const auto slot = static_cast<uint32_t>(word(at++));
@@ -1747,7 +1735,7 @@ ListOp ListManager::decode(const loom::ChannelMessage& message) {
               break;
             case FieldKind::Side: {
               const auto index = static_cast<size_t>(value);
-              values.emplace_back(slot, index < message.values.size() ? message.values[index] : LoomValue());
+              values.emplace_back(slot, index < message.values.size() ? message.values[index] : loom::PropValue());
               break;
             }
             default:

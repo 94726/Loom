@@ -12,7 +12,7 @@
 
 #if LOOM_RENDERER
 #include <react/renderer/loom/paint/LoomPaint.h>
-#include <react/renderer/loom/core/LoomSources.h>
+#include <react/loom/Loom.h>
 #include <algorithm>
 #include <functional>
 #include <mutex>
@@ -184,7 +184,7 @@ JNIEXPORT void JNICALL Java_com_facebook_react_fabric_LoomPaintHost_nativeMotion
     jclass,
     jint channel,
     jdouble value) {
-  LoomSources::shared().signalSet(LoomPaint::kMotionSignal + static_cast<uint32_t>(channel), value);
+  loom::Signals::set(LoomPaint::kMotionSignal + static_cast<uint32_t>(channel), value);
 }
 
 JNIEXPORT void JNICALL Java_com_facebook_react_fabric_LoomPaintHost_nativeExportDone(

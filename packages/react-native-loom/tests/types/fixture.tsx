@@ -1,6 +1,7 @@
 import {ScrollView, Text, TextInput, View} from 'react-native';
 import {
   Loom,
+  defineProp,
   useScrollSource,
   usePanSource,
   useGestureSource,
@@ -288,4 +289,11 @@ export function PaintFixture() {
   ]);
   void toImage(card, {width: 200, height: 100, scale: 2}).then(image => image.uri);
   return <View paint={card} />;
+}
+
+const Card = 'card' as unknown as React.FC<import('react-native').ViewProps & {css?: string}>;
+defineProp('css', {on: 'card', expand: (css: string) => ({padding: css.length}), precedence: 'above'});
+
+export function ElementFixture() {
+  return <Card css="a" style={{margin: 4}} onLayout={e => e.nativeEvent.layout.width} />;
 }

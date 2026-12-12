@@ -325,7 +325,7 @@ void LoomRenderer::sweepUnreachable() {
       if (tag == rootTag_ || !exists(tag) || parentOfAny(tag) != 0) {
         continue;
       }
-      if (const auto* node = find(tag); node != nullptr && node->hostOwned) {
+      if (const auto* node = find(tag); node != nullptr && (node->hostOwned || node->retained)) {
         continue;
       }
       dropSubtree(tag);
@@ -348,7 +348,7 @@ void LoomRenderer::sweepUnreachable() {
   }
   for (const Tag tag : unreachable) {
     auto* node = find(tag);
-    if (node != nullptr && node->hostOwned) {
+    if (node != nullptr && (node->hostOwned || node->retained)) {
       continue;
     }
     // Only the roots of the unreachable forest are walked; the rest are
@@ -391,6 +391,12 @@ void LoomRenderer::commit() {
   // `finishCommitAfterLayout`) so the reentrant work is coalesced into a single
   // follow-up commit. Continuing here as well would run a second commit inside
   // the first, and the deferred one would then be a third.
+  if (libraryBeforeLayout_ && !inLibraryBeforeLayout_ && !isCommitting()) {
+    // Props written here (a style engine's) are part of this commit.
+    inLibraryBeforeLayout_ = true;
+    libraryBeforeLayout_();
+    inLibraryBeforeLayout_ = false;
+  }
   if (!beginCommitLayout()) {
     return;
   }
@@ -401,13 +407,13 @@ void LoomRenderer::commit() {
   }
   calculateCommitLayout();
   finishCommitAfterLayout();
-  if ((afterCommit_ || extensionAfterCommit_) && !inAfterCommit_) {
+  if ((afterCommit_ || libraryAfterCommit_) && !inAfterCommit_) {
     inAfterCommit_ = true;
     if (afterCommit_) {
       afterCommit_();
     }
-    if (extensionAfterCommit_) {
-      extensionAfterCommit_();
+    if (libraryAfterCommit_) {
+      libraryAfterCommit_();
     }
     inAfterCommit_ = false;
   }

@@ -21,7 +21,7 @@
 #import <simd/simd.h>
 
 #import <react/renderer/loom/paint/LoomPaint.h>
-#import <react/renderer/loom/core/LoomSources.h>
+#import <react/loom/Loom.h>
 
 #import "RCTLoomPaintRenderer.h"
 
@@ -361,9 +361,8 @@ static UIWindow *RCTLoomPaintKeyWindow(void)
                                  if (motion == nil) {
                                    return;
                                  }
-                                 auto &sources = LoomSources::shared();
-                                 const auto write = [&](uint32_t channel, double value) {
-                                   sources.signalSet(LoomPaint::kMotionSignal + channel, value);
+                                 const auto write = [](uint32_t channel, double value) {
+                                   facebook::react::loom::Signals::set(LoomPaint::kMotionSignal + channel, value);
                                  };
                                  write(0, motion.gravity.x);
                                  write(1, motion.gravity.y);

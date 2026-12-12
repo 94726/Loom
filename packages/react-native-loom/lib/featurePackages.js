@@ -9,7 +9,7 @@
  *
  *   "loomFeature": {
  *     "name": "lists",
- *     "cpp": "loomRegisterLists",                           // void loomRegisterLists(): defines its extension
+ *     "cpp": "loomRegisterLists",                           // void loomRegisterLists(): its loom::define call
  *     "android": "com.facebook.react.views.loomlist.LoomListsFeature",  // an object implementing LoomAndroidFeature
  *     "ios": "RCTLoomListRegister"                                      // extern "C" void RCTLoomListRegister(void): optional
  *   }

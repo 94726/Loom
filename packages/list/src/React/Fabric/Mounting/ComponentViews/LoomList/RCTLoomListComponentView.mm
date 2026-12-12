@@ -19,8 +19,7 @@
 #import "LoomListViewProps.h"
 #import <react/renderer/loom/list/LoomListC.h>
 #if LOOM_RENDERER
-#import <react/renderer/loom/core/LoomInteraction.h>
-#import <react/renderer/loom/core/LoomSources.h>
+#import <react/loom/Loom.h>
 #endif
 
 using namespace facebook::react;
@@ -80,7 +79,7 @@ using LoomListViewComponentDescriptor = ConcreteComponentDescriptor<LoomListView
   _host.onOffset = ^(double x, double y) {
     RCTLoomListComponentView *strongSelf = weakSelf;
     if (strongSelf != nil) {
-      loom_sources::scrolled((facebook::react::Tag)strongSelf.tag, x, y);
+      facebook::react::loom::reportScroll((facebook::react::Tag)strongSelf.tag, x, y);
     }
   };
 #endif

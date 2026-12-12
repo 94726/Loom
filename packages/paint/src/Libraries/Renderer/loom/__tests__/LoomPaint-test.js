@@ -3,6 +3,8 @@
  */
 'use strict';
 
+const mockPaintModule = {watchHits: jest.fn(), exportImage: jest.fn()};
+jest.mock('../../../TurboModule/TurboModuleRegistry', () => ({get: name => (name === 'LoomPaint' ? mockPaintModule : null)}));
 jest.mock('../LoomRNContract', () => ({
   processColor: value => {
     const named = {'#ff0000': 0xffff0000, '#00ff00': 0xff00ff00, '#f00': 0xffff0000, '#00f': 0xff0000ff, '#0f0': 0xff00ff00, '#fff': 0xffffffff, '#000': 0xff000000, red: 0xffff0000, transparent: 0};
@@ -149,16 +151,15 @@ describe('Loom paint', () => {
 
   it('exports through the native hook and resolves with the result', async () => {
     const seen = [];
-    global.nativeFabricUIManager = {
-      loomCall: (name, args) => {
-        seen.push([name, ...args]);
-        setTimeout(() => global.__loomNativeEvent('loom.paint.exported', [args[0], true, 'file:///x.png']), 0);
-      },
-    };
+    global.nativeFabricUIManager = {loomCommit() {}};
+    mockPaintModule.exportImage.mockImplementation((...args) => {
+      seen.push(args);
+      setTimeout(() => args[6](true, 'file:///x.png'), 0);
+    });
     const p = Paint.paint(() => [Paint.bleed(4), Paint.circle({x: 5, y: 5, radius: 3, fill: 'red'})]);
     const image = await Paint.toImage(p, {width: 10, height: 10, scale: 2});
     expect(image).toEqual({uri: 'file:///x.png', width: 36, height: 36});
-    expect(seen[0].slice(3)).toEqual([10, 10, 2, 'png', 0.92]);
+    expect(seen[0].slice(1, 6)).toEqual([10, 10, 2, 'png', 0.92]);
     await expect(Paint.toImage(p, {width: 0, height: 10})).rejects.toThrow(/width and a height/);
     await expect(Paint.toImage(p, {width: 1, height: 1, format: 'gif'})).rejects.toThrow(/png or jpeg/);
     await expect(Paint.toImage({}, {width: 1, height: 1})).rejects.toThrow(/value paint\(\) returns/);

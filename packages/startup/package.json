@@ -1,7 +1,7 @@
 {
   "name": "@react-native-loom/startup",
   "version": "0.1.0",
-  "description": "startup for react-native-loom: first-screen snapshots, the snapshot splash and screen snapshots.",
+  "description": "startup for react-native-loom: first-screen snapshots, the snapshot splash and screen snapshots, as components (the replay is part of Loom's renderer).",
   "author": "Ammar Ahmed",
   "license": "MIT",
   "repository": {

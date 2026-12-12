@@ -1,7 +1,7 @@
 /* Copyright (c) Meta Platforms, Inc. and affiliates. */
 
 #include "LoomCommitReader.h"
-#include "../core/LoomExtensions.h"
+#include "../core/LoomLibraries.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -31,9 +31,9 @@ struct Reader {
   uint64_t& nextIdentity;
   CompatContext* compatContext;
   /** The last `paint` value read in this commit: views that share one program object convert it once. */
-  /** The last object an extension prop carried and its conversion: the same object again skips converting it. */
-  std::optional<jsi::Object> lastExtensionObject;
-  LoomValue lastExtensionValue;
+  /** The last object a library prop carried and its conversion: the same object again skips converting it. */
+  std::optional<jsi::Object> lastLibraryObject;
+  LoomValue lastLibraryValue;
 
   [[noreturn]] void fail(const char* message) const {
     throw std::runtime_error(std::string("loomCommit: ") + message);
@@ -156,13 +156,13 @@ struct Reader {
       resolve(entry);
       if (entry.kind == Kind::Side) {
         jsi::Value js = sideValue(value);
-        if (js.isObject() && LoomPropKeys::has(entry.propKey, kLoomKeyExtension)) {
-          if (lastExtensionObject && jsi::Object::strictEquals(runtime, js.getObject(runtime), *lastExtensionObject)) {
-            entry.value = lastExtensionValue;
+        if (js.isObject() && LoomPropKeys::has(entry.propKey, kLoomKeyLibrary)) {
+          if (lastLibraryObject && jsi::Object::strictEquals(runtime, js.getObject(runtime), *lastLibraryObject)) {
+            entry.value = lastLibraryValue;
           } else {
             entry.value = LoomValue::fromJsi(runtime, js, false);
-            lastExtensionObject = js.getObject(runtime);
-            lastExtensionValue = entry.value;
+            lastLibraryObject = js.getObject(runtime);
+            lastLibraryValue = entry.value;
           }
         } else {
           entry.value = LoomValue::fromJsi(runtime, js, entry.propKey == LoomKey::Transform);
@@ -545,7 +545,7 @@ void defineChannel(Reader& r) {
   const auto id = static_cast<size_t>(r.next());
   const auto name = r.sideString(r.next());
   if (id == r.tables.channels.size()) {
-    r.tables.channels.push_back(LoomExtensions::channelIndex(name));
+    r.tables.channels.push_back(LoomLibraries::channelIndex(name));
   } else if (id > r.tables.channels.size()) {
     r.fail("a channel is defined out of order");
   }
@@ -568,7 +568,8 @@ void channelOp(Reader& r) {
   message.values.reserve(valueCount);
   for (size_t i = 0; i < valueCount; i++) {
     auto value = r.sideValue(r.next());
-    message.values.push_back(value.isUndefined() ? LoomValue() : LoomValue::fromJsi(r.runtime, std::move(value)));
+    message.values.push_back(
+        value.isUndefined() ? loom::PropValue() : loom::PropValue(LoomValue::fromJsi(r.runtime, std::move(value))));
   }
 }
 

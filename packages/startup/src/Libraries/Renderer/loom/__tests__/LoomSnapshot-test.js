@@ -32,6 +32,16 @@ jest.mock('../LoomBuffer', () => ({
   styleTable: {attrs: {}, process: {}},
 }));
 
+const mockTransitionCalls = [];
+jest.mock('../../../TurboModule/TurboModuleRegistry', () => ({
+  get: name =>
+    name === 'LoomTransitions'
+      ? {
+          beginViewTransition: (...args) => mockTransitionCalls.push(['beginViewTransition', args]),
+          endViewTransition: (...args) => mockTransitionCalls.push(['endViewTransition', args]),
+        }
+      : null,
+}));
 jest.mock('../LoomRNContract', () => ({
   createPublicInstance: jest.fn(),
   createPublicTextInstance: jest.fn(),
@@ -396,22 +406,19 @@ describe('LoomSnapshot', () => {
     container.hydratable = createHydratable([[2, 'RCTView', '', 0, null, [], [4]]], container);
     const root = container.hydratable.first;
     root.hydrated = true;
-    const saved = global.nativeFabricUIManager;
-    const calls = [];
-    global.nativeFabricUIManager = {loomCall: (name, args) => calls.push([name, args])};
-    try {
+    const calls = mockTransitionCalls;
+    calls.length = 0;
+    {
       hostConfig.prepareForCommit(container);
       const child = hostConfig.createInstance('RCTView', {}, container, {isInAParentText: false}, null);
       hostConfig.appendChild(root, child);
       expect(calls).toEqual([
-        ['loom.transitions.beginViewTransition', [1, [['loom-placeholder-4', 4, null, [180, 0, 0, 0, 1, 1]]]]],
-        ['loom.transitions.endViewTransition', [1, []]],
+        ['beginViewTransition', [1, [['loom-placeholder-4', 4, null, [180, 0, 0, 0, 1, 1]]]]],
+        ['endViewTransition', [1, []]],
       ]);
       // A second child fades nothing again.
       hostConfig.appendChild(root, hostConfig.createInstance('RCTView', {}, container, {isInAParentText: false}, null));
       expect(calls).toHaveLength(2);
-    } finally {
-      global.nativeFabricUIManager = saved;
     }
   });
 
