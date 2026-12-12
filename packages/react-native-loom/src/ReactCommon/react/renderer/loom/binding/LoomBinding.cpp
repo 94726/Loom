@@ -589,6 +589,8 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
     std::lock_guard families(fabricFamiliesMutex_);
     fabricFamilies_.erase(surfaceId);
   }
+  // Released after `stateMutex_`, with what it holds.
+  std::shared_ptr<loom_commit::SurfaceState> droppedState;
   std::lock_guard state(stateMutex_);
   if (auto token = surfaceTokens_.find(surfaceId);
       token != surfaceTokens_.end()) {
@@ -606,6 +608,11 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
   }
   nativePropsOverlays_.erase(surfaceId);
   submittedIdentities_.erase(surfaceId);
+  // A surface started again under this id begins with a fresh state: its libraries post under its own token.
+  if (auto found = loomSurfaceStates_.find(surfaceId); found != loomSurfaceStates_.end()) {
+    droppedState = std::move(found->second);
+    loomSurfaceStates_.erase(found);
+  }
   // Animation fast lane state is per surface: a frame still being collected, the
   // single queued animation job and its adaptive cost history all die with it.
   animationFrameBuffer_.erase(surfaceId);
