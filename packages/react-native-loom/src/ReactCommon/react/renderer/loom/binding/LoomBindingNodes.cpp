@@ -34,10 +34,28 @@ LoomBinding::makeNodeRef(
 
 std::shared_ptr<LoomBinding::SurfaceToken>
 LoomBinding::tokenFor(SurfaceId surfaceId) {
-  std::lock_guard state(stateMutex_);
+  std::unique_lock state(stateMutex_);
   auto iterator = surfaceTokens_.find(surfaceId);
   if (iterator != surfaceTokens_.end() && iterator->second->active) {
     return iterator->second;
+  }
+  if (releasedSurfaces_.count(surfaceId) != 0) {
+    // Work after a stop (React's unmount commit) is dropped, as Fabric drops commits that find no ShadowTree. A
+    // surface started again has one.
+    state.unlock();
+    const bool running = getUIManager().getShadowTreeRegistry().visit(surfaceId, [](const ShadowTree&) {});
+    state.lock();
+    if (!running) {
+      auto stopped = std::make_shared<SurfaceToken>();
+      stopped->surfaceId = surfaceId;
+      stopped->active = false;
+      return stopped;
+    }
+    releasedSurfaces_.erase(surfaceId);
+    iterator = surfaceTokens_.find(surfaceId);
+    if (iterator != surfaceTokens_.end() && iterator->second->active) {
+      return iterator->second;
+    }
   }
   auto& generation = surfaceGenerations_[surfaceId];
   if (generation == 0) {

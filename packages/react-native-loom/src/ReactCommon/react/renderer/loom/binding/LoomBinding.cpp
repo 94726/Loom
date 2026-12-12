@@ -574,6 +574,7 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
     token->second->active = false;
     surfaceTokens_.erase(token);
   }
+  releasedSurfaces_.insert(surfaceId);
   // Only this surface's own tags: O(its nodes), not O(every mounted node).
   if (auto mounted = mountedTagsBySurface_.find(surfaceId);
       mounted != mountedTagsBySurface_.end()) {
@@ -1126,6 +1127,10 @@ std::shared_ptr<LoomRenderer> LoomBinding::renderer(SurfaceId surfaceId) {
       constraints.maxHeight,
       constraints.isRTL);
 
+  if (!rendererToken->active) {
+    // A stopped surface: its late work gets a renderer nobody keeps.
+    return created;
+  }
   std::shared_ptr<LoomRenderer> result;
   std::vector<std::function<void(LoomRenderer&)>> waiting;
   {

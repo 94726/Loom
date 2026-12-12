@@ -1287,6 +1287,8 @@ class LoomBinding final : public UIManagerBinding {
   /** Signal binds and writes that arrived before the surface's renderer existed (`stateMutex_`). */
   std::unordered_map<SurfaceId, std::vector<std::function<void(LoomRenderer&)>>> pendingSignalJobs_;
   std::unordered_map<SurfaceId, std::shared_ptr<SurfaceToken>> surfaceTokens_;
+  /** Released surfaces: `tokenFor` hands them an inactive token until the UIManager runs them again. */
+  std::unordered_set<SurfaceId> releasedSurfaces_;
   // One counter for the binding, not one per surface: identities stay unique across a surface
   // restart and nothing per surface is left behind when it is released.
   uint64_t nextDraftIdentity_{0};
