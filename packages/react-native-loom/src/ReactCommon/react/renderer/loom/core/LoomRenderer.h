@@ -1759,7 +1759,8 @@ class LoomRenderer final {
       const char* name,
       const std::string& text,
       LayoutStyle& next);
-  void applyYogaProps(Node& node);
+  /** `freshYogaNode`: the node was just created, so an absent key needs no write to unset it. */
+  void applyYogaProps(Node& node, bool freshYogaNode = false);
 
   /** Marks the paragraph this node belongs to as needing a rebuild. */
   void markTextDirty(Tag tag);

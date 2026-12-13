@@ -55,7 +55,7 @@ void LoomRenderer::syncYogaNode(Node& node) {
         shape.yogaTemplate = YGNodeNewWithConfig(yogaConfig_);
         const auto live = node.yogaNode;
         node.yogaNode = shape.yogaTemplate;
-        applyYogaProps(node);
+        applyYogaProps(node, true);
         node.yogaNode = live;
       }
       YGNodeCopyStyle(node.yogaNode, shape.yogaTemplate);
