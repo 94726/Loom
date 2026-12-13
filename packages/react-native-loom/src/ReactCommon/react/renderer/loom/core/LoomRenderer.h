@@ -2197,26 +2197,6 @@ class LoomRenderer final {
   // Set only during the estimating Yoga pass of `speculateTextMeasurements`:
   // text measure calls record their constraints here and return an estimate.
   mutable std::vector<SpeculativeTextRequest>* speculativeTextRequests_{nullptr};
-  /**
-   * Platform measurements of plain text (no inline views) shared by every node: the same label in many list rows,
-   * tabs or buttons is laid out once. Direct-mapped, read during the parallel measuring pass and written only
-   * after it, on the commit thread.
-   */
-  struct SharedTextMeasurement {
-    std::shared_ptr<const AttributedString> content;
-    ParagraphAttributes paragraph;
-    Size minimumSize{};
-    Size maximumSize{};
-    float pointScaleFactor{1.0f};
-    TextMeasurement measurement;
-  };
-  static constexpr size_t kSharedTextMeasurements = 256;
-  mutable std::vector<SharedTextMeasurement> sharedTextMeasurements_;
-  size_t sharedTextSlot(
-      const AttributedString& content,
-      const ParagraphAttributes& paragraph,
-      const Size& minimumSize,
-      const Size& maximumSize) const;
   LoomMountBatch pendingOperations_;
   /**
    * Per node, the keys merged since the host last saw it, for the core view
