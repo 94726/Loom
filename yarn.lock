@@ -1011,10 +1011,10 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@react-native/asset-utils@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/asset-utils/-/asset-utils-0.89.0-rc.4.tgz#b1f24aac9d12f85cd6093e8204274294098fc914"
-  integrity sha512-OBGULM8s/3LTasKoRll/mZLTrOcQbP5CvnMS/d9E/KONFpcSGjbPqQpB4mOXtc0FiLLgfDAazexFJjT9YC9XWg==
+"@react-native/asset-utils@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/asset-utils/-/asset-utils-0.89.0.tgz#47e85f75d96944e99d9935793ee8b8c024c82d73"
+  integrity sha512-vegxXVocblwpQQnHJQ3oBpwem6hhcNCdBMIzN+RxS306b5Ur/6SMA6KxOld8+ke0qJPLbSIio/VBx9iWJrZ+Tg==
 
 "@react-native/babel-plugin-codegen@0.88.1":
   version "0.88.1"
@@ -1037,10 +1037,10 @@
     tinyglobby "^0.2.15"
     yargs "^17.6.2"
 
-"@react-native/codegen@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/codegen/-/codegen-0.89.0-rc.4.tgz#baa8c663b4eaed5bcc3d3b3ac0e91c9908d5708b"
-  integrity sha512-Fr1GCsDC+ivvWoQa+Q1FHz3rt41H0sgXlQQwjH4EmsssnZXm6MjKZk9efX/FW/N6zJ90P+wsAdgiPEaV8zsn0Q==
+"@react-native/codegen@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/codegen/-/codegen-0.89.0.tgz#4c8018a41d3be4d2dcfbf053779441adfb7f6003"
+  integrity sha512-lPtetWm+kLmwEsag+W+7SK2tuGcAGVAA6eFRi4m/iKJU1aoMoOqiqYtOtaie9M2XtFcCoUag7br8okAFmx6jLw==
   dependencies:
     "@babel/core" "^7.25.2"
     "@babel/parser" "^7.29.9"
@@ -1050,41 +1050,41 @@
     tinyglobby "^0.2.15"
     yargs "^17.6.2"
 
-"@react-native/community-cli-plugin@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/community-cli-plugin/-/community-cli-plugin-0.89.0-rc.4.tgz#525ec34845bae101774e73959ac12996fe62f070"
-  integrity sha512-vGbuScGxmv5onKiR3voLGieyyqy1KkkLpVxMXvtX48GkMA7/0/9fW9rX8DpXRyOZTZwSx5HMhMgCcuG/pz+9SQ==
+"@react-native/community-cli-plugin@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/community-cli-plugin/-/community-cli-plugin-0.89.0.tgz#ea152273bc6959d241428b40799a4589abc179d1"
+  integrity sha512-9ZnUz679vUXKJ7pDvtgg1hHTBmCrOilisc8JVTJXCzo+COzlQ4WIY+uHa7QMGBuH4ATOKHLe22HHMcadiMUTbg==
   dependencies:
-    "@react-native/asset-utils" "0.89.0-rc.4"
-    "@react-native/dev-middleware" "0.89.0-rc.4"
+    "@react-native/asset-utils" "0.89.0"
+    "@react-native/dev-middleware" "0.89.0"
     commander "^12.0.0"
     debug "^4.4.0"
     invariant "^2.2.4"
     metro "^0.88.0"
     semver "^7.1.3"
 
-"@react-native/debugger-frontend@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/debugger-frontend/-/debugger-frontend-0.89.0-rc.4.tgz#8a921106d21b36317a8a77d006e2f3ba1beeed03"
-  integrity sha512-ejZAVIKvCYn89q9f7rntZmVBAItU8ZnIqvius1XQ0NFdCoOzk0ZEacmV2H/mgwTudvp824af1UWgM//HAXYzzg==
+"@react-native/debugger-frontend@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/debugger-frontend/-/debugger-frontend-0.89.0.tgz#29d5c0c96308f3393134e352e302be8c364feb6d"
+  integrity sha512-aLhQYmcrM61n6bHsk6toMYFmJpDAeYs9WuJzTN10ulOE0nBCCmFVjkjv04wW8p7Ed8iRI2rJGoRLjbWS1UeGNQ==
 
-"@react-native/debugger-shell@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/debugger-shell/-/debugger-shell-0.89.0-rc.4.tgz#6efebe849d8e4a53e58d8a0fb53f3c8e75f5aded"
-  integrity sha512-5d09SVGtZZml6f5NXNfZQF67Y8xDVuvKsdc2skO1Jd4CbWULbef8S8NXsNoBEUOsRXOUhRD3N5XB2c4FbwgWLw==
+"@react-native/debugger-shell@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/debugger-shell/-/debugger-shell-0.89.0.tgz#26d90a8119449e530c3c22eb315ed134608bb9f8"
+  integrity sha512-vhjGxTStne2a+WwmY/gKVQP85JLWt7H7XRpvwlKxjCzNQypn1u5tDNPAOlf12Bw0YMVoa1gM0mjXfUK5FMjs7A==
   dependencies:
     cross-spawn "^7.0.6"
     debug "^4.4.0"
     fb-dotslash "0.5.8"
 
-"@react-native/dev-middleware@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/dev-middleware/-/dev-middleware-0.89.0-rc.4.tgz#9bc5787d0bfa848f233122907691918b53308ee1"
-  integrity sha512-hPnZjEKxho3mcAEZOex8Wa1nj1MO2Ase7dHvFFFbzkVDjWfo9XLI3PwmoxnZ35k3p5sgYEvfLlSu6+BYxliAAA==
+"@react-native/dev-middleware@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/dev-middleware/-/dev-middleware-0.89.0.tgz#8329ff2d4aff36603e67b9a84f31e7359e045235"
+  integrity sha512-nmFM2K2Q5Wr2/RH3g5Ag1jv5ndu1lk0t5aKhYEh+sriKmoQ5lb2w68JCt7sKSCfb5pnzT5JKwCI946LIAphXVw==
   dependencies:
     "@isaacs/ttlcache" "^1.4.1"
-    "@react-native/debugger-frontend" "0.89.0-rc.4"
-    "@react-native/debugger-shell" "0.89.0-rc.4"
+    "@react-native/debugger-frontend" "0.89.0"
+    "@react-native/debugger-shell" "0.89.0"
     connect "^3.6.5"
     debug "^4.4.0"
     invariant "^2.2.4"
@@ -1093,20 +1093,20 @@
     serve-static "^1.16.2"
     ws "^7.5.10"
 
-"@react-native/gradle-plugin@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/gradle-plugin/-/gradle-plugin-0.89.0-rc.4.tgz#23b175080d9bec7bbe0e2c58e51147b27e476f90"
-  integrity sha512-RtvFOnSVzInyLUUEFcS7wM/55BAKzF6F5e9LPyNvHxUwqso/nHiN5sRxYeyxDnVZ0nlba1E0b2D7k/sut/GWYA==
+"@react-native/gradle-plugin@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/gradle-plugin/-/gradle-plugin-0.89.0.tgz#b12cdc45d999a961e10dc6de4598fa70c45f17e5"
+  integrity sha512-tml4a/BpcNhNfUkkRDbUi8C3WKN6yuykNFMDDWiTUrR+yuJQiLxrWVCnK/Lt7guLJkP90ZnnFSmPH9qZzhLNkg==
 
-"@react-native/normalize-colors@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/normalize-colors/-/normalize-colors-0.89.0-rc.4.tgz#83c3766f09e1e3ff97f552a8b427a8e76e9b799b"
-  integrity sha512-PHRL9oNzjAYco733pXfH22SKS76pSQ06itsFEc76fZFTPdEqLVBN3iUdjysZYiYZJ4uyriRuudAY/Zvx+tbMSg==
+"@react-native/normalize-colors@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/normalize-colors/-/normalize-colors-0.89.0.tgz#a330dbb3c372d856b94383950f20427a04939af7"
+  integrity sha512-BWBABqwzrsIcWK3VUW+AkGSFF7QTbQe3YdjJb9TxuWKmhP9GATFm/M0IorPCl8SzvCp1anT9i6fJfV/d0BjGYw==
 
-"@react-native/virtualized-lists@0.89.0-rc.4":
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/@react-native/virtualized-lists/-/virtualized-lists-0.89.0-rc.4.tgz#c7c2c2ea8e1da47be595a9804406b1cedc5631f1"
-  integrity sha512-v2f7Vb9U4RFnbmZvw11p+hLLmaATrTawH+QhEWgsW+wpmaRB4RmgucPJK965KNMwSZKWShAlvqIBMVgTPLKwXQ==
+"@react-native/virtualized-lists@0.89.0":
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/@react-native/virtualized-lists/-/virtualized-lists-0.89.0.tgz#0e777fe0a78453804c7db3334558261146e701f0"
+  integrity sha512-yFUzXXc4p256N7Is1ot2NnY8WlK2UHTKXMWfdotyq/Bba5DDX9RsVU5HQFDIAPKDTAQNmZDcyP6lsyfgSzLcjg==
   dependencies:
     invariant "^2.2.4"
     nullthrows "^1.1.1"
@@ -3419,17 +3419,17 @@ react-is@^19.3.0:
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-19.3.0.tgz#716028d67e9993d23a2d353c6d08a3c1ef2bbeb4"
   integrity sha512-UpMYezM4v5/18F28aC66AEsjXIgE02kyEMH6yLdgLXu/UTfa1Ntwck/nNLrbqJsEXW7gPb0coNO9FQse9WTovA==
 
-react-native@0.89.0-rc.4:
-  version "0.89.0-rc.4"
-  resolved "https://registry.yarnpkg.com/react-native/-/react-native-0.89.0-rc.4.tgz#ddbc99f746a06980e41d89612fbf63b09d001061"
-  integrity sha512-T4dcHtDCNJmAcQk9McaFTbVnDxe1yxSeZ1CHlYvCUZYspO2b6+jKnf6YOKYE+qMvi2MJTMLxmLhKvetk+0vn/Q==
+react-native@0.89.0:
+  version "0.89.0"
+  resolved "https://registry.yarnpkg.com/react-native/-/react-native-0.89.0.tgz#645153e84d6c3b7d8e38b62b351f8f8f38b14312"
+  integrity sha512-UoE1leIocT4lQwM7gej2oQm0N9gAjr83vgPuVtMXo7b2fmFiIPO5fiGPn9qIED5LgydhhD7uqAYsrq3oEIcPAw==
   dependencies:
-    "@react-native/asset-utils" "0.89.0-rc.4"
-    "@react-native/codegen" "0.89.0-rc.4"
-    "@react-native/community-cli-plugin" "0.89.0-rc.4"
-    "@react-native/gradle-plugin" "0.89.0-rc.4"
-    "@react-native/normalize-colors" "0.89.0-rc.4"
-    "@react-native/virtualized-lists" "0.89.0-rc.4"
+    "@react-native/asset-utils" "0.89.0"
+    "@react-native/codegen" "0.89.0"
+    "@react-native/community-cli-plugin" "0.89.0"
+    "@react-native/gradle-plugin" "0.89.0"
+    "@react-native/normalize-colors" "0.89.0"
+    "@react-native/virtualized-lists" "0.89.0"
     anser "^1.4.9"
     ansi-regex "^5.0.0"
     base64-js "^1.5.1"
