@@ -146,6 +146,7 @@ void FabricMountingManager::directApplyBatch(
   auto objects = jni::JArrayClass<jobject>::newArray(batch.objectCount);
   size_t objectIndex = 0;
   LoomPropsWire propsWire(batch.objectCount);
+  std::vector<std::pair<std::string, jni::local_ref<jstring>>> componentNames;
   const auto opcode = [](LoomOpcode value) {
     return static_cast<jint>(value);
   };
@@ -164,8 +165,20 @@ void FabricMountingManager::directApplyBatch(
                 instructions.end(),
                 {opcode(LoomOpcode::Create), static_cast<jint>(typed.tag),
                  static_cast<jint>(typed.layoutable)});
-            auto name = jni::make_jstring(typed.componentName);
-            objects->setElement(objectIndex++, name.get());
+            // One Java string per distinct component name in the batch, not per view.
+            jstring nameString = nullptr;
+            for (const auto& known : componentNames) {
+              if (known.first == typed.componentName) {
+                nameString = known.second.get();
+                break;
+              }
+            }
+            if (nameString == nullptr) {
+              componentNames.emplace_back(
+                  typed.componentName, jni::make_jstring(typed.componentName));
+              nameString = componentNames.back().second.get();
+            }
+            objects->setElement(objectIndex++, nameString);
             // Shared with the renderer: encoded in place.
             propsWire.encode(typed.props, objectIndex++);
           } else if constexpr (std::is_same_v<T, DirectUpdatePropsOperation>) {
