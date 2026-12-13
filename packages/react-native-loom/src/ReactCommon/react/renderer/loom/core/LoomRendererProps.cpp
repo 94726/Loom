@@ -937,7 +937,7 @@ void LoomRenderer::refreshStyleCached(Node& node) {
   node.shapeGeneration = node.propsGeneration;
 }
 
-void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
+void LoomRenderer::applyYogaProps(Node& node) {
   const auto yogaNode = node.yogaNode;
   if (yogaNode == nullptr) {
     return;
@@ -952,16 +952,14 @@ void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
   };
 
   /** Writes a length, or resets the slot when this revision does not set it. */
-  const auto setLength = [freshYogaNode](YGNodeRef yogaNode,
+  const auto setLength = [](YGNodeRef yogaNode,
                             const StyleValue* value,
                             bool isAuto,
                             void (*setPoint)(YGNodeRef, float),
                             void (*setPercent)(YGNodeRef, float),
                             void (*setAuto)(YGNodeRef)) {
     if (value == nullptr) {
-      if (!freshYogaNode) {
-        setPoint(yogaNode, YGUndefined);
-      }
+      setPoint(yogaNode, YGUndefined);
     } else if (isAuto && setAuto != nullptr) {
       setAuto(yogaNode);
     } else if (value->unit == StyleValue::Unit::Percent) {
@@ -974,9 +972,6 @@ void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
   const bool sticky = node.props.stringAt(LoomKey::Position) == "sticky";
   const auto setEdge = [&](LoomStyleKey key, YGEdge edge, int kind) {
     const auto [value, isAuto] = at(key);
-    if (value == nullptr && freshYogaNode) {
-      return; // a new Yoga node already has every edge unset
-    }
     const auto percent =
         value != nullptr && value->unit == StyleValue::Unit::Percent;
     switch (kind) {
@@ -1089,7 +1084,7 @@ void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
   // Explicit longhands retain Yoga's normal precedence over the shorthand.
   if (auto flex = numberProp(node.props, LoomKey::Flex); flex.has_value()) {
     YGNodeStyleSetFlex(yogaNode, *flex);
-  } else if (!freshYogaNode) {
+  } else {
     YGNodeStyleSetFlex(yogaNode, YGUndefined);
   }
 
@@ -1102,7 +1097,7 @@ void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
         YGNodeStyleSetFlexBasis,
         YGNodeStyleSetFlexBasisPercent,
         YGNodeStyleSetFlexBasisAuto);
-  } else if (!freshYogaNode) {
+  } else {
     YGNodeStyleSetFlexBasis(yogaNode, YGUndefined);
   }
 
@@ -1110,18 +1105,18 @@ void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
                              void (*setter)(YGNodeRef, float)) {
     if (auto value = numberProp(node.props, name)) {
       setter(yogaNode, *value);
-    } else if (!freshYogaNode) {
+    } else {
       setter(yogaNode, YGUndefined);
     }
   };
   if (node.props.get(LoomKey::FlexGrow) != nullptr) {
     setNumber(LoomKey::FlexGrow, YGNodeStyleSetFlexGrow);
-  } else if (!freshYogaNode) {
+  } else {
     YGNodeStyleSetFlexGrow(yogaNode, YGUndefined);
   }
   if (node.props.get(LoomKey::FlexShrink) != nullptr) {
     setNumber(LoomKey::FlexShrink, YGNodeStyleSetFlexShrink);
-  } else if (!freshYogaNode) {
+  } else {
     YGNodeStyleSetFlexShrink(yogaNode, YGUndefined);
   }
   // `aspectRatio` also accepts a CSS ratio string ("16/9") under the same
@@ -1194,9 +1189,7 @@ void LoomRenderer::applyYogaProps(Node& node, bool freshYogaNode) {
     const auto [value, isAuto] = at(key);
     (void)isAuto;
     if (value == nullptr) {
-      if (!freshYogaNode) {
-        YGNodeStyleSetGap(yogaNode, gutter, YGUndefined);
-      }
+      YGNodeStyleSetGap(yogaNode, gutter, YGUndefined);
     } else if (value->unit == StyleValue::Unit::Percent) {
       YGNodeStyleSetGapPercent(yogaNode, gutter, value->value);
     } else {

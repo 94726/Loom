@@ -847,41 +847,28 @@ void LoomRenderer::finishCommitAfterLayout() {
       }
       childOrderUnchanged[traversalIndex] = 0;
 
-      if (mounted.empty()) {
-        continue; // first mount of the children: every one is an insert
-      }
-      // Retain an increasing subsequence of children already in the requested
-      // order. A single forward scan is sufficient: any child whose old index
-      // is not greater than the last retained index is moved. This is linear
-      // after the identity lookup and avoids a quadratic search/erase/insert
-      // simulation. Short lists look each child up by scanning.
-      size_t lastStationaryIndex = 0;
-      bool hasStationaryChild = false;
-      const auto retain = [&](size_t index, size_t oldIndex) {
-        if (!hasStationaryChild || oldIndex > lastStationaryIndex) {
-          stationaryChildren.insert(childPairKey(node->tag, next[index]));
-          lastStationaryIndex = oldIndex;
-          hasStationaryChild = true;
-        }
-      };
-      if (mounted.size() <= 8) {
-        for (size_t index = 0; index < nextCount; ++index) {
-          const auto found = std::find(mounted.begin(), mounted.end(), next[index]);
-          if (found != mounted.end()) {
-            retain(index, static_cast<size_t>(found - mounted.begin()));
-          }
-        }
-        continue;
-      }
       TagMap<size_t> oldIndices;
       oldIndices.reserve(mounted.size());
       for (size_t index = 0; index < mounted.size(); ++index) {
         oldIndices.emplace(mounted[index], index);
       }
+      // Retain an increasing subsequence of children already in the requested
+      // order. A single forward scan is sufficient: any child whose old index
+      // is not greater than the last retained index is moved. This is linear
+      // after the identity map and avoids a quadratic search/erase/insert
+      // simulation.
+      size_t lastStationaryIndex = 0;
+      bool hasStationaryChild = false;
       for (size_t index = 0; index < nextCount; ++index) {
         const auto old = oldIndices.find(next[index]);
-        if (old != oldIndices.end()) {
-          retain(index, old->second);
+        if (old == oldIndices.end()) {
+          continue;
+        }
+        const auto oldIndex = old->second;
+        if (!hasStationaryChild || oldIndex > lastStationaryIndex) {
+          stationaryChildren.insert(childPairKey(node->tag, next[index]));
+          lastStationaryIndex = oldIndex;
+          hasStationaryChild = true;
         }
       }
     }
