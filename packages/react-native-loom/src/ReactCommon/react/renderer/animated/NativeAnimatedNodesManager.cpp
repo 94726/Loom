@@ -1402,7 +1402,7 @@ void NativeAnimatedNodesManager::loomUpdatePropsNode(
       }
       program->resolved = loomGraphVersion_;
     }
-    auto& entries = last.mutableEntries();
+    auto entries = last.mutableEntries();
     for (size_t index = 0; index < entries.size(); ++index) {
       const auto& slot = program->slots[index];
       auto* child = slot.source;
@@ -1455,7 +1455,7 @@ void NativeAnimatedNodesManager::loomUpdatePropsNode(
   if (writeInPlace()) {
     props = program->last;
   } else {
-    auto& entries = props.mutableEntries();
+    auto entries = props.mutableEntries();
     entries.reserve(program->slots.size());
     bool stale = false;
     for (const auto& slot : program->slots) {
