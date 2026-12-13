@@ -170,14 +170,29 @@ void FabricMountingManager::directApplyBatch(
                 {opcode(LoomOpcode::UpdateProps),
                  static_cast<jint>(typed.tag)});
             propsWire.encode(typed.props, objectIndex++);
-          } else if constexpr (
-              std::is_same_v<T, DirectInsertOperation> ||
-              std::is_same_v<T, DirectRemoveOperation>) {
+          } else if constexpr (std::is_same_v<T, DirectInsertOperation>) {
+            if (typed.hasLayout) {
+              instructions.insert(
+                  instructions.end(),
+                  {opcode(LoomOpcode::InsertWithLayout),
+                   static_cast<jint>(typed.parentTag),
+                   static_cast<jint>(typed.tag),
+                   static_cast<jint>(typed.index), typed.displayType,
+                   typed.layoutDirection, floatBits(typed.x),
+                   floatBits(typed.y), floatBits(typed.width),
+                   floatBits(typed.height)});
+            } else {
+              instructions.insert(
+                  instructions.end(),
+                  {opcode(LoomOpcode::Insert),
+                   static_cast<jint>(typed.parentTag),
+                   static_cast<jint>(typed.tag),
+                   static_cast<jint>(typed.index)});
+            }
+          } else if constexpr (std::is_same_v<T, DirectRemoveOperation>) {
             instructions.insert(
                 instructions.end(),
-                {opcode(std::is_same_v<T, DirectInsertOperation>
-                            ? LoomOpcode::Insert
-                            : LoomOpcode::Remove),
+                {opcode(LoomOpcode::Remove),
                  static_cast<jint>(typed.parentTag),
                  static_cast<jint>(typed.tag),
                  static_cast<jint>(typed.index)});
