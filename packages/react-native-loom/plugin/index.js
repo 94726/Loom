@@ -19,12 +19,12 @@ function loadConfigPlugins() {
 const {withSettingsGradle, withAppBuildGradle, withGradleProperties, withPodfile, withPodfileProperties, withDangerousMod, withFinalizedMod, withAndroidManifest, withInfoPlist, withXcodeProject, AndroidConfig} =
   loadConfigPlugins();
 
-const DEFAULTS = {renderer: true, js: 'background', jsRenderer: 'loom', jsFold: true, snapshot: false, snapshotTrace: false, snapshotIgnoreSystemScheme: false, snapshots: null, compileFromSource: false, releaseProfiling: false};
+const DEFAULTS = {renderer: true, js: 'background', jsRenderer: 'loom', jsFold: true, snapshot: false, snapshotTrace: false, snapshotIgnoreSystemScheme: false, snapshots: null, compileFromSource: null, releaseProfiling: false};
 
 function resolveOptions(props) {
   const options = {...DEFAULTS, ...(props || {})};
   for (const key of ['renderer', 'jsFold', 'snapshot', 'snapshotTrace', 'snapshotIgnoreSystemScheme', 'compileFromSource', 'releaseProfiling']) {
-    if (typeof options[key] !== 'boolean') {
+    if (typeof options[key] !== 'boolean' && !(key === 'compileFromSource' && options[key] == null)) {
       throw new Error(`react-native-loom: "${key}" must be true or false, got ${JSON.stringify(options[key])}`);
     }
   }
@@ -45,12 +45,15 @@ function resolveOptions(props) {
   return options;
 }
 
-// Same names as android/gradle.properties and ios/Podfile.properties.json.
+// Same names as android/gradle.properties and ios/Podfile.properties.json. `loom.compileFromSource` is written only when
+// set: unset, the build takes Loom's published prebuilt when there is one for this version and builds from source otherwise.
+const COMPILE_FROM_SOURCE = 'loom.compileFromSource';
+
 function switches(options) {
   return {
     'loom.renderer': String(options.renderer),
     'loom.js': options.js,
-    'loom.compileFromSource': String(options.compileFromSource),
+    ...(options.compileFromSource == null ? {} : {[COMPILE_FROM_SOURCE]: String(options.compileFromSource)}),
     'loom.releaseProfiling': String(options.releaseProfiling),
   };
 }
@@ -173,7 +176,7 @@ function withLoomAndroid(config, options) {
 function withLoomAndroidSwitches(config, options) {
   return withGradleProperties(config, c => {
     const values = switches(options);
-    c.modResults = c.modResults.filter(item => !(item.type === 'property' && item.key in values));
+    c.modResults = c.modResults.filter(item => !(item.type === 'property' && (item.key in values || item.key === COMPILE_FROM_SOURCE)));
     for (const [key, value] of Object.entries(values)) {
       c.modResults.push({type: 'property', key, value});
     }
@@ -191,6 +194,7 @@ function withLoomIos(config, options) {
 
 function withLoomIosSwitches(config, options) {
   return withPodfileProperties(config, c => {
+    delete c.modResults[COMPILE_FROM_SOURCE];
     Object.assign(c.modResults, switches(options));
     // Loom replaces React Native's core, so Expo's prebuilt React Native and the modules precompiled against it cannot be used.
     if (options.renderer) {
@@ -242,7 +246,7 @@ function withLoomMetro(config, options) {
  *   snapshotIgnoreSystemScheme boolean  one snapshot for light and dark (default false)
  *   snapshots          {bundledDir: string}  a directory of `loom snapshot pull` output, copied into the
  *                               Android assets and the iOS app bundle (loom-snapshots) at prebuild
- *   compileFromSource  boolean  build Loom from source instead of the prebuilt (default false)
+ *   compileFromSource  boolean  build Loom from source instead of the prebuilt (default: the prebuilt when one is published)
  *   releaseProfiling   boolean  Release builds keep DevTools and tracing (default false)
  *
  *   ["react-native-loom", {"js": "main"}]
