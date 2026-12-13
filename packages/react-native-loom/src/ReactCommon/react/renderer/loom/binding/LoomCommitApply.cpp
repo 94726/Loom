@@ -38,7 +38,7 @@ LoomValue toValue(const Entry& entry) {
 
 /** Sorts a list built in entry order by key; for a key that occurs twice the later entry wins. */
 void finishProps(LoomProps& props) {
-  auto& entries = props.mutableEntries();
+  auto entries = props.mutableEntries();
   if (entries.size() < 2) {
     return;
   }
@@ -64,10 +64,10 @@ bool validKey(const Entry& entry) {
 }
 
 /** Appends one style layer entry in layer order: a nested style's compiled entries, a reset as null. */
-void appendLayer(const Entry& entry, LoomProps::Entries& out) {
+void appendLayer(const Entry& entry, LoomProps::Entries out) {
   if (entry.kind == Kind::StyleRef) {
     if (entry.style != nullptr) {
-      out.insert(out.end(), entry.style->compiled.begin(), entry.style->compiled.end());
+      out.append(entry.style->compiled.begin(), entry.style->compiled.end());
     }
     return;
   }
@@ -89,12 +89,12 @@ LoomProps styleOf(const Entry* layers, size_t count) {
     }
   }
   LoomProps merged;
-  auto& out = merged.mutableEntries();
+  auto out = merged.mutableEntries();
   for (size_t i = 0; i < count; i++) {
     appendLayer(layers[i], out);
   }
   finishProps(merged);
-  auto& entries = merged.mutableEntries();
+  auto entries = merged.mutableEntries();
   entries.erase(
       std::remove_if(entries.begin(), entries.end(), [](const LoomPropEntry& entry) { return entry.value.isNull(); }),
       entries.end());
@@ -104,7 +104,7 @@ LoomProps styleOf(const Entry* layers, size_t count) {
 /** Writes into `patch` what changed from `baseline` to `style`, and a reset for what is gone. Both sorted by key. */
 void diffStyle(const LoomProps& style, const LoomProps& baseline, LoomProps& patch) {
   LOOM_TRACE("loomCommit.apply.styleDiff");
-  auto& out = patch.mutableEntries();
+  auto out = patch.mutableEntries();
   const auto* next = style.begin();
   const auto* nextEnd = style.end();
   const auto* prev = baseline.begin();
@@ -148,14 +148,14 @@ LoomProps createProps(
     return style; // the node's props are its style: one shared list
   }
   LoomProps props;
-  auto& out = props.mutableEntries();
+  auto out = props.mutableEntries();
   out.reserve(topLevel + style.size());
   for (uint32_t i = 0; i < op.propsCount; i++) {
     if (entries[i].kind != Kind::Reset && validKey(entries[i])) {
       out.push_back(LoomPropEntry{entries[i].propKey, toValue(entries[i])});
     }
   }
-  out.insert(out.end(), style.begin(), style.end());
+  out.append(style.begin(), style.end());
   if (!style.empty()) {
     state.styleBaseline[op.tag] = std::move(style);
   }

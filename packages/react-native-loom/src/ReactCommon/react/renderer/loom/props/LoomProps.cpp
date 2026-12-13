@@ -2,6 +2,8 @@
 
 #include "LoomProps.h"
 
+#include <span>
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -843,8 +845,8 @@ const LoomValue* LoomProps::get(LoomPropKey key) const {
   if (rep_ == nullptr) {
     return nullptr;
   }
-  const auto& entries = rep_->entries;
-  const auto size = entries.size();
+  const auto* entries = rep_->data();
+  const auto size = rep_->count;
   if (size <= 16) {
     for (size_t i = 0; i < size; ++i) {
       if (entries[i].key == key) {
@@ -857,10 +859,10 @@ const LoomValue* LoomProps::get(LoomPropKey key) const {
     return nullptr;
   }
   const auto it = std::lower_bound(
-      entries.begin(), entries.end(), key, [](const LoomPropEntry& entry, LoomPropKey k) {
+      entries, entries + size, key, [](const LoomPropEntry& entry, LoomPropKey k) {
         return entry.key < k;
       });
-  return it != entries.end() && it->key == key ? &it->value : nullptr;
+  return it != entries + size && it->key == key ? &it->value : nullptr;
 }
 
 const std::string& LoomProps::stringAt(LoomPropKey key) const {
@@ -869,20 +871,77 @@ const std::string& LoomProps::stringAt(LoomPropKey key) const {
   return value == nullptr ? kEmpty : value->getString();
 }
 
-LoomProps::Entries& LoomProps::mutableEntries() {
+LoomProps::Rep* LoomProps::allocate(uint32_t capacity) {
+  void* memory = ::operator new(sizeof(Rep) + static_cast<size_t>(capacity) * sizeof(LoomPropEntry));
+  auto* rep = new (memory) Rep();
+  rep->capacity = capacity;
+  return rep;
+}
+
+LoomProps::Rep* LoomProps::writable(uint32_t capacity) {
   if (rep_ == nullptr) {
-    rep_ = new Rep();
-  } else if (rep_->refs.load(std::memory_order_acquire) != 1) {
-    auto* copy = new Rep();
-    copy->entries = rep_->entries;
-    loom_props_detail::release(rep_);
-    rep_ = copy;
+    rep_ = allocate(capacity);
+    return rep_;
   }
-  return rep_->entries;
+  const bool unique = rep_->refs.load(std::memory_order_acquire) == 1;
+  if (unique && rep_->capacity >= capacity) {
+    return rep_;
+  }
+  auto* copy = allocate(std::max(capacity, rep_->count));
+  auto* from = rep_->data();
+  auto* to = copy->data();
+  for (uint32_t i = 0; i < rep_->count; ++i) {
+    if (unique) {
+      new (to + i) LoomPropEntry(std::move(from[i]));
+    } else {
+      new (to + i) LoomPropEntry(from[i]);
+    }
+    ++copy->count;
+  }
+  loom_props_detail::release(rep_);
+  rep_ = copy;
+  return rep_;
+}
+
+LoomProps::Entries LoomProps::mutableEntries() {
+  writable(rep_ == nullptr ? 0 : rep_->capacity);
+  return Entries(*this);
+}
+
+void LoomProps::Entries::reserve(size_t capacity) {
+  owner_.writable(static_cast<uint32_t>(capacity));
+}
+
+void LoomProps::Entries::push_back(LoomPropEntry entry) {
+  const uint32_t count = owner_.rep_ == nullptr ? 0 : owner_.rep_->count;
+  auto* rep = owner_.writable(
+      owner_.rep_ != nullptr && count < owner_.rep_->capacity ? owner_.rep_->capacity : std::max<uint32_t>(4, count * 2));
+  new (rep->data() + rep->count) LoomPropEntry(std::move(entry));
+  ++rep->count;
+}
+
+LoomPropEntry* LoomProps::Entries::insert(LoomPropEntry* position, LoomPropEntry entry) {
+  const auto index = owner_.rep_ == nullptr ? 0 : position - owner_.rep_->data();
+  push_back(std::move(entry));
+  auto* data = owner_.rep_->data();
+  std::rotate(data + index, data + owner_.rep_->count - 1, data + owner_.rep_->count);
+  return data + index;
+}
+
+LoomPropEntry* LoomProps::Entries::erase(LoomPropEntry* first, LoomPropEntry* last) {
+  auto* rep = owner_.rep_;
+  auto* data = rep->data();
+  const auto index = first - data;
+  auto* newEnd = std::move(last, data + rep->count, first);
+  for (auto* it = newEnd; it != data + rep->count; ++it) {
+    it->~LoomPropEntry();
+  }
+  rep->count = static_cast<uint32_t>(newEnd - data);
+  return data + index;
 }
 
 void LoomProps::set(LoomPropKey key, LoomValue value) {
-  auto& entries = mutableEntries();
+  auto entries = mutableEntries();
   auto it = std::lower_bound(
       entries.begin(), entries.end(), key, [](const LoomPropEntry& entry, LoomPropKey k) {
         return entry.key < k;
@@ -895,7 +954,7 @@ void LoomProps::set(LoomPropKey key, LoomValue value) {
 }
 
 void LoomProps::append(LoomPropKey key, LoomValue value) {
-  if (rep_ != nullptr && !rep_->entries.empty() && rep_->entries.back().key >= key) {
+  if (rep_ != nullptr && rep_->count != 0 && rep_->data()[rep_->count - 1].key >= key) {
     set(key, std::move(value));
     return;
   }
@@ -906,7 +965,7 @@ bool LoomProps::erase(LoomPropKey key) {
   if (get(key) == nullptr) {
     return false;
   }
-  auto& entries = mutableEntries();
+  auto entries = mutableEntries();
   auto it = std::lower_bound(
       entries.begin(), entries.end(), key, [](const LoomPropEntry& entry, LoomPropKey k) {
         return entry.key < k;
@@ -923,10 +982,10 @@ void LoomProps::merge(const LoomProps& patch) {
     *this = patch;
     return;
   }
-  const auto& incoming = patch.rep_->entries;
+  const std::span<const LoomPropEntry> incoming(patch.begin(), patch.size());
   // One linear walk when the patch only overwrites (the common case); a merge into a new list
   // when it adds keys.
-  auto& entries = mutableEntries();
+  auto entries = mutableEntries();
   bool allPresent = true;
   {
     size_t i = 0;
@@ -944,7 +1003,8 @@ void LoomProps::merge(const LoomProps& patch) {
   if (allPresent) {
     return;
   }
-  Entries merged;
+  LoomProps result;
+  auto merged = result.mutableEntries();
   merged.reserve(entries.size() + incoming.size());
   size_t a = 0;
   size_t b = 0;
@@ -958,7 +1018,7 @@ void LoomProps::merge(const LoomProps& patch) {
       ++a;
     }
   }
-  entries = std::move(merged);
+  *this = std::move(result);
 }
 
 bool LoomProps::sameKeys(const LoomProps& other) const {
@@ -984,7 +1044,7 @@ void LoomProps::assignValues(const LoomProps& source) {
     *this = source;
     return;
   }
-  auto& entries = mutableEntries();
+  auto entries = mutableEntries();
   for (size_t i = 0; i < count; ++i) {
     auto& target = entries[i].value;
     const auto& value = source.begin()[i].value;
@@ -1038,7 +1098,7 @@ LoomProps LoomProps::fromDynamic(const folly::dynamic& object) {
   if (!object.isObject()) {
     return props;
   }
-  auto& entries = props.mutableEntries();
+  auto entries = props.mutableEntries();
   entries.reserve(object.size());
   for (const auto& [key, value] : object.items()) {
     if (!key.isString()) {
@@ -1128,7 +1188,7 @@ void mergeStyleInto(LoomProps& props, jsi::Runtime& runtime, const jsi::Value& s
   }
 }
 
-void sortEntries(LoomProps::Entries& entries) {
+void sortEntries(LoomProps::Entries entries) {
   std::stable_sort(entries.begin(), entries.end(), [](const LoomPropEntry& a, const LoomPropEntry& b) {
     return a.key < b.key;
   });
@@ -1142,7 +1202,7 @@ LoomProps LoomProps::hoisted(const folly::dynamic& props) {
     return hoisted;
   }
   const folly::dynamic* style = nullptr;
-  auto& entries = hoisted.mutableEntries();
+  auto entries = hoisted.mutableEntries();
   entries.reserve(props.size());
   for (const auto& item : props.items()) {
     if (!item.first.isString()) {
@@ -1179,7 +1239,7 @@ LoomProps LoomProps::hoisted(jsi::Runtime& runtime, const jsi::Value& value) {
   }
   auto names = object.getPropertyNames(runtime);
   const auto count = names.size(runtime);
-  auto& entries = hoisted.mutableEntries();
+  auto entries = hoisted.mutableEntries();
   entries.reserve(count);
   std::optional<jsi::Value> style;
   for (size_t i = 0; i < count; ++i) {

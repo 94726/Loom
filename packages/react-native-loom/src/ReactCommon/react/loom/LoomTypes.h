@@ -485,7 +485,7 @@ class Props {
   }
   /** Rewrites the value of the entry at `index` in place (copying the list first if it is shared). */
   void setValueAt(size_t index, PropValue value) {
-    auto& entries = props_.mutableEntries();
+    auto entries = props_.mutableEntries();
     if (index < entries.size()) {
       entries[index].value = std::move(value.value_);
     }
@@ -495,7 +495,7 @@ class Props {
    * else holds is rewritten in place (no allocation): what a driver that writes a transform every frame uses.
    */
   void setTransformAt(size_t index, Span<TransformOp> operations) {
-    auto& entries = props_.mutableEntries();
+    auto entries = props_.mutableEntries();
     if (index >= entries.size()) {
       return;
     }

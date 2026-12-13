@@ -369,8 +369,6 @@ struct LoomPropEntry {
  */
 class LoomProps {
  public:
-  using Entries = folly::small_vector<LoomPropEntry, 6>;
-
   LoomProps() noexcept = default;
   LoomProps(const LoomProps& other) noexcept : rep_(loom_props_detail::retain(other.rep_)) {}
   LoomProps(LoomProps&& other) noexcept : rep_(std::exchange(other.rep_, nullptr)) {}
@@ -393,16 +391,16 @@ class LoomProps {
   }
 
   bool empty() const {
-    return rep_ == nullptr || rep_->entries.empty();
+    return rep_ == nullptr || rep_->count == 0;
   }
   size_t size() const {
-    return rep_ == nullptr ? 0 : rep_->entries.size();
+    return rep_ == nullptr ? 0 : rep_->count;
   }
   const LoomPropEntry* begin() const {
-    return rep_ == nullptr ? nullptr : rep_->entries.data();
+    return rep_ == nullptr ? nullptr : rep_->data();
   }
   const LoomPropEntry* end() const {
-    return rep_ == nullptr ? nullptr : rep_->entries.data() + rep_->entries.size();
+    return rep_ == nullptr ? nullptr : rep_->data() + rep_->count;
   }
 
   const LoomValue* get(LoomPropKey key) const;
@@ -484,13 +482,75 @@ class LoomProps {
     return key >= LoomKey::Width && key <= LoomKey::InsetBlockEnd;
   }
 
-  /** The entries for in-place edits (copy-on-write). */
-  Entries& mutableEntries();
+  /**
+   * The entries for in-place edits (copy-on-write): a handle on this list, valid until the list is
+   * copied or reassigned. Growing reallocates the list, so iterators do not survive `push_back`,
+   * `insert` or `reserve`.
+   */
+  class Entries {
+   public:
+    explicit Entries(LoomProps& owner) : owner_(owner) {}
+    size_t size() const {
+      return owner_.size();
+    }
+    bool empty() const {
+      return owner_.empty();
+    }
+    LoomPropEntry* begin() {
+      return owner_.rep_ == nullptr ? nullptr : owner_.rep_->data();
+    }
+    LoomPropEntry* end() {
+      return owner_.rep_ == nullptr ? nullptr : owner_.rep_->data() + owner_.rep_->count;
+    }
+    LoomPropEntry& operator[](size_t index) {
+      return owner_.rep_->data()[index];
+    }
+    LoomPropEntry& back() {
+      return owner_.rep_->data()[owner_.rep_->count - 1];
+    }
+    void reserve(size_t capacity);
+    void push_back(LoomPropEntry entry);
+    LoomPropEntry* insert(LoomPropEntry* position, LoomPropEntry entry);
+    void append(const LoomPropEntry* first, const LoomPropEntry* last) {
+      reserve(size() + static_cast<size_t>(last - first));
+      for (; first != last; ++first) {
+        push_back(*first);
+      }
+    }
+    LoomPropEntry* erase(LoomPropEntry* position) {
+      return erase(position, position + 1);
+    }
+    LoomPropEntry* erase(LoomPropEntry* first, LoomPropEntry* last);
+
+   private:
+    LoomProps& owner_;
+  };
+  Entries mutableEntries();
 
  private:
-  struct Rep : loom_props_detail::RefCounted {
-    Entries entries;
+  /** One allocation: the header, then `capacity` entries (`count` of them constructed). */
+  struct alignas(8) Rep : loom_props_detail::RefCounted {
+    uint32_t count{0};
+    uint32_t capacity{0};
+    LoomPropEntry* data() {
+      return reinterpret_cast<LoomPropEntry*>(this + 1);
+    }
+    const LoomPropEntry* data() const {
+      return reinterpret_cast<const LoomPropEntry*>(this + 1);
+    }
+    ~Rep() {
+      auto* entries = data();
+      for (uint32_t i = 0; i < count; ++i) {
+        entries[i].~LoomPropEntry();
+      }
+    }
+    static void operator delete(void* pointer) {
+      ::operator delete(pointer);
+    }
   };
+  static Rep* allocate(uint32_t capacity);
+  /** Writable, with room for `capacity` entries: copies (or moves, when unique) the entries when shared or full. */
+  Rep* writable(uint32_t capacity);
   Rep* rep_{nullptr};
 };
 
