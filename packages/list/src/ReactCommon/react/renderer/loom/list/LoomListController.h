@@ -375,6 +375,8 @@ class ListController {
  public:
   /** True when the list's laid-out size differs from the one its last step planned for. */
   bool sizeChanged(loom::NodeTree& renderer) const;
+  /** Whether a shown row's committed size differs from the size it was placed with; `apply` records the committed sizes. */
+  bool correctRowSizes(loom::NodeTree& renderer, bool apply);
 
  private:
   float lastCross_{0};
