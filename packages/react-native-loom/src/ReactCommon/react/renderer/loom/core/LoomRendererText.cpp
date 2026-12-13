@@ -510,6 +510,44 @@ LoomRenderer::TextMeasurement LoomRenderer::measureTextNode(
   return estimate;
 }
 
+namespace {
+bool plainText(const AttributedString& content) {
+  for (const auto& fragment : content.getFragments()) {
+    if (fragment.isAttachment()) {
+      return false;
+    }
+  }
+  return !content.isEmpty();
+}
+
+bool sameContent(const AttributedString& left, const AttributedString& right) {
+  const auto& a = left.getFragments();
+  const auto& b = right.getFragments();
+  if (a.size() != b.size() || !(left.getBaseTextAttributes() == right.getBaseTextAttributes())) {
+    return false;
+  }
+  for (size_t index = 0; index < a.size(); ++index) {
+    if (!a[index].isContentEqual(b[index])) {
+      return false;
+    }
+  }
+  return true;
+}
+} // namespace
+
+size_t LoomRenderer::sharedTextSlot(
+    const AttributedString& content,
+    const ParagraphAttributes& paragraph,
+    const Size& minimumSize,
+    const Size& maximumSize) const {
+  size_t seed = std::hash<TextAttributes>{}(content.getBaseTextAttributes());
+  for (const auto& fragment : content.getFragments()) {
+    hash_combine(seed, fragment.string, fragment.textAttributes);
+  }
+  hash_combine(seed, paragraph, minimumSize.width, minimumSize.height, maximumSize.width, maximumSize.height);
+  return seed % kSharedTextMeasurements;
+}
+
 LoomRenderer::TextMeasurement LoomRenderer::measureTextWithPlatform(
     const Node& node,
     const Size& minimumSize,
@@ -519,6 +557,17 @@ LoomRenderer::TextMeasurement LoomRenderer::measureTextWithPlatform(
   TextMeasurement measurement;
   if (!operations_.prepareText && !operations_.measureText) {
     return measurement;
+  }
+  const auto& content = Node::TextData::stringOf(text.measurementAttributedString);
+  const bool shareable = !sharedTextMeasurements_.empty() && plainText(content);
+  if (shareable) {
+    const auto& slot = sharedTextMeasurements_[sharedTextSlot(
+        content, text.paragraphAttributes, minimumSize, maximumSize)];
+    if (slot.content != nullptr && slot.paragraph == text.paragraphAttributes &&
+        sameConstraints(slot.minimumSize, minimumSize) && sameConstraints(slot.maximumSize, maximumSize) &&
+        std::abs(slot.pointScaleFactor - pointScaleFactor_) <= 0.0001f && sameContent(*slot.content, content)) {
+      return slot.measurement;
+    }
   }
 #if LOOM_PROFILE
   const auto measureStart = std::chrono::steady_clock::now();
@@ -594,6 +643,20 @@ void LoomRenderer::storeTextMeasurement(
   entry.maximumSize = maximumSize;
   entry.pointScaleFactor = pointScaleFactor_;
   entry.setMeasurement(measurement);
+  if (measurement.valid && measurement.prepared.valid && !measurement.attachments &&
+      plainText(Node::TextData::stringOf(text.measurementAttributedString))) {
+    if (sharedTextMeasurements_.empty()) {
+      sharedTextMeasurements_.resize(kSharedTextMeasurements);
+    }
+    const auto& content = Node::TextData::stringOf(text.measurementAttributedString);
+    auto& slot = sharedTextMeasurements_[sharedTextSlot(content, text.paragraphAttributes, minimumSize, maximumSize)];
+    slot.content = text.measurementAttributedString;
+    slot.paragraph = text.paragraphAttributes;
+    slot.minimumSize = minimumSize;
+    slot.maximumSize = maximumSize;
+    slot.pointScaleFactor = pointScaleFactor_;
+    slot.measurement = measurement;
+  }
   text.latestTextMeasurement_ = static_cast<uint8_t>(slot);
 }
 
