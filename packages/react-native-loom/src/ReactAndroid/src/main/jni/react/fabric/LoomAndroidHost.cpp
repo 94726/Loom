@@ -177,6 +177,12 @@ LoomPlatformTraits LoomAndroidHost::platformTraits() {
   // its siblings are measured) needs a new layout, as Fabric's paragraph state gives it.
   traits.republishTextStateOnResize = true;
   traits.liveScrollOffsetsOnAnyThread = true;
+  traits.insertsCarryInitialLayout = true;
+  traits.hintViewCreates = [](int32_t surfaceId, uint32_t views, uint32_t texts) {
+    static auto cls = facebook::jni::findClassStatic("com/facebook/react/uimanager/ViewManager");
+    static auto hint = cls->getStaticMethod<void(jint, jint, jint)>("loomHintViewCreates");
+    hint(cls, surfaceId, static_cast<jint>(views), static_cast<jint>(texts));
+  };
   traits.log = loomLogToLogcat;
   traits.isUIThread = loomIsUIThread;
   traits.withWorkerScope = loomWithWorkerScope;

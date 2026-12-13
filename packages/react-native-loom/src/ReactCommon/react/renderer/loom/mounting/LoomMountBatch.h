@@ -31,6 +31,8 @@ enum class LoomOpcode : int {
   Delete = 5,
   Padding = 6,
   OverflowInset = 7,
+  /** An insert that also carries the view's first frame (`DirectInsertOperation::hasLayout`). */
+  InsertWithLayout = 8,
 };
 
 static_assert(static_cast<int>(LoomOpcode::Create) == 0);
@@ -41,6 +43,7 @@ static_assert(static_cast<int>(LoomOpcode::Layout) == 4);
 static_assert(static_cast<int>(LoomOpcode::Delete) == 5);
 static_assert(static_cast<int>(LoomOpcode::Padding) == 6);
 static_assert(static_cast<int>(LoomOpcode::OverflowInset) == 7);
+static_assert(static_cast<int>(LoomOpcode::InsertWithLayout) == 8);
 
 struct DirectCreateOperation {
   Tag tag;
@@ -191,9 +194,9 @@ struct LoomMountBatch {
           } else if constexpr (std::is_same_v<T, DirectUpdatePropsOperation>) {
             instructionCount += 2;
             objectCount += 1;
-          } else if constexpr (
-              std::is_same_v<T, DirectInsertOperation> ||
-              std::is_same_v<T, DirectRemoveOperation>) {
+          } else if constexpr (std::is_same_v<T, DirectInsertOperation>) {
+            instructionCount += typed.hasLayout ? 10 : 4;
+          } else if constexpr (std::is_same_v<T, DirectRemoveOperation>) {
             instructionCount += 4;
           } else if constexpr (std::is_same_v<T, DirectLayoutOperation>) {
             instructionCount += 9;

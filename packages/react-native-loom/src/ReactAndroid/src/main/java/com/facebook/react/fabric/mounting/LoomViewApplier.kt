@@ -735,7 +735,7 @@ internal class LoomViewApplier(
       val op = instructions[index++]
       failingOpcode = opcodeName(op)
       failingTag = when (op) {
-        OP_INSERT, OP_REMOVE -> instructions.getOrNull(index + 1)
+        OP_INSERT, OP_REMOVE, OP_INSERT_LAYOUT -> instructions.getOrNull(index + 1)
         else -> instructions.getOrNull(index)
       }
       when (op) {
@@ -850,6 +850,29 @@ internal class LoomViewApplier(
             costAttachUs = noteCost(costAttachUs, attachStart)
             costSamples++
           }
+        }
+        OP_INSERT_LAYOUT -> {
+          val parentTag = instructions[index++]
+          val tag = instructions[index++]
+          val position = instructions[index++]
+          if (tag >= 1_000_000_000) replayBatchApplied = true
+          val attachStart = if (sampleCost) System.nanoTime() else 0L
+          profileTimed(profile, "insert") { manager.addViewAt(parentTag, tag, position) }
+          if (sampleCost) {
+            costAttachUs = noteCost(costAttachUs, attachStart)
+            costSamples++
+          }
+          val displayType = instructions[index++]
+          val layoutDirection = instructions[index++]
+          val x = dipToPixel(Float.fromBits(instructions[index]))
+          val y = dipToPixel(Float.fromBits(instructions[index + 1]))
+          val width = dipToPixel(Float.fromBits(instructions[index + 2]))
+          val height = dipToPixel(Float.fromBits(instructions[index + 3]))
+          index += 4
+          profileTimed(profile, "layout") {
+            manager.updateLayout(tag, parentTag, x, y, width, height, displayType, layoutDirection)
+          }
+          profile?.layoutCalls = (profile?.layoutCalls ?: 0) + 1
         }
         OP_REMOVE -> {
           val parentTag = instructions[index++]
@@ -980,6 +1003,25 @@ internal class LoomViewApplier(
         OP_CREATE -> index += 2
         OP_UPDATE_PROPS -> index += 1
         OP_INSERT, OP_REMOVE -> index += 3
+        OP_INSERT_LAYOUT -> {
+          val parentTag = instructions[index++]
+          val tag = instructions[index++]
+          val position = instructions[index++]
+          manager.addViewAt(parentTag, tag, position)
+          val displayType = instructions[index++]
+          val layoutDirection = instructions[index++]
+          manager.updateLayout(
+              tag,
+              parentTag,
+              dipToPixel(Float.fromBits(instructions[index])),
+              dipToPixel(Float.fromBits(instructions[index + 1])),
+              dipToPixel(Float.fromBits(instructions[index + 2])),
+              dipToPixel(Float.fromBits(instructions[index + 3])),
+              displayType,
+              layoutDirection,
+          )
+          index += 4
+        }
         OP_LAYOUT -> {
           val tag = instructions[index++]
           val parentTag = instructions[index++]
@@ -1119,6 +1161,7 @@ internal class LoomViewApplier(
         OP_CREATE -> "CREATE"
         OP_UPDATE_PROPS -> "UPDATE_PROPS"
         OP_INSERT -> "INSERT"
+        OP_INSERT_LAYOUT -> "INSERT_LAYOUT"
         OP_REMOVE -> "REMOVE"
         OP_LAYOUT -> "LAYOUT"
         OP_DELETE -> "DELETE"
@@ -1210,6 +1253,7 @@ internal class LoomViewApplier(
     const val OP_DELETE = 5
     const val OP_PADDING = 6
     const val OP_OVERFLOW_INSET = 7
+    const val OP_INSERT_LAYOUT = 8
     val ACCESSIBILITY_EVENT_TYPES =
         setOf("focus", "windowStateChange", "click", "viewHoverEnter")
   }
