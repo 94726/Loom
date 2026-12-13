@@ -290,6 +290,11 @@ struct LoomPlatformTraits {
    * loop turn ends (`presentFirst`). Null: the setting has no effect.
    */
   std::function<void()> presentNow;
+  /**
+   * Called on the worker, ahead of an early-create batch's hand-off to the UI thread, with the plain and text views the
+   * batch creates: a host that builds views off the UI thread starts doing so before the UI thread reaches the batch.
+   */
+  std::function<void(int32_t surfaceId, uint32_t views, uint32_t texts)> hintViewCreates;
 
   /**
    * Receives every log and profile line, already formatted. Null: stderr as

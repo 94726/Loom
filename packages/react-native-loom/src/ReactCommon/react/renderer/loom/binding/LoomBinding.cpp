@@ -1114,7 +1114,22 @@ std::shared_ptr<LoomRenderer> LoomBinding::renderer(SurfaceId surfaceId) {
   // Only pure text preparation callbacks remain executable during computation.
   // All native state/event/view effects are built into the owning UI result.
   operations.failSurface = worker_->defer(std::move(operations.failSurface));
-  operations.applyBatchEarly = worker_->early(operations.applyBatch);
+  operations.applyBatchEarly = [early = worker_->early(operations.applyBatch)](SurfaceId surface, LoomMountBatch batch) {
+    if (const auto& hint = LoomPlatformTraits::current().hintViewCreates) {
+      uint32_t views = 0;
+      uint32_t texts = 0;
+      for (const auto& operation : batch.operations) {
+        if (const auto* create = std::get_if<DirectCreateOperation>(&operation); create != nullptr && create->layoutable) {
+          views += create->componentName == "RCTView";
+          texts += create->componentName == "RCTText";
+        }
+      }
+      if (views + texts != 0) {
+        hint(surface, views, texts);
+      }
+    }
+    early(surface, std::move(batch));
+  };
   operations.applyBatch = worker_->defer(std::move(operations.applyBatch));
   operations.registerEventTarget =
       worker_->defer(std::move(operations.registerEventTarget));

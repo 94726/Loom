@@ -68,6 +68,11 @@ public abstract class ViewManager<T extends View, C extends ReactShadowNode<?>>
     return sLoomPooledViews.get();
   }
 
+  @com.facebook.proguard.annotations.DoNotStrip
+  public static void loomHintViewCreates(int surfaceId, int views, int texts) {
+    com.facebook.react.fabric.mounting.LoomViewPool.INSTANCE.hint(surfaceId, views, texts);
+  }
+
   private static void loomDropPooled(@Nullable Map<Integer, ? extends Stack<?>> stacks) {
     if (stacks != null) {
       for (Stack<?> stack : stacks.values()) {
