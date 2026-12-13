@@ -400,8 +400,8 @@ void LoomRenderer::setAnimatedText(Tag tag, std::string text) {
   }
   if (node->componentRoles.textInput) {
     // The field has no raw text child: its content is host state, published like a `value` change.
-    if (node->animatedInputText != text) {
-      node->animatedInputText = std::move(text);
+    if (node->ensureCold().animatedInputText != text) {
+      node->ensureCold().animatedInputText = std::move(text);
       node->animatedInputPending = true;
       markTextDirty(tag);
       commit();
