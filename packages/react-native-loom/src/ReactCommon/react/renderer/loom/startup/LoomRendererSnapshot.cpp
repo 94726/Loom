@@ -581,7 +581,7 @@ Snapshot LoomRenderer::exportSnapshot(
       // A captured value is React's, not an animation's: a key a native writer overwrote exports
       // React's value, or none when React never set it. Snapshots store props by name.
       LoomProps reactProps = node->props;
-      for (const auto& item : node->reactBaseline) {
+      for (const auto& item : (node->cold != nullptr ? node->cold->reactBaseline : LoomProps())) {
         if (item.value.isNull()) {
           reactProps.erase(item.key);
         } else {

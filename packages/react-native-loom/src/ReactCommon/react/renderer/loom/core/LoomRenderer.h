@@ -1145,7 +1145,7 @@ class LoomRenderer final {
     uint64_t identity{0};
     /** Valid only while `shapeGeneration == propsGeneration`. */
     std::shared_ptr<const LayoutShape> shape;
-    uint64_t shapeGeneration{0};
+    uint32_t shapeGeneration{0};
     /** Component name as JS sent it (`RCTText`, `RCTView`, ...), interned. */
     LoomComponentName componentName;
     /** Resolved from `componentName` once, in `createNode`. */
@@ -1156,14 +1156,6 @@ class LoomRenderer final {
      * copied on the first write (`LoomSharedProps`).
      */
     LoomProps props;
-    /** A TextInput's content written by an animation (Reanimated `text`), not by React. */
-    std::string animatedInputText;
-    /**
-     * What React last wrote for the keys a non-React writer (an animation frame, a native prop
-     * write) has overwritten since: the key's value before that write, or null when React never
-     * set it. Null until the first such write. A snapshot exports these, not the animated values.
-     */
-    LoomProps reactBaseline;
     /** The `when` style: its entries and the keys they override now. Null without one. */
     std::unique_ptr<LoomQueryState> query;
     /**
@@ -1171,7 +1163,7 @@ class LoomRenderer final {
      * for a patch and `createNode` for the initial set — so this is a reliable
      * key for anything derived from them.
      */
-    uint64_t propsGeneration{0};
+    uint32_t propsGeneration{0};
     /**
      * Everything only text needs. A View, an Image or a ScrollView carries none
      * of this (about 3.5 KB), so `Node::text` is allocated by the first write
@@ -1401,10 +1393,10 @@ class LoomRenderer final {
      * allocation per node per commit. Zero means "never", so the counter starts
      * above it and is 64-bit to keep wraparound out of the argument.
      */
-    uint64_t visitedStamp{0};
-    uint64_t overflowStamp{0};
+    uint32_t visitedStamp{0};
+    uint32_t overflowStamp{0};
     /** Reached by the post-layout walk in the commit with this stamp. */
-    uint64_t layoutVisitStamp{0};
+    uint32_t layoutVisitStamp{0};
     /** Cached `calculateOverflow` result for the stamping commit. */
     std::array<float, 4> commitOverflow{};
     /** `zIndex` as the mount order sees it (0 when absent), cached with the role flags. */
@@ -1426,8 +1418,6 @@ class LoomRenderer final {
      * The paragraph an inline view belongs to (0 otherwise) and its position in the paragraph's attachment list.
      * Filled when the paragraph builds its text, and by `measureAttachments` for a new attachment.
      */
-    Tag attachmentParagraph{0};
-    uint32_t attachmentFragmentIndex{0};
     /** The platform text layout reported the placeholder as not shown (a clipped line). */
     bool attachmentClipped : 1 {false};
     /**
@@ -1612,6 +1602,16 @@ class LoomRenderer final {
       const loom::LayoutFn* layout{nullptr};
       /** Where its parent's custom layout placed a `customPlaced` node: x, y, width, height. */
       std::array<float, 4> placedFrame{};
+      /** A TextInput's content written by an animation (Reanimated `text`), not by React. */
+      std::string animatedInputText;
+      /**
+       * What React last wrote for the keys a non-React writer has overwritten since: the key's value before that
+       * write, or null when React never set it. A snapshot exports these, not the animated values.
+       */
+      LoomProps reactBaseline;
+      /** The paragraph an inline view belongs to, and its fragment there. */
+      Tag attachmentParagraph{0};
+      uint32_t attachmentFragmentIndex{0};
     };
     std::unique_ptr<ColdData> cold;
     ColdData& ensureCold() {
@@ -1642,7 +1642,7 @@ class LoomRenderer final {
     Tag parent{0};
     std::string text;
     /** See `Node::visitedStamp`; raw text is reachable but not a `Node`. */
-    uint64_t visitedStamp{0};
+    uint32_t visitedStamp{0};
   };
 
   struct RemovedMountedEdge {
@@ -2074,7 +2074,7 @@ class LoomRenderer final {
    * that had to insert - and therefore allocate - one node per tag per commit,
    * then be cleared again. Zero means "no commit yet".
    */
-  uint64_t commitStamp_{0};
+  uint32_t commitStamp_{0};
   /**
    * `deferHiddenViews`: deferred nodes keyed by the nearest hidden node that keeps them
    * hidden (`nearestHider`; the node itself when it is hidden). Showing a node only looks at

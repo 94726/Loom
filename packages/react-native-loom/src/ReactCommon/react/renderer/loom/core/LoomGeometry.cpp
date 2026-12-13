@@ -462,19 +462,19 @@ bool LoomRenderer::inlineAttachmentFrame(
     height = node.cold->placedFrame[3];
     return true;
   }
-  if (!node.inlineAttachment || node.attachmentParagraph == 0) {
+  if (!node.inlineAttachment || node.cold == nullptr || node.cold->attachmentParagraph == 0) {
     return false;
   }
-  const auto* paragraph = find(node.attachmentParagraph);
+  const auto* paragraph = find(node.cold->attachmentParagraph);
   if (paragraph == nullptr || !paragraph->text ||
       paragraph->yogaNode == nullptr) {
     return false;
   }
   const auto frames = paragraph->text->latestAttachments();
-  if (frames == nullptr || node.attachmentFragmentIndex >= frames->size()) {
+  if (frames == nullptr || node.cold->attachmentFragmentIndex >= frames->size()) {
     return false;
   }
-  const auto& frame = (*frames)[node.attachmentFragmentIndex];
+  const auto& frame = (*frames)[node.cold->attachmentFragmentIndex];
   const auto edge = [&](YGEdge yogaEdge) {
     return YGNodeLayoutGetBorder(paragraph->yogaNode, yogaEdge) +
         YGNodeLayoutGetPadding(paragraph->yogaNode, yogaEdge);

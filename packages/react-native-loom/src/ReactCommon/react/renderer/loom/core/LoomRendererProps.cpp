@@ -578,12 +578,13 @@ void LoomRenderer::mergePropsNow(Node& node, const LoomProps& patch) {
     // applied null keys is safe only once updates carry a diff instead.
     if (nativeWrite_) {
       // First non-React write of this key: remember what React had (null: it never set it).
-      if (node.reactBaseline.get(key) == nullptr) {
+      auto& baseline = node.ensureCold().reactBaseline;
+      if (baseline.get(key) == nullptr) {
         const auto* existing = node.props.get(key);
-        node.reactBaseline.set(key, existing == nullptr ? LoomValue() : *existing);
+        baseline.set(key, existing == nullptr ? LoomValue() : *existing);
       }
-    } else if (!node.reactBaseline.empty()) {
-      node.reactBaseline.erase(key); // React owns the key again
+    } else if (node.cold != nullptr && !node.cold->reactBaseline.empty()) {
+      node.cold->reactBaseline.erase(key); // React owns the key again
     }
     if (delta != nullptr) {
       delta->set(key, value);

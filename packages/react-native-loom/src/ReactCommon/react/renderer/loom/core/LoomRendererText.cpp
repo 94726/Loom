@@ -291,7 +291,7 @@ void LoomRenderer::buildTextContent(Node& root) {
         : (!root.hostCreated ? initialDefaultValue : nullptr);
     const std::string* content = nullptr;
     if (animatedInput) {
-      content = &root.animatedInputText;
+      content = &root.ensureCold().animatedInputText;
     } else if (value != nullptr && value->isString()) {
       content = &value->getString();
     }
@@ -333,8 +333,8 @@ void LoomRenderer::buildTextContent(Node& root) {
     for (size_t index = 0; index < text.attachments->tags.size(); ++index) {
       if (auto* attachment = find(text.attachments->tags[index]);
           attachment != nullptr) {
-        attachment->attachmentParagraph = root.tag;
-        attachment->attachmentFragmentIndex = static_cast<uint32_t>(index);
+        attachment->ensureCold().attachmentParagraph = root.tag;
+        attachment->ensureCold().attachmentFragmentIndex = static_cast<uint32_t>(index);
         attachment->attachmentClipped = false;
       }
     }
@@ -413,8 +413,8 @@ bool LoomRenderer::measureAttachments(
       attached.sizes[index] = size;
       changed = true;
     }
-    attachment->attachmentParagraph = paragraph.tag;
-    attachment->attachmentFragmentIndex = static_cast<uint32_t>(index);
+    attachment->ensureCold().attachmentParagraph = paragraph.tag;
+    attachment->ensureCold().attachmentFragmentIndex = static_cast<uint32_t>(index);
   }
   if (!changed) {
     return false;

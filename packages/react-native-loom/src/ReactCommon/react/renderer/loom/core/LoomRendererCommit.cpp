@@ -590,7 +590,18 @@ bool LoomRenderer::beginCommitLayout() {
     // Opening a new commit invalidates every previous mark at once. The counter
     // starts above zero, and zero is what an untouched node still carries, so a
     // node that was reached in commit k is not mistaken for one reached in k+1.
-    ++commitStamp_;
+    if (++commitStamp_ == 0) {
+      // The counter wrapped: no node may still carry a mark equal to a future stamp.
+      for (auto& entry : nodes_) {
+        entry.second->visitedStamp = 0;
+        entry.second->overflowStamp = 0;
+        entry.second->layoutVisitStamp = 0;
+      }
+      for (auto& entry : rawTextLeaves_) {
+        entry.second.visitedStamp = 0;
+      }
+      commitStamp_ = 1;
+    }
     // No eager reserve: the vectors keep their capacity between commits, and
     // reserving the whole tree would defeat the trim for small commits. The
     // trim runs at the end of each commit (`releaseSlack`), so a large commit's
