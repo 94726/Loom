@@ -904,7 +904,9 @@ LoomProps::Rep* LoomProps::writable(uint32_t capacity) {
 }
 
 LoomProps::Entries LoomProps::mutableEntries() {
-  writable(rep_ == nullptr ? 0 : rep_->capacity);
+  if (rep_ != nullptr) {
+    writable(rep_->capacity);
+  }
   return Entries(*this);
 }
 
@@ -915,16 +917,25 @@ void LoomProps::Entries::reserve(size_t capacity) {
 void LoomProps::Entries::push_back(LoomPropEntry entry) {
   const uint32_t count = owner_.rep_ == nullptr ? 0 : owner_.rep_->count;
   auto* rep = owner_.writable(
-      owner_.rep_ != nullptr && count < owner_.rep_->capacity ? owner_.rep_->capacity : std::max<uint32_t>(4, count * 2));
+      owner_.rep_ != nullptr && count < owner_.rep_->capacity ? owner_.rep_->capacity : std::max<uint32_t>(6, count * 2));
   new (rep->data() + rep->count) LoomPropEntry(std::move(entry));
   ++rep->count;
 }
 
 LoomPropEntry* LoomProps::Entries::insert(LoomPropEntry* position, LoomPropEntry entry) {
   const auto index = owner_.rep_ == nullptr ? 0 : position - owner_.rep_->data();
-  push_back(std::move(entry));
-  auto* data = owner_.rep_->data();
-  std::rotate(data + index, data + owner_.rep_->count - 1, data + owner_.rep_->count);
+  const uint32_t count = owner_.rep_ == nullptr ? 0 : owner_.rep_->count;
+  auto* rep = owner_.writable(
+      owner_.rep_ != nullptr && count < owner_.rep_->capacity ? owner_.rep_->capacity : std::max<uint32_t>(6, count * 2));
+  auto* data = rep->data();
+  if (static_cast<uint32_t>(index) == count) {
+    new (data + count) LoomPropEntry(std::move(entry));
+  } else {
+    new (data + count) LoomPropEntry(std::move(data[count - 1]));
+    std::move_backward(data + index, data + count - 1, data + count);
+    data[index] = std::move(entry);
+  }
+  ++rep->count;
   return data + index;
 }
 
