@@ -110,6 +110,12 @@ internal object LoomViewPool {
     }
   }
 
+  /** Any thread: views are about to be created for a surface whose pool exists (a surface's first batches ask on the UI thread). */
+  fun hint(surfaceId: Int, views: Int, texts: Int) {
+    val pool = pools[surfaceId] ?: return
+    prewarm(surfaceId, pool.context, views, texts)
+  }
+
   /** UI thread, where the manager would construct a view. */
   fun take(surfaceId: Int): ReactViewGroup? {
     val pool = pools[surfaceId] ?: return null
