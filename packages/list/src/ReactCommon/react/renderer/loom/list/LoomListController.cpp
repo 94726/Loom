@@ -1602,21 +1602,7 @@ void ListController::step(loom::NodeTree& renderer) {
   // Layout parity: a row's size is cached from the layout it was measured in. Whatever changed the layout
   // since (the host's scale or fonts settling, an image's size, text measured in another context), the committed
   // layout is the truth: a shown row whose committed size differs is placed again from it in the next step.
-  bool corrected = false;
-  for (const auto& [key, slot] : rows_) {
-    const Record* record = core_.record(key);
-    float w = 0;
-    float h = 0;
-    if (record == nullptr || !record->measured || !cells_[slot].shown || !sizeOfNode(renderer, cells_[slot].tag, w, h)) {
-      continue;
-    }
-    const float main = horizontal_ ? w : h;
-    const float crossSize = horizontal_ ? h : w;
-    if (std::fabs(main - record->size) > 0.5f && std::fabs(crossSize - record->sizeWidth) < 0.5f) {
-      core_.setRowSize(key, main, crossSize);
-      corrected = true;
-    }
-  }
+  const bool corrected = correctRowSizes(renderer, true);
   emitEvents(renderer, frame, frame.hasOffset() ? frame.setOffset : input.scroll);
 
   // More to do without JS: lead rows left for the next step (the budget), rows a released cell can take now, or a
@@ -1830,6 +1816,28 @@ void ListManager::finish(loom::NodeTree& tree) {
   }
 }
 
+bool ListController::correctRowSizes(loom::NodeTree& renderer, bool apply) {
+  bool drifted = false;
+  for (const auto& [key, slot] : rows_) {
+    const Record* record = core_.record(key);
+    float w = 0;
+    float h = 0;
+    if (record == nullptr || !record->measured || !cells_[slot].shown || !sizeOfNode(renderer, cells_[slot].tag, w, h)) {
+      continue;
+    }
+    const float main = horizontal_ ? w : h;
+    const float crossSize = horizontal_ ? h : w;
+    if (std::fabs(main - record->size) > 0.5f && std::fabs(crossSize - record->sizeWidth) < 0.5f) {
+      if (!apply) {
+        return true;
+      }
+      core_.setRowSize(key, main, crossSize);
+      drifted = true;
+    }
+  }
+  return drifted;
+}
+
 bool ListController::sizeChanged(loom::NodeTree& renderer) const {
   float width = 0;
   float height = 0;
@@ -1844,7 +1852,7 @@ bool ListController::sizeChanged(loom::NodeTree& renderer) const {
 void ListManager::resized(loom::NodeTree& renderer) {
   TreeScope scope(controllers_, current_, renderer);
   for (auto& [tag, controller] : controllers_) {
-    if (controller->sizeChanged(renderer)) {
+    if (controller->sizeChanged(renderer) || controller->correctRowSizes(renderer, false)) {
       controller->step(renderer);
     }
   }
