@@ -2,7 +2,7 @@
   "latest": "0.89",
   "next": {
     "rn": "0.89",
-    "rnfull": "0.89.0-rc.4",
+    "rnfull": "0.89.0",
     "react": "19.3",
     "reconciler": "0.34.0",
     "expo": "59"
