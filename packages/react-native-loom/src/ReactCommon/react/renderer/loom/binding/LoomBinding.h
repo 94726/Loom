@@ -662,6 +662,8 @@ class LoomBinding final : public UIManagerBinding {
       bool profileCommit = false,
       bool inlineEligible = false);
   std::unique_ptr<LoomWorker> worker_;
+  // The UI-thread batch apply, for a batch parked on a compute in progress (`LoomWorker::park`).
+  std::function<void(SurfaceId, LoomMountBatch)> applyBatchOnUI_;
 
   /** UI thread. `presentFirst`: commits what was just applied, at most once per frame. */
   void presentIfAsked();

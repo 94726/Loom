@@ -33,8 +33,9 @@ bool LoomBinding::layoutAnimationFrame(SurfaceId surfaceId) {
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
         LoomMountBatch batch;
         batch.animationFrame = true;
+        // Outside a commit the geometry answers only host queries, so it reads nothing a compute writes.
         const RendererGeometry geometry(*liveRenderer, /*inCommit*/ false);
-        binding.worker_->readBetweenComputes([&] { driver->frame(surfaceId, batch, geometry); });
+        driver->frame(surfaceId, batch, geometry);
         if (batch.operations.empty()) {
           return;
         }

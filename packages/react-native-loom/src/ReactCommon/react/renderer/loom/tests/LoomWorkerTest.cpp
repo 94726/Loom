@@ -534,6 +534,7 @@ TEST(LoomWorkerTest, CommitAndForgetHandsAnEarlyEffectToTheUIThreadWhileTheFirst
   std::atomic<bool> release{false};
   auto early = worker.early(std::function<void(int)>([&](int value) {
     EXPECT_EQ(std::this_thread::get_id(), ui);
+    EXPECT_TRUE(worker.applyingEarly()) << "an early effect must know it must not wait for the compute gate";
     mounted.push_back(value);
   }));
   auto job = std::make_unique<LoomWorker::Job>();
@@ -548,10 +549,59 @@ TEST(LoomWorkerTest, CommitAndForgetHandsAnEarlyEffectToTheUIThreadWhileTheFirst
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
   ASSERT_TRUE(posted.load());
   worker.drainEarly();
+  EXPECT_FALSE(worker.applyingEarly());
   EXPECT_EQ(mounted, std::vector<int>{1}) << "the early effect did not reach the UI thread while the job computed";
   release = true;
   worker.synchronize();
   EXPECT_EQ(mounted, std::vector<int>{1}) << "the effect ran twice";
+}
+
+TEST(LoomWorkerTest, AnApplyThatNeedsTheRendererParksWhileAComputeRunsAndResumesInOrder) {
+  // The UI thread never waits for a compute: that compute may be waiting for the UI thread.
+  ScopedSetting setting(LoomSettingId::ComputeAhead, 1);
+  std::atomic<int> notified{0};
+  LoomWorker worker([&] { ++notified; });
+  std::vector<int> order;
+  std::atomic<bool> computing{false};
+  std::atomic<bool> release{false};
+  std::function<void(int)> apply = [&](int value) {
+    if (!worker.tryReadBetweenComputes([&] { order.push_back(value); })) {
+      worker.park([&, value] { apply(value); });
+    }
+  };
+  auto effect = worker.defer(apply);
+  auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value); }));
+
+  auto first = std::make_unique<LoomWorker::Job>();
+  first->compute = [&] {
+    effect(1);
+    plain(2);
+  };
+  worker.submit(std::move(first));
+  auto second = std::make_unique<LoomWorker::Job>();
+  second->compute = [&] {
+    plain(3);
+    computing = true;
+    for (int attempt = 0; attempt != 400 && !release.load(); ++attempt)
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  };
+  worker.submit(std::move(second));
+  for (int attempt = 0; attempt != 400 && !computing.load(); ++attempt)
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  ASSERT_TRUE(computing.load());
+
+  const int before = notified.load();
+  worker.synchronize();
+  EXPECT_TRUE(order.empty()) << "an apply that needs the renderer ran while a compute held it";
+  EXPECT_TRUE(worker.applyParked());
+
+  release = true;
+  for (int attempt = 0; attempt != 400 && notified.load() == before; ++attempt)
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  EXPECT_GT(notified.load(), before) << "the end of the compute did not ask for a retry";
+  worker.synchronize();
+  EXPECT_FALSE(worker.applyParked());
+  EXPECT_EQ(order, (std::vector<int>{1, 2, 3}));
 }
 
 TEST(LoomWorkerTest, CommitAndForgetKeepsAnEarlyEffectBehindAnEarlierResultThatIsStillWaiting) {
