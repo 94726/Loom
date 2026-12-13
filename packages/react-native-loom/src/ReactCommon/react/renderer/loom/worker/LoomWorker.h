@@ -179,6 +179,9 @@ class LoomWorker final {
     LoomWorkerProfile::Clock::time_point computeStart{},
         computeEnd{};
     bool computedOnMain{false};
+    // UI only: an apply that was parked resumes here, with `applied` and a synchronous compute already done.
+    size_t next{0};
+    bool started{false};
   };
 
   /** A computed job waiting for the UI thread (commit-and-forget mode). */
@@ -254,6 +257,10 @@ class LoomWorker final {
       if (owns_) {
         computingWorker_ = previous_;
         worker_.computeGate_.unlock();
+        // A UI-thread apply parked on this compute retries now.
+        if (worker_.retryWanted_.exchange(false) && worker_.notify_) {
+          worker_.notify_();
+        }
       }
     }
     ComputeScope(const ComputeScope&) = delete;
@@ -302,6 +309,43 @@ class LoomWorker final {
     }
     std::shared_lock lock(computeGate_);
     read();
+  }
+
+  /**
+   * UI only, from an effect. Like `readBetweenComputes`, but the UI thread never waits for a compute: a
+   * compute may itself be waiting for this thread (a library measuring on the main thread). When one is in
+   * progress, `read` is not called and false is returned; the effect must then hand its work to `park` and
+   * return without side effects. The apply resumes with the parked work as soon as that compute ends.
+   */
+  template <typename Read>
+  bool tryReadBetweenComputes(Read&& read) {
+    if (onComputingThread()) {
+      read();
+      return true;
+    }
+    // Set before the attempt: the compute that makes it fail releases the gate after this, so it sees the flag.
+    retryWanted_.store(true);
+    std::shared_lock lock(computeGate_, std::try_to_lock);
+    if (!lock.owns_lock()) {
+      return false;
+    }
+    retryWanted_.store(false);
+    read();
+    return true;
+  }
+
+  /**
+   * UI only, from an effect that could not run (`tryReadBetweenComputes` returned false): \p retry runs in
+   * its place, ahead of the rest of the result and of every later one, when the apply resumes.
+   */
+  template <typename F>
+  void park(F&& retry) {
+    parked_ = Effect(std::forward<F>(retry));
+  }
+
+  /** UI only. True while an apply waits for a compute to end; waiting for the worker then could wait for this thread. */
+  bool applyParked() const {
+    return stalled_ != nullptr;
   }
 
   /**
@@ -474,6 +518,9 @@ class LoomWorker final {
     // Applying runs view effects, so it is the UI thread's alone.
     if (applying_ || !onUIThread())
       return;
+    // An apply parked on a compute finishes before anything else, early effects included.
+    if (stalled_ && !resumeStalled())
+      return;
     // Early effects belong to a job that is still computing or to the result
     // below; either way they come first.
     drainEarly();
@@ -489,8 +536,15 @@ class LoomWorker final {
             return;
           batch.swap(ready_);
         }
-        for (auto& entry : batch) {
-          applyOne(std::move(entry.job), std::move(entry.result));
+        for (size_t index = 0; index < batch.size(); ++index) {
+          if (!applyOne(std::move(batch[index].job), std::move(batch[index].result))) {
+            // Parked on a compute: the rest wait, in order, ahead of anything that finished meanwhile.
+            std::lock_guard lock(mutex_);
+            for (size_t rest = batch.size(); rest-- > index + 1;) {
+              ready_.push_front(std::move(batch[rest]));
+            }
+            return;
+          }
         }
       }
     }
@@ -506,8 +560,12 @@ class LoomWorker final {
     applyOne(std::move(job), std::move(result));
   }
 
-  /** UI only. Applies one computed job: its `applied` callback, then its effects, in order. */
-  void applyOne(std::unique_ptr<Job> job, std::unique_ptr<Result> result) {
+  /**
+   * UI only. Applies one computed job: its `applied` callback, then its effects, in order. Returns false when an
+   * effect parked itself on a compute in progress (`park`): the job then waits in `stalled_` and `applyReady`
+   * resumes it when that compute ends.
+   */
+  bool applyOne(std::unique_ptr<Job> job, std::unique_ptr<Result> result) {
     const auto applyStart = std::chrono::steady_clock::now();
     const bool wasApplying = applying_;
     const auto uiStart = job->profileId
@@ -518,9 +576,9 @@ class LoomWorker final {
       if (!job->active || job->active()) {
         if (result->error)
           std::rethrow_exception(result->error);
-        if (job->applied)
+        if (!result->started && job->applied)
           job->applied();
-        if (job->synchronous) {
+        if (!result->started && job->synchronous) {
           if (job->profileId) {
             LoomWorkerProfile::metrics() = {};
             result->computeStart = LoomWorkerProfile::Clock::now();
@@ -536,10 +594,22 @@ class LoomWorker final {
             result->profile = LoomWorkerProfile::metrics();
           }
         }
-        for (auto& effect : result->effects) {
+        result->started = true;
+        if (parked_) {
+          auto retry = std::move(parked_);
+          parked_ = Effect();
+          if (!job->active || job->active())
+            retry();
+        }
+        while (!parked_ && result->next < result->effects.size()) {
           if (job->active && !job->active())
             break;
-          effect();
+          result->effects[result->next++]();
+        }
+        if (parked_) {
+          applying_ = wasApplying;
+          stalled_ = std::make_unique<Ready>(Ready{std::move(job), std::move(result)});
+          return false;
         }
       }
     } catch (...) {
@@ -556,7 +626,7 @@ class LoomWorker final {
       applying_ = wasApplying;
       recycleEffects(*result);
       acknowledge();
-      return;
+      return true;
     }
     applying_ = wasApplying;
     recycleEffects(*result);
@@ -589,6 +659,13 @@ class LoomWorker final {
           result->profile.textCalls);
     }
     acknowledge();
+    return true;
+  }
+
+  /** UI only. Resumes the parked apply; false when it parked again, so nothing behind it may run. */
+  bool resumeStalled() {
+    auto entry = std::move(stalled_);
+    return applyOne(std::move(entry->job), std::move(entry->result));
   }
 
   /**
@@ -605,6 +682,11 @@ class LoomWorker final {
     LOOM_MODE_COUNT(frameDrains);
     if (applying_)
       return;
+    if (stalled_) {
+      applyReady();
+      if (stalled_)
+        return;
+    }
     const auto deadline = std::chrono::steady_clock::now() + budget;
     for (;;) {
       {
@@ -616,6 +698,8 @@ class LoomWorker final {
           return;
       }
       applyReady();
+      if (stalled_)
+        return;
     }
   }
 
@@ -631,6 +715,12 @@ class LoomWorker final {
   bool synchronizeUntil(std::chrono::steady_clock::time_point deadline, Done&& done) {
     if (!onUIThread() || applying_) {
       return false;
+    }
+    if (stalled_) {
+      applyReady();
+      if (stalled_) {
+        return false;
+      }
     }
     for (;;) {
       {
@@ -649,6 +739,9 @@ class LoomWorker final {
         }
       }
       applyReady();
+      if (stalled_) {
+        return false;
+      }
     }
   }
 
@@ -668,6 +761,11 @@ class LoomWorker final {
     LOOM_TRACE("loomWait.synchronizeOnUI");
     if (applying_)
       return;
+    if (stalled_) {
+      applyReady();
+      if (stalled_)
+        return;
+    }
     for (;;) {
       {
         std::unique_lock lock(mutex_);
@@ -678,6 +776,8 @@ class LoomWorker final {
           return;
       }
       applyReady();
+      if (stalled_)
+        return;
     }
   }
 
@@ -787,6 +887,8 @@ class LoomWorker final {
     result_.reset();
     completed_.reset();
     ready_.clear();
+    stalled_.reset();
+    parked_ = Effect();
   }
 
   /**
@@ -854,7 +956,9 @@ class LoomWorker final {
         effects.swap(earlyEffects_);
       }
       const bool wasApplying = applying_;
+      const bool wasEarly = applyingEarly_;
       applying_ = true;
+      applyingEarly_ = true;
       for (auto& effect : effects) {
         try {
           effect();
@@ -864,7 +968,16 @@ class LoomWorker final {
         }
       }
       applying_ = wasApplying;
+      applyingEarly_ = wasEarly;
     }
+  }
+
+  /**
+   * UI only. True while an early effect runs: the job that produced it is still computing and holds the
+   * compute gate, so the effect must not wait for the gate (that compute may be waiting for the UI thread).
+   */
+  bool applyingEarly() const {
+    return applyingEarly_;
   }
 
   /**
@@ -1058,6 +1171,11 @@ class LoomWorker final {
   bool running_{false};
   bool stopping_{false};
   bool applying_{false}; // UI only: every access is behind `onUIThread()`.
+  bool applyingEarly_{false}; // UI only, as `applying_`.
+  // UI only: the apply that parked on a compute in progress, and the work it parked.
+  std::unique_ptr<Ready> stalled_;
+  Effect parked_;
+  std::atomic<bool> retryWanted_{false};
   std::chrono::steady_clock::duration applyCost_{}; // UI only: what applying a result costs (`applyOne`).
   // Jobs accepted and jobs fully applied. Results are applied in submission
   // order, so `acknowledged_ >= n` means the first n jobs are on screen.

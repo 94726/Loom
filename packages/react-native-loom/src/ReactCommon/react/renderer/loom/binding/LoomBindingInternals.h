@@ -251,6 +251,29 @@ class RendererGeometry final : public LoomLayoutAnimationGeometry {
   const bool inCommit_;
 };
 
+/** A renderer that is not read: every layout question is unanswered. For batches applied while a compute runs. */
+class NoGeometry final : public LoomLayoutAnimationGeometry {
+ public:
+  std::optional<Rect> layoutFrameInSurface(Tag) const override {
+    return std::nullopt;
+  }
+  Tag parentOf(Tag) const override {
+    return 0;
+  }
+  size_t mountedChildCount(Tag) const override {
+    return 0;
+  }
+  const std::string* componentNameOf(Tag) const override {
+    return nullptr;
+  }
+  const LoomProps* propsOf(Tag) const override {
+    return nullptr;
+  }
+  std::optional<Point> nativeOriginInSurface(Tag) const override {
+    return std::nullopt;
+  }
+};
+
 } // namespace
 
 } // namespace facebook::react

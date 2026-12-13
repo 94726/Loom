@@ -752,29 +752,40 @@ std::shared_ptr<LoomRenderer> LoomBinding::renderer(SurfaceId surfaceId) {
     // Feature packages (transitions) see the batch before the platform applies it.
     std::vector<std::shared_ptr<void>> hookTokens;
     // The geometry they read is the renderer's, which the worker may be computing the next commit into: they read
-    // between computes (only when one of them is in use).
-    if (LoomMountHooks::active()) {
-      const auto liveRenderer = findRenderer(surface);
-      worker_->readBetweenComputes([&] {
-        std::optional<RendererGeometry> geometry;
-        if (liveRenderer) {
-          geometry.emplace(*liveRenderer, /*inCommit*/ true);
-        }
+    // between computes (only when one of them is in use). That compute may be waiting for this thread (a library
+    // measuring on the main thread), so a compute in progress is never waited for: the batch is parked and applied
+    // when it ends. An early batch (views created ahead of a commit that is still computing) reads nothing: it has
+    // no layout yet.
+    const bool early = worker_->applyingEarly();
+    const auto driver = loomLayoutAnimationDriver(surface);
+    if (LoomMountHooks::active() || driver) {
+      const auto runHooks = [&](const LoomLayoutAnimationGeometry* geometry) {
         auto& mountHostRef = mountHost();
         for (const auto& hook : LoomMountHooks::all()) {
-          hookTokens.push_back(
-              hook.before ? hook.before(mountHostRef, surface, batch, geometry ? &*geometry : nullptr) : nullptr);
+          hookTokens.push_back(hook.before ? hook.before(mountHostRef, surface, batch, geometry) : nullptr);
         }
-      });
-    }
-    // Layout animations (Reanimated adapter): the driver sees the batch the
-    // platform is about to mount. Without a driver this is one atomic load.
-    if (auto driver = loomLayoutAnimationDriver(surface)) {
-      if (auto liveRenderer = findRenderer(surface)) {
-        worker_->readBetweenComputes([&] {
-          const RendererGeometry geometry(*liveRenderer, /*inCommit*/ true);
-          driver->processBatch(surface, batch, geometry);
+      };
+      // Layout animations (Reanimated adapter): the driver sees the batch the platform is about to mount.
+      const auto liveRenderer = findRenderer(surface);
+      if (early) {
+        runHooks(nullptr);
+        if (driver && liveRenderer) {
+          driver->processBatch(surface, batch, NoGeometry());
+        }
+      } else if (!worker_->tryReadBetweenComputes([&] {
+                   std::optional<RendererGeometry> geometry;
+                   if (liveRenderer) {
+                     geometry.emplace(*liveRenderer, /*inCommit*/ true);
+                   }
+                   runHooks(geometry ? &*geometry : nullptr);
+                   if (driver && geometry) {
+                     driver->processBatch(surface, batch, *geometry);
+                   }
+                 })) {
+        worker_->park([this, surface, batch = std::move(batch)]() mutable {
+          applyBatchOnUI_(surface, std::move(batch));
         });
+        return;
       }
     }
     // `beforeNextFrame` callbacks of this surface, and only this surface, run right before its batch.
@@ -1130,6 +1141,7 @@ std::shared_ptr<LoomRenderer> LoomBinding::renderer(SurfaceId surfaceId) {
     }
     early(surface, std::move(batch));
   };
+  applyBatchOnUI_ = operations.applyBatch;
   operations.applyBatch = worker_->defer(std::move(operations.applyBatch));
   operations.registerEventTarget =
       worker_->defer(std::move(operations.registerEventTarget));
