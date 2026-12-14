@@ -116,6 +116,11 @@ class LoomCompatNode {
       InstanceHandle::Shared instanceHandle,
       Props::Shared props);
 
+  /** Whether `setHostedChildren` gave it children to lay out. */
+  bool hostsChildren() const {
+    return !hostedChildren_.empty();
+  }
+
   /** Re-parses the merged props through the descriptor (runs `adopt`). */
   void updateProps(const folly::dynamic& props);
   /** Adopts props the descriptor already parsed. */

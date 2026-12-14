@@ -383,7 +383,8 @@ void LoomRenderer::layoutHostedContent() {
   for (const Tag hostTag : compatLeafHosts_) {
     const auto* host = find(hostTag);
     if (host == nullptr || host->yogaNode == nullptr || host->displayNone ||
-        host->compatNode() == nullptr || !YGNodeHasMeasureFunc(host->yogaNode)) {
+        host->compatNode() == nullptr || !host->compatNode()->hostsChildren() ||
+        !YGNodeHasMeasureFunc(host->yogaNode)) {
       continue;
     }
     const Size size{
