@@ -97,7 +97,188 @@ void loomFlushAnimationFrames() {
 }
 
 void LoomBinding::synchronizeForFabricRead() {
-  worker_->synchronize();
+  // A read sees the layout of every submitted commit, not its mount (Fabric reads the committed revision).
+  // Off the UI thread it waits for those computes only. On the UI thread it applies what is computed; the
+  // read then waits for a compute in progress (`lockGateOnUI`). With JavaScript on the UI thread the caller
+  // is JavaScript asking for its own commits, so it computes them all.
+  if (worker_->onUIThread()) {
+    if (LoomWorker::javaScriptOnUIThread()) {
+      worker_->synchronize();
+    } else {
+      worker_->applyReady();
+    }
+    return;
+  }
+  if (!worker_->awaitComputed()) {
+    worker_->synchronize();
+  }
+}
+
+struct LoomBinding::FabricSource {
+  struct Node {
+    const std::string* componentName{nullptr};
+    const LoomProps* props{nullptr};
+    uint64_t propsGeneration{0};
+    uint64_t identity{0};
+    Tag parent{0};
+    const ComponentDescriptor* compatDescriptor{nullptr};
+    Props::Shared compatProps;
+  };
+  const LoomRenderer& renderer;
+  virtual ~FabricSource() = default;
+  explicit FabricSource(const LoomRenderer& renderer) : renderer(renderer) {}
+  virtual bool node(Tag tag, Node& out) const = 0;
+  virtual InstanceHandle::Shared instanceHandle(Tag tag) const = 0;
+  virtual const std::vector<Tag>* children(Tag tag) const = 0;
+  virtual bool metrics(Tag tag, Tag ancestorTag, LoomRenderer::Metrics& out, bool includeTransform, bool includeScroll)
+      const = 0;
+};
+
+struct LoomBinding::LiveFabricSource final : FabricSource {
+  using FabricSource::FabricSource;
+  bool node(Tag tag, Node& out) const override {
+    const auto info = renderer.fabricNodeInfo(tag);
+    if (!info.has_value()) {
+      return false;
+    }
+    out.componentName = info->componentName;
+    out.props = info->props;
+    out.propsGeneration = info->propsGeneration;
+    out.identity = info->identity;
+    out.parent = info->parent;
+    if (info->compat != nullptr) {
+      out.compatDescriptor = &info->compat->shadowNode().getComponentDescriptor();
+      out.compatProps = info->compat->shadowNode().getProps();
+    }
+    return true;
+  }
+  InstanceHandle::Shared instanceHandle(Tag tag) const override {
+    return renderer.instanceHandle(tag);
+  }
+  const std::vector<Tag>* children(Tag tag) const override {
+    return renderer.childrenOfRef(tag);
+  }
+  bool metrics(Tag tag, Tag ancestorTag, LoomRenderer::Metrics& out, bool includeTransform, bool includeScroll)
+      const override {
+    return renderer.metricsRelativeTo(tag, ancestorTag, out, includeTransform, includeScroll);
+  }
+};
+
+struct LoomBinding::PublishedFabricSource final : FabricSource {
+  const LoomRenderer::PublishedView& view;
+  PublishedFabricSource(const LoomRenderer& renderer, const LoomRenderer::PublishedView& view)
+      : FabricSource(renderer), view(view) {}
+  bool node(Tag tag, Node& out) const override {
+    const auto* record = view.find(tag);
+    if (record == nullptr) {
+      return false;
+    }
+    out.componentName = record->componentName;
+    out.props = &record->props;
+    out.propsGeneration = record->propsGeneration;
+    out.identity = record->identity;
+    out.parent = record->parent;
+    if (record->compatNode != nullptr) {
+      out.compatDescriptor = &record->compatNode->getComponentDescriptor();
+      out.compatProps = record->compatNode->getProps();
+    }
+    return true;
+  }
+  InstanceHandle::Shared instanceHandle(Tag tag) const override {
+    const auto* record = view.find(tag);
+    return record == nullptr ? nullptr : record->instanceHandle;
+  }
+  const std::vector<Tag>* children(Tag tag) const override {
+    const auto* record = view.find(tag);
+    return record == nullptr ? nullptr : &record->children;
+  }
+  bool metrics(Tag tag, Tag ancestorTag, LoomRenderer::Metrics& out, bool includeTransform, bool includeScroll)
+      const override {
+    return renderer.metricsFromPublished(view, tag, ancestorTag, out, includeTransform, includeScroll);
+  }
+};
+
+void LoomBinding::readForFabric(
+    SurfaceId surfaceId,
+    const std::function<void()>& live,
+    const std::function<void(const LoomRenderer::PublishedView&)>& published) {
+  if (!worker_->onUIThread() || LoomWorker::javaScriptOnUIThread()) {
+    worker_->readBetweenComputes(live);
+    return;
+  }
+  if (worker_->readLatest(live)) {
+    return;
+  }
+  if (auto view = publishedView(surfaceId)) {
+    published(*view);
+  }
+}
+
+void LoomBinding::publishSurface(SurfaceId surfaceId, const LoomRenderer& renderer) {
+  std::vector<Tag> held;
+  {
+    std::lock_guard lock(fabricFamiliesMutex_);
+    const auto families = fabricFamilies_.find(surfaceId);
+    if (families != fabricFamilies_.end()) {
+      held.reserve(families->second.size());
+      for (const auto& entry : families->second) {
+        held.push_back(entry.first);
+      }
+    }
+  }
+  std::shared_ptr<const LoomRenderer::PublishedView> previous;
+  {
+    std::lock_guard lock(publishedMutex_);
+    if (held.empty()) {
+      published_.erase(surfaceId);
+      return;
+    }
+    if (const auto it = published_.find(surfaceId); it != published_.end()) {
+      previous = it->second;
+    }
+  }
+  auto view = renderer.publish(held, previous);
+  std::lock_guard lock(publishedMutex_);
+  published_[surfaceId] = std::move(view);
+}
+
+void LoomBinding::publishHeld() {
+  if (LoomWorker::javaScriptOnUIThread() || !hasFabricFamilies_.load(std::memory_order_relaxed)) {
+    return;
+  }
+  familiesAdded_.store(false, std::memory_order_relaxed);
+  std::vector<SurfaceId> surfaces;
+  {
+    std::lock_guard lock(fabricFamiliesMutex_);
+    surfaces.reserve(fabricFamilies_.size());
+    for (const auto& entry : fabricFamilies_) {
+      surfaces.push_back(entry.first);
+    }
+  }
+  {
+    std::lock_guard lock(publishedMutex_);
+    for (auto it = published_.begin(); it != published_.end();) {
+      it = std::find(surfaces.begin(), surfaces.end(), it->first) == surfaces.end() ? published_.erase(it)
+                                                                                     : std::next(it);
+    }
+  }
+  for (const auto surfaceId : surfaces) {
+    if (auto renderer = findRenderer(surfaceId)) {
+      publishSurface(surfaceId, *renderer);
+    }
+  }
+}
+
+void LoomBinding::publishIfFamiliesAdded(SurfaceId surfaceId, const LoomRenderer& renderer) {
+  if (!LoomWorker::javaScriptOnUIThread() && familiesAdded_.exchange(false, std::memory_order_relaxed)) {
+    publishSurface(surfaceId, renderer);
+  }
+}
+
+std::shared_ptr<const LoomRenderer::PublishedView> LoomBinding::publishedView(SurfaceId surfaceId) {
+  std::lock_guard lock(publishedMutex_);
+  const auto it = published_.find(surfaceId);
+  return it == published_.end() ? nullptr : it->second;
 }
 
 ShadowNodeFamily::Shared LoomBinding::fabricFamilyLocked(
@@ -125,6 +306,7 @@ ShadowNodeFamily::Shared LoomBinding::fabricFamilyLocked(
           .tag = tag,
           .surfaceId = surfaceId,
           .instanceHandle = instanceHandle});
+  familiesAdded_.store(true, std::memory_order_relaxed);
   entry = FabricFamily{};
   entry.family = family;
   entry.identity = identity;
@@ -182,8 +364,17 @@ std::shared_ptr<const ShadowNode> LoomBinding::shadowNodeFromJs(
   std::shared_ptr<const ShadowNode> result;
   const bool surfaceLive = withSurfaceRenderer(
       ref->surfaceId,
-      [&](LoomBinding& binding, const std::shared_ptr<LoomRenderer>&) {
+      [&](LoomBinding& binding, const std::shared_ptr<LoomRenderer>& liveRenderer) {
         result = binding.handleShadowNode(*ref);
+        // A node handed out after the last compute ended is published now, for the UI thread's reads of it.
+        if (!LoomWorker::javaScriptOnUIThread() && binding.familiesAdded_.load(std::memory_order_relaxed)) {
+          const auto publish = [&] { binding.publishIfFamiliesAdded(ref->surfaceId, *liveRenderer); };
+          if (binding.worker_->onUIThread()) {
+            binding.worker_->readLatest(publish);
+          } else {
+            binding.worker_->readBetweenComputes(publish);
+          }
+        }
       });
   if (!surfaceLive) {
     // The handle outlived its surface. Fabric's nodes are plain objects that outlive theirs, and a library that
@@ -257,30 +448,28 @@ std::shared_ptr<const ShadowNode> LoomBinding::handleShadowNode(
   return node;
 }
 
-std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFromRenderer(
-    LoomRenderer& liveRenderer,
+std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFrom(
+    const FabricSource& source,
     Tag tag,
     std::shared_ptr<const std::vector<std::shared_ptr<const ShadowNode>>>
         children) {
   if (compat_ == nullptr) {
     return nullptr;
   }
-  const auto info = liveRenderer.fabricNodeInfo(tag);
-  if (!info.has_value()) {
+  FabricSource::Node info;
+  if (!source.node(tag, info)) {
     return nullptr;
   }
-  const ComponentDescriptor* descriptor = nullptr;
-  Props::Shared props;
-  if (info->compat != nullptr) {
-    descriptor = &info->compat->shadowNode().getComponentDescriptor();
-    props = info->compat->shadowNode().getProps();
-  } else {
-    descriptor = compat_->registeredDescriptorFor(*info->componentName);
+  const ComponentDescriptor* descriptor = info.compatDescriptor;
+  Props::Shared props = info.compatProps;
+  if (descriptor == nullptr) {
+    descriptor = compat_->registeredDescriptorFor(*info.componentName);
+    props = nullptr;
   }
   if (descriptor == nullptr) {
     return nullptr;
   }
-  const auto surfaceId = liveRenderer.surfaceId();
+  const auto surfaceId = source.renderer.surfaceId();
   ShadowNodeFamily::Shared family;
   {
     std::lock_guard lock(fabricFamiliesMutex_);
@@ -288,12 +477,12 @@ std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFromRenderer(
         *descriptor,
         surfaceId,
         tag,
-        info->identity,
-        liveRenderer.instanceHandle(tag));
+        info.identity,
+        source.instanceHandle(tag));
     if (props == nullptr) {
       auto& entry = fabricFamilies_[surfaceId][tag];
       if (entry.props != nullptr &&
-          entry.propsGeneration == info->propsGeneration &&
+          entry.propsGeneration == info.propsGeneration &&
           entry.propsDescriptor == descriptor) {
         props = entry.props;
       } else {
@@ -301,15 +490,15 @@ std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFromRenderer(
         try {
           props = descriptor->cloneProps(
               // The compatibility boundary (cached by props generation below).
-              context, nullptr, RawProps(info->props->toDynamic()));
+              context, nullptr, RawProps(info.props->toDynamic()));
         } catch (const std::exception& error) {
           LOG(WARNING) << "Loom compat: cannot parse props of "
-                       << *info->componentName << ": " << error.what();
+                       << *info.componentName << ": " << error.what();
           props = descriptor->cloneProps(
               context, nullptr, RawProps(folly::dynamic::object()));
         }
         entry.props = props;
-        entry.propsGeneration = info->propsGeneration;
+        entry.propsGeneration = info.propsGeneration;
         entry.propsDescriptor = descriptor;
       }
     }
@@ -324,9 +513,9 @@ std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFromRenderer(
             ShadowNodeFragment{.props = props, .state = state}, family);
   if (auto* layoutable = dynamic_cast<LayoutableShadowNode*>(node.get())) {
     LoomRenderer::Metrics metrics;
-    if (liveRenderer.metricsRelativeTo(
+    if (source.metrics(
             tag,
-            info->parent == liveRenderer.rootTag() ? 0 : info->parent,
+            info.parent == source.renderer.rootTag() ? 0 : info.parent,
             metrics,
             /*includeTransform=*/false,
             /*includeScroll=*/false)) {
@@ -350,9 +539,15 @@ std::shared_ptr<const ShadowNode> LoomBinding::newestShadowNode(
       [&](LoomBinding& binding,
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
         binding.synchronizeForFabricRead();
-        binding.worker_->readBetweenComputes([&] {
-          result = binding.fabricNodeFromRenderer(*liveRenderer, tag, nullptr);
-        });
+        binding.readForFabric(
+            surfaceId,
+            [&] {
+              result = binding.fabricNodeFrom(LiveFabricSource(*liveRenderer), tag, nullptr);
+              binding.publishIfFamiliesAdded(surfaceId, *liveRenderer);
+            },
+            [&](const LoomRenderer::PublishedView& view) {
+              result = binding.fabricNodeFrom(PublishedFabricSource(*liveRenderer, view), tag, nullptr);
+            });
       });
   return result;
 }
@@ -368,17 +563,13 @@ std::optional<LayoutMetrics> LoomBinding::relativeLayoutMetrics(
       [&](LoomBinding& binding,
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
         binding.synchronizeForFabricRead();
-        binding.worker_->readBetweenComputes([&] {
-          const auto ancestorTag = ancestorShadowNode == nullptr ||
-                  ancestorShadowNode->getTag() == surfaceId
-              ? Tag{0}
-              : ancestorShadowNode->getTag();
+        const auto ancestorTag = ancestorShadowNode == nullptr ||
+                ancestorShadowNode->getTag() == surfaceId
+            ? Tag{0}
+            : ancestorShadowNode->getTag();
+        const auto read = [&](const FabricSource& source) {
           LoomRenderer::Metrics metrics;
-          if (!liveRenderer->metricsRelativeTo(
-                  shadowNode.getTag(),
-                  ancestorTag,
-                  metrics,
-                  policy.includeTransform)) {
+          if (!source.metrics(shadowNode.getTag(), ancestorTag, metrics, policy.includeTransform, true)) {
             result = EmptyLayoutMetrics;
             return;
           }
@@ -388,7 +579,11 @@ std::optional<LayoutMetrics> LoomBinding::relativeLayoutMetrics(
             metrics.y += constraints.viewportOffsetY;
           }
           result = layoutMetricsFrom(metrics);
-        });
+        };
+        binding.readForFabric(
+            surfaceId,
+            [&] { read(LiveFabricSource(*liveRenderer)); },
+            [&](const LoomRenderer::PublishedView& view) { read(PublishedFabricSource(*liveRenderer, view)); });
       });
   return result;
 }
@@ -430,11 +625,22 @@ void LoomBinding::apiUpdateProps(
   }
   // Staging needs the node's identity. Waits at most for a compute in progress, never for the UI.
   std::optional<uint64_t> identity;
-  worker_->readBetweenComputes([&] {
+  const auto live = [&] {
     if (liveRenderer->exists(tag)) {
       identity = liveRenderer->identityOf(tag);
     }
+  };
+  bool published = false;
+  readForFabric(surfaceId, live, [&](const LoomRenderer::PublishedView& view) {
+    published = true;
+    if (const auto* record = view.find(tag)) {
+      identity = record->identity;
+    }
   });
+  if (published && !identity.has_value()) {
+    // Not a node a library holds: waits for the compute in progress.
+    worker_->readBetweenComputes(live);
+  }
   if (!identity.has_value()) {
     return;
   }
@@ -449,14 +655,44 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemand(
       shadowTree.getSurfaceId(),
       [&](LoomBinding& binding,
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
-        result = binding.commitOnDemandImpl(
-            *liveRenderer, shadowTree, transaction);
+        {
+          std::lock_guard lock(binding.fabricFamiliesMutex_);
+          if (!binding.fabricFamilies_.contains(shadowTree.getSurfaceId())) {
+            return;
+          }
+        }
+        binding.synchronizeForFabricRead();
+        // The renderer is read between computes; released before the transaction, which runs caller code.
+        std::shared_lock<std::shared_mutex> computeGate;
+        std::shared_ptr<const LoomRenderer::PublishedView> view;
+        if (binding.worker_->onComputingThread()) {
+          // Reads its own compute.
+        } else if (!binding.worker_->onUIThread()) {
+          computeGate = binding.worker_->readLock();
+        } else if (LoomWorker::javaScriptOnUIThread()) {
+          binding.worker_->lockGateOnUI(computeGate);
+        } else {
+          computeGate = binding.worker_->tryReadLock();
+          if (!computeGate.owns_lock()) {
+            view = binding.publishedView(shadowTree.getSurfaceId());
+            if (view == nullptr) {
+              return;
+            }
+          }
+        }
+        if (view != nullptr) {
+          result = binding.commitOnDemandImpl(
+              PublishedFabricSource(*liveRenderer, *view), computeGate, shadowTree, transaction);
+        } else {
+          result = binding.commitOnDemandImpl(LiveFabricSource(*liveRenderer), computeGate, shadowTree, transaction);
+        }
       });
   return result;
 }
 
 std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
-    LoomRenderer& liveRenderer,
+    const FabricSource& source,
+    std::shared_lock<std::shared_mutex>& computeGate,
     const ShadowTree& shadowTree,
     const ShadowTreeCommitTransaction& transaction) {
   const auto surfaceId = shadowTree.getSurfaceId();
@@ -474,14 +710,7 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
   if (held.empty()) {
     return std::nullopt;
   }
-
-  synchronizeForFabricRead();
-  // The renderer is read between computes; released before the transaction, which runs caller code.
-  std::shared_lock<std::shared_mutex> computeGate;
-  if (!worker_->onComputingThread()) {
-    computeGate = worker_->readLock();
-  }
-  const auto rootTag = liveRenderer.rootTag();
+  const auto rootTag = source.renderer.rootTag();
 
   // The held nodes and every ancestor up to the surface root; a node that is
   // no longer attached to the root is left out.
@@ -496,12 +725,12 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
         attached = true;
         break;
       }
-      const auto info = liveRenderer.fabricNodeInfo(current);
-      if (!info.has_value() || info->identity == 0) {
+      FabricSource::Node info;
+      if (!source.node(current, info) || info.identity == 0) {
         break;
       }
       chain.push_back(current);
-      current = info->parent;
+      current = info.parent;
     }
     if (attached) {
       included.insert(chain.begin(), chain.end());
@@ -513,11 +742,12 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
 
   // Built bottom-up, children in the renderer's order.
   std::unordered_map<Tag, std::shared_ptr<const ShadowNode>> built;
+  TagMap<uint64_t> identities;
   std::function<std::shared_ptr<const ShadowNode>(Tag)> build =
       [&](Tag tag) -> std::shared_ptr<const ShadowNode> {
     auto children =
         std::make_shared<std::vector<std::shared_ptr<const ShadowNode>>>();
-    if (const auto* childTags = liveRenderer.childrenOfRef(tag)) {
+    if (const auto* childTags = source.children(tag)) {
       for (const auto child : std::vector<Tag>(*childTags)) {
         if (included.contains(child)) {
           if (auto node = build(child)) {
@@ -526,16 +756,19 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
         }
       }
     }
-    auto node = fabricNodeFromRenderer(liveRenderer, tag, std::move(children));
+    auto node = fabricNodeFrom(source, tag, std::move(children));
     if (node != nullptr) {
       built.emplace(tag, node);
+      FabricSource::Node info;
+      source.node(tag, info);
+      identities[tag] = info.identity;
     }
     return node;
   };
 
   auto rootChildren =
       std::make_shared<std::vector<std::shared_ptr<const ShadowNode>>>();
-  if (const auto* childTags = liveRenderer.childrenOfRef(rootTag)) {
+  if (const auto* childTags = source.children(rootTag)) {
     for (const auto child : std::vector<Tag>(*childTags)) {
       if (included.contains(child)) {
         if (auto node = build(child)) {
@@ -547,11 +780,9 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
   if (built.empty()) {
     return std::nullopt;
   }
-  TagMap<uint64_t> identities;
-  for (const auto& entry : built) {
-    identities[entry.first] = liveRenderer.identityOf(entry.first);
+  if (computeGate.owns_lock()) {
+    computeGate.unlock();
   }
-  computeGate = {};
 
   const auto currentRoot = shadowTree.getCurrentRevision().rootShadowNode;
   auto partialRoot = std::static_pointer_cast<const RootShadowNode>(

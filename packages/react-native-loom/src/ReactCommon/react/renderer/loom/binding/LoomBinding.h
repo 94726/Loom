@@ -1126,22 +1126,47 @@ class LoomBinding final : public UIManagerBinding {
       Tag tag,
       uint64_t identity,
       const InstanceHandle::Shared& instanceHandle);
+  /** Where a Fabric read gets the tree from: the live renderer, or the view the last compute published. */
+  struct FabricSource;
+  struct LiveFabricSource;
+  struct PublishedFabricSource;
   /**
-   * A ShadowNode of `tag` built from the renderer (props, layout relative to
-   * its parent, `children`). The worker must be synchronized. Null when the
-   * renderer does not know `tag`.
+   * A ShadowNode of `tag` built from `source` (props, layout relative to
+   * its parent, `children`). Null when the source does not know `tag`.
    */
-  std::shared_ptr<ShadowNode> fabricNodeFromRenderer(
-      LoomRenderer& liveRenderer,
+  std::shared_ptr<ShadowNode> fabricNodeFrom(
+      const FabricSource& source,
       Tag tag,
       std::shared_ptr<const std::vector<std::shared_ptr<const ShadowNode>>>
           children);
+  /** `computeGate` (held, or not needed) is released before `transaction` runs caller code. */
   std::optional<ShadowTreeCommitStatus> commitOnDemandImpl(
-      LoomRenderer& liveRenderer,
+      const FabricSource& source,
+      std::shared_lock<std::shared_mutex>& computeGate,
       const ShadowTree& shadowTree,
       const ShadowTreeCommitTransaction& transaction);
   /** Waits for every submitted commit to be applied (any thread). */
   void synchronizeForFabricRead();
+  /**
+   * Runs `live` between computes. On the UI thread with JavaScript on its own thread, a compute in progress
+   * is not waited for (it may be waiting for this thread): `published` reads what the last one published.
+   */
+  void readForFabric(
+      SurfaceId surfaceId,
+      const std::function<void()>& live,
+      const std::function<void(const LoomRenderer::PublishedView&)>& published);
+  /**
+   * The nodes libraries hold, and their ancestors, as the renderer has them now: what UI-thread reads use while
+   * the next compute runs. The compute gate is held. Only with JavaScript off the UI thread, once a family exists.
+   */
+  void publishHeld();
+  void publishSurface(SurfaceId surfaceId, const LoomRenderer& renderer);
+  /** `publishSurface` when a family was handed out since the last publish. The gate is held. */
+  void publishIfFamiliesAdded(SurfaceId surfaceId, const LoomRenderer& renderer);
+  std::shared_ptr<const LoomRenderer::PublishedView> publishedView(SurfaceId surfaceId);
+  std::mutex publishedMutex_;
+  std::unordered_map<SurfaceId, std::shared_ptr<const LoomRenderer::PublishedView>> published_;
+  std::atomic<bool> familiesAdded_{false};
 
   /** The surface's renderer, created on first use. The caller shares ownership (see `rendererOwning`). */
   std::shared_ptr<LoomRenderer> renderer(SurfaceId surfaceId);

@@ -8,6 +8,7 @@
 
 // LoomBinding: the JavaScript host object (`nativeFabricUIManager`).
 
+#include <react/renderer/runtimescheduler/LoomMainThreadCalls.h>
 #include "LoomBindingInternals.h"
 #include "LoomCommitFormat.h"
 
@@ -681,6 +682,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "createNode", 5, count);
           auto surface = surfaceIdFromValue(rt, arguments[2]);
           LOOM_HOST_CALL_SCOPE(
@@ -736,6 +738,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "cloneNode", 1, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr) {
@@ -762,6 +765,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "cloneNodeHidden", 1, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr) {
@@ -788,6 +792,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "cloneNodeWithNewProps", 2, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr) {
@@ -827,6 +832,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "cloneNodeWithNewChildren", 1, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr) {
@@ -864,6 +870,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "cloneNodeWithNewChildrenAndProps", 2, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr) {
@@ -928,6 +935,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "cloneNodeReplacingChildren", 2, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr || ref->draft == nullptr ||
@@ -1049,6 +1057,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "loomPatchNode", 2, count);
           auto ref = nodeRef(rt, arguments[0]);
           if (ref == nullptr || ref->draft == nullptr) {
@@ -1079,6 +1088,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "loomFlushPatches", 1, count);
           flushPendingPatches(surfaceIdFromValue(rt, arguments[0]));
           return jsi::Value::undefined();
@@ -1092,6 +1102,7 @@ jsi::Value LoomBinding::get(
         0,
         [](jsi::Runtime& rt, const jsi::Value&, const jsi::Value*, size_t)
             -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           auto set = std::make_shared<ChildSet>();
 #if LOOM_PROFILE
           const auto start = std::chrono::steady_clock::now();
@@ -1119,6 +1130,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "appendChildToSet", 2, count);
           auto set = arguments[0].asObject(rt).getHostObject<ChildSet>(rt);
           auto child = nodeRef(rt, arguments[1]);
@@ -1166,6 +1178,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "appendChild", 2, count);
           auto parent = nodeRef(rt, arguments[0]);
           auto child = nodeRef(rt, arguments[1]);
@@ -1218,6 +1231,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           requireArguments(rt, "completeRoot", 2, count);
           auto surface = surfaceIdFromValue(rt, arguments[0]);
           [[maybe_unused]] uint64_t generation = 0;
@@ -1355,6 +1369,7 @@ jsi::Value LoomBinding::get(
             const jsi::Value&,
             const jsi::Value* arguments,
             size_t count) -> jsi::Value {
+          LoomMainThreadCalls::servePending();
           static bool firstCommit = true;
           if (firstCommit) {
             firstCommit = false;

@@ -4,11 +4,16 @@
  */
 #include <gtest/gtest.h>
 #include <react/renderer/loom/worker/LoomWorker.h>
+#include <react/renderer/runtimescheduler/LoomJavaScriptThread.h>
 #include "LoomTestTraits.h"
 #include <atomic>
 #include <chrono>
 #include <deque>
+#include <condition_variable>
 #include <future>
+#include <mutex>
+#include <shared_mutex>
+#include <thread>
 #include <stdexcept>
 
 namespace facebook::react {
@@ -25,6 +30,68 @@ struct ScopedSetting {
   LoomSettingId id_;
   int previous_;
 };
+
+// Puts JavaScript on the UI thread (main) or on its own thread (background) for one test, then restores it.
+struct ScopedJavaScriptThread {
+  explicit ScopedJavaScriptThread(bool onUIThread) : previous_(loomJavaScriptOnUIThread()) {
+    LoomJavaScriptThread::resetForTesting(onUIThread);
+  }
+  ~ScopedJavaScriptThread() {
+    LoomJavaScriptThread::resetForTesting(previous_);
+  }
+  bool previous_;
+};
+} // namespace
+
+// ---- Library code that needs the UI thread --------------------------------------------------------------
+//
+// A Fabric component's measure that uses UIKit dispatches to the main thread and waits (`dispatch_sync`).
+// `needsUIThread` stands in for it: on the UI thread it runs the work, anywhere else it hands the work to
+// `uiQueue` and blocks until the UI thread runs it from there. Nothing in these tests drains `uiQueue`, so a
+// library call made off the UI thread while the UI thread waits for the compute would never return.
+namespace {
+struct UIQueue {
+  std::mutex mutex;
+  std::deque<std::function<void()>> work;
+};
+
+void needsUIThread(UIQueue& queue, const std::function<void()>& work) {
+  if (LoomWorker::isPlatformUIThread()) {
+    work();
+    return;
+  }
+  std::promise<void> done;
+  {
+    std::lock_guard lock(queue.mutex);
+    queue.work.push_back([&] {
+      work();
+      done.set_value();
+    });
+  }
+  done.get_future().wait();
+}
+
+// Runs the work `needsUIThread` handed to the UI thread, as the main run loop would.
+void runUIQueue(UIQueue& queue) {
+  for (;;) {
+    std::function<void()> work;
+    {
+      std::lock_guard lock(queue.mutex);
+      if (queue.work.empty()) {
+        return;
+      }
+      work = std::move(queue.work.front());
+      queue.work.pop_front();
+    }
+    work();
+  }
+}
+
+std::unique_ptr<LoomWorker::Job> jobComputing(std::function<void()> compute) {
+  auto job = std::make_unique<LoomWorker::Job>();
+  job->compute = std::move(compute);
+  return job;
+}
 } // namespace
 
 TEST(LoomWorkerTest, TransfersPacketAndResultInFIFOOrder) {
@@ -556,52 +623,39 @@ TEST(LoomWorkerTest, CommitAndForgetHandsAnEarlyEffectToTheUIThreadWhileTheFirst
   EXPECT_EQ(mounted, std::vector<int>{1}) << "the effect ran twice";
 }
 
-TEST(LoomWorkerTest, AnApplyThatNeedsTheRendererParksWhileAComputeRunsAndResumesInOrder) {
-  // The UI thread never waits for a compute: that compute may be waiting for the UI thread.
+TEST(LoomWorkerTest, AnApplyThatReadsTheRendererWaitsForAComputeWhoseLibraryCodeNeedsTheUIThread) {
+  ScopedJavaScriptThread javaScript(true);
+  // The apply waits for the compute; meanwhile it runs that compute's library call, so the compute ends.
   ScopedSetting setting(LoomSettingId::ComputeAhead, 1);
-  std::atomic<int> notified{0};
-  LoomWorker worker([&] { ++notified; });
+  LoomWorker worker([] {});
   std::vector<int> order;
-  std::atomic<bool> computing{false};
-  std::atomic<bool> release{false};
-  std::function<void(int)> apply = [&](int value) {
-    if (!worker.tryReadBetweenComputes([&] { order.push_back(value); })) {
-      worker.park([&, value] { apply(value); });
-    }
-  };
-  auto effect = worker.defer(apply);
-  auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value); }));
+  int rendererValue = 0;
+  auto effect = worker.defer(std::function<void(int)>([&](int value) {
+    worker.readBetweenComputes([&] { order.push_back(value * 10 + rendererValue); });
+  }));
+  auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value * 10); }));
 
-  auto first = std::make_unique<LoomWorker::Job>();
-  first->compute = [&] {
+  worker.submit(jobComputing([&] {
+    rendererValue = 0;
     effect(1);
     plain(2);
-  };
-  worker.submit(std::move(first));
-  auto second = std::make_unique<LoomWorker::Job>();
-  second->compute = [&] {
-    plain(3);
+  }));
+  std::atomic<bool> computing{false};
+  std::thread::id libraryThread;
+  worker.submit(jobComputing([&] {
     computing = true;
-    for (int attempt = 0; attempt != 400 && !release.load(); ++attempt)
-      std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  };
-  worker.submit(std::move(second));
-  for (int attempt = 0; attempt != 400 && !computing.load(); ++attempt)
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  ASSERT_TRUE(computing.load());
-
-  const int before = notified.load();
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    LoomWorker::library([&] { libraryThread = std::this_thread::get_id(); });
+    rendererValue = 5;
+    plain(3);
+  }));
+  while (!computing) {
+    std::this_thread::yield();
+  }
   worker.synchronize();
-  EXPECT_TRUE(order.empty()) << "an apply that needs the renderer ran while a compute held it";
-  EXPECT_TRUE(worker.applyParked());
-
-  release = true;
-  for (int attempt = 0; attempt != 400 && notified.load() == before; ++attempt)
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  EXPECT_GT(notified.load(), before) << "the end of the compute did not ask for a retry";
-  worker.synchronize();
-  EXPECT_FALSE(worker.applyParked());
-  EXPECT_EQ(order, (std::vector<int>{1, 2, 3}));
+  EXPECT_EQ(libraryThread, std::this_thread::get_id());
+  // The first job's effect read the renderer after the second compute ended.
+  EXPECT_EQ(order, (std::vector<int>{15, 20, 30}));
 }
 
 TEST(LoomWorkerTest, CommitAndForgetKeepsAnEarlyEffectBehindAnEarlierResultThatIsStillWaiting) {
@@ -686,6 +740,345 @@ TEST(LoomWorkerTest, CommitAndForgetAcknowledgesEveryJobForOffUIWaiters) {
   // Every job is acknowledged, so a waiting JS thread returns at once.
   auto waited = std::async(std::launch::async, [&worker] { worker.awaitApplied(); });
   EXPECT_EQ(waited.wait_for(std::chrono::seconds(2)), std::future_status::ready);
+}
+
+TEST(LoomWorkerTest, ALibraryCallInAComputeRunsOnTheUIThreadInsideTheCompute) {
+  ScopedJavaScriptThread javaScript(true);
+  LoomWorker worker([] {});
+  UIQueue queue;
+  std::thread::id libraryThread;
+  bool computingInLibrary = false;
+  std::atomic<int> steps{0};
+  worker.submit(jobComputing([&] {
+    steps = 1;
+    LoomWorker::library([&] {
+      needsUIThread(queue, [&] {
+        libraryThread = std::this_thread::get_id();
+        computingInLibrary = worker.onComputingThread();
+      });
+    });
+    steps = 2;
+  }));
+  worker.synchronize();
+  EXPECT_EQ(steps.load(), 2);
+  EXPECT_EQ(libraryThread, std::this_thread::get_id());
+  EXPECT_TRUE(computingInLibrary);
+  EXPECT_TRUE(queue.work.empty());
+}
+
+TEST(LoomWorkerTest, AUIThreadReadWaitsForAComputeWhoseLibraryCodeNeedsTheUIThread) {
+  ScopedJavaScriptThread javaScript(true);
+  LoomWorker worker([] {});
+  UIQueue queue;
+  std::atomic<bool> inCompute{false};
+  int value = 0;
+  worker.submit(jobComputing([&] {
+    inCompute = true;
+    value = 1;
+    // Give the UI thread time to start waiting for the gate before the library call.
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    LoomWorker::library([&] { needsUIThread(queue, [&] { value = 2; }); });
+    value = 3;
+  }));
+  while (!inCompute) {
+    std::this_thread::yield();
+  }
+  int read = 0;
+  worker.readBetweenComputes([&] { read = value; });
+  EXPECT_EQ(read, 3) << "the read sees the finished compute";
+  worker.synchronize();
+}
+
+TEST(LoomWorkerTest, SynchronizingOnTheUIThreadFinishesAComputeWhoseLibraryCodeNeedsTheUIThread) {
+  ScopedJavaScriptThread javaScript(true);
+  // JavaScript on the UI thread waits for its own commit (a `measure` in a layout effect).
+  LoomWorker worker([] {});
+  UIQueue queue;
+  bool applied = false;
+  auto effect = worker.defer(std::function<void()>([&] { applied = true; }));
+  worker.submit(jobComputing([&] {
+    LoomWorker::library([&] { needsUIThread(queue, [] {}); });
+    effect();
+  }));
+  worker.synchronize();
+  EXPECT_TRUE(applied);
+}
+
+TEST(LoomWorkerTest, AFrameBoundedWaitRunsTheLibraryCallsOfTheComputeItWaitsFor) {
+  ScopedJavaScriptThread javaScript(true);
+  LoomWorker worker([] {});
+  UIQueue queue;
+  bool applied = false;
+  auto effect = worker.defer(std::function<void()>([&] { applied = true; }));
+  std::atomic<bool> inCompute{false};
+  worker.submit(jobComputing([&] {
+    inCompute = true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    LoomWorker::library([&] { needsUIThread(queue, [] {}); });
+    effect();
+  }));
+  while (!inCompute) {
+    std::this_thread::yield();
+  }
+  worker.synchronizeFor(std::chrono::seconds(2));
+  EXPECT_TRUE(applied);
+}
+
+TEST(LoomWorkerTest, AnIdleUIThreadRunsALibraryCallFromItsNextApply) {
+  ScopedJavaScriptThread javaScript(true);
+  std::mutex mutex;
+  std::condition_variable posted;
+  int notifications = 0;
+  LoomWorker worker([&] {
+    {
+      std::lock_guard lock(mutex);
+      ++notifications;
+    }
+    posted.notify_all();
+  });
+  std::atomic<bool> done{false};
+  worker.submit(jobComputing([&] {
+    LoomWorker::library([] {});
+    done = true;
+  }));
+  // The UI thread's run loop: it applies whenever the worker posts to it, and never waits for a compute.
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+  int seen = 0;
+  while (!done && std::chrono::steady_clock::now() < deadline) {
+    std::unique_lock lock(mutex);
+    posted.wait_until(lock, deadline, [&] { return notifications != seen; });
+    seen = notifications;
+    lock.unlock();
+    worker.applyReady();
+  }
+  EXPECT_TRUE(done.load());
+  worker.synchronize();
+}
+
+TEST(LoomWorkerTest, LibraryCodeOnTheUIThreadReadsTheRendererOfItsComputeWithoutWaiting) {
+  ScopedJavaScriptThread javaScript(true);
+  LoomWorker worker([] {});
+  int value = 0;
+  int readInLibrary = -1;
+  worker.submit(jobComputing([&] {
+    value = 7;
+    LoomWorker::library([&] {
+      // Library code calling back into Loom (a measure reading a child's layout).
+      worker.readBetweenComputes([&] { readInLibrary = value; });
+      worker.synchronize();
+      std::shared_lock<std::shared_mutex> gate;
+      worker.lockGateOnUI(gate);
+    });
+  }));
+  worker.synchronize();
+  EXPECT_EQ(readInLibrary, 7);
+}
+
+TEST(LoomWorkerTest, AnEffectDeferredByLibraryCodeOnTheUIThreadAppliesWithItsCompute) {
+  ScopedJavaScriptThread javaScript(true);
+  LoomWorker worker([] {});
+  std::vector<int> order;
+  auto effect = worker.defer(std::function<void(int)>([&](int step) { order.push_back(step); }));
+  worker.submit(jobComputing([&] {
+    LoomWorker::library([&] {
+      effect(1);
+      order.push_back(0);
+    });
+    effect(2);
+  }));
+  worker.synchronize();
+  EXPECT_EQ(order, (std::vector<int>{0, 1, 2}));
+}
+
+TEST(LoomWorkerTest, AnExceptionInALibraryCallReachesTheCompute) {
+  ScopedJavaScriptThread javaScript(true);
+  LoomWorker worker([] {});
+  bool caught = false;
+  worker.submit(jobComputing([&] {
+    try {
+      LoomWorker::library([] { throw std::runtime_error("measure failed"); });
+    } catch (const std::runtime_error&) {
+      caught = true;
+    }
+  }));
+  worker.synchronize();
+  EXPECT_TRUE(caught);
+}
+
+TEST(LoomWorkerTest, ALibraryCallOutsideAComputeRunsOnTheCallingThread) {
+  std::thread::id ranOn;
+  std::thread([&] { LoomWorker::library([&] { ranOn = std::this_thread::get_id(); }); }).join();
+  EXPECT_NE(ranOn, std::this_thread::get_id());
+  EXPECT_NE(ranOn, std::thread::id{});
+}
+
+TEST(LoomWorkerTest, ALibraryCallInAComputeOnTheUIThreadRunsInline) {
+  LoomWorker worker([] {});
+  std::thread::id ranOn;
+  auto job = jobComputing([&] { LoomWorker::library([&] { ranOn = std::this_thread::get_id(); }); });
+  job->synchronous = true;
+  ASSERT_TRUE(worker.runIfIdle(job));
+  EXPECT_EQ(ranOn, std::this_thread::get_id());
+}
+
+TEST(LoomWorkerTest, ShutdownOnTheUIThreadRunsALibraryCallTheStoppingComputeWaitsFor) {
+  ScopedJavaScriptThread javaScript(true);
+  auto worker = std::make_unique<LoomWorker>([] {});
+  UIQueue queue;
+  std::atomic<bool> inCompute{false};
+  std::atomic<bool> ran{false};
+  worker->submit(jobComputing([&] {
+    inCompute = true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    LoomWorker::library([&] { needsUIThread(queue, [&] { ran = true; }); });
+  }));
+  while (!inCompute) {
+    std::this_thread::yield();
+  }
+  worker->shutdown();
+  EXPECT_TRUE(ran.load());
+}
+
+TEST(LoomWorkerTest, AComputeOnTheUIThreadWaitsForAnotherThreadsComputeWhoseLibraryCodeNeedsTheUIThread) {
+  ScopedJavaScriptThread javaScript(true);
+  // A library thread commits a state update (it holds the gate and its ShadowNode code needs the UI thread)
+  // while the UI thread starts a compute of its own.
+  LoomWorker worker([] {});
+  UIQueue queue;
+  std::atomic<bool> holding{false};
+  bool libraryRan = false;
+  std::thread library([&] {
+    LoomWorker::ComputeScope scope(worker);
+    holding = true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    LoomWorker::library([&] { needsUIThread(queue, [&] { libraryRan = true; }); });
+  });
+  while (!holding) {
+    std::this_thread::yield();
+  }
+  {
+    LoomWorker::ComputeScope scope(worker);
+  }
+  library.join();
+  EXPECT_TRUE(libraryRan);
+}
+
+TEST(LoomWorkerTest, AnApplyThatNeedsTheRendererParksWhileAComputeRunsAndResumesInOrder) {
+  // The UI thread never waits for a compute: that compute may be waiting for the UI thread.
+  ScopedJavaScriptThread javaScript(false);
+  ScopedSetting setting(LoomSettingId::ComputeAhead, 1);
+  std::atomic<int> notified{0};
+  LoomWorker worker([&] { ++notified; });
+  std::vector<int> order;
+  std::atomic<bool> computing{false};
+  std::atomic<bool> release{false};
+  std::function<void(int)> apply = [&](int value) {
+    if (!worker.tryReadBetweenComputes([&] { order.push_back(value); })) {
+      worker.park([&, value] { apply(value); });
+    }
+  };
+  auto effect = worker.defer(apply);
+  auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value); }));
+
+  auto first = std::make_unique<LoomWorker::Job>();
+  first->compute = [&] {
+    effect(1);
+    plain(2);
+  };
+  worker.submit(std::move(first));
+  auto second = std::make_unique<LoomWorker::Job>();
+  second->compute = [&] {
+    plain(3);
+    computing = true;
+    for (int attempt = 0; attempt != 400 && !release.load(); ++attempt)
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  };
+  worker.submit(std::move(second));
+  for (int attempt = 0; attempt != 400 && !computing.load(); ++attempt)
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  ASSERT_TRUE(computing.load());
+
+  const int before = notified.load();
+  worker.synchronize();
+  EXPECT_TRUE(order.empty()) << "an apply that needs the renderer ran while a compute held it";
+  EXPECT_TRUE(worker.applyParked());
+
+  release = true;
+  for (int attempt = 0; attempt != 400 && notified.load() == before; ++attempt)
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  EXPECT_GT(notified.load(), before) << "the end of the compute did not ask for a retry";
+  worker.synchronize();
+  EXPECT_FALSE(worker.applyParked());
+  EXPECT_EQ(order, (std::vector<int>{1, 2, 3}));
+}
+
+TEST(LoomWorkerTest, WithJavaScriptOffTheUIThreadALibraryCallRunsOnTheComputingThread) {
+  // Fabric runs a component's ShadowNode code on the thread that commits, and so does Loom.
+  ScopedJavaScriptThread javaScript(false);
+  LoomWorker worker([] {});
+  std::thread::id computeThread;
+  std::thread::id libraryThread;
+  worker.submit(jobComputing([&] {
+    computeThread = std::this_thread::get_id();
+    LoomWorker::library([&] { libraryThread = std::this_thread::get_id(); });
+  }));
+  worker.synchronize();
+  EXPECT_EQ(libraryThread, computeThread);
+  EXPECT_NE(libraryThread, std::this_thread::get_id());
+}
+
+TEST(LoomWorkerTest, ASynchronousComputeOnTheUIThreadParksWhileAnotherThreadsLibraryCodeNeedsTheUIThread) {
+  // A library thread commits a state update (it holds the gate, and its ShadowNode code waits for the main
+  // thread) while the UI thread is due to compute a synchronous job: the UI thread does not wait for it.
+  ScopedJavaScriptThread javaScript(false);
+  ScopedSetting setting(LoomSettingId::ComputeAhead, 1);
+  std::atomic<int> notified{0};
+  LoomWorker worker([&] { ++notified; });
+  UIQueue queue;
+  std::atomic<bool> holding{false};
+  std::thread library([&] {
+    LoomWorker::ComputeScope scope(worker);
+    holding = true;
+    LoomWorker::library([&] { needsUIThread(queue, [] {}); });
+  });
+  while (!holding) {
+    std::this_thread::yield();
+  }
+  bool applied = false;
+  bool computed = false;
+  auto job = std::make_unique<LoomWorker::Job>();
+  job->synchronous = true;
+  job->applied = [&] { applied = true; };
+  job->compute = [&] { computed = true; };
+  ASSERT_TRUE(worker.runIfIdle(job));
+  EXPECT_TRUE(applied);
+  EXPECT_FALSE(computed) << "the UI thread computed while another thread held the renderer";
+  EXPECT_TRUE(worker.applyParked());
+
+  const int before = notified.load();
+  for (int attempt = 0; attempt != 400 && notified.load() == before; ++attempt) {
+    runUIQueue(queue);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  library.join();
+  EXPECT_GT(notified.load(), before) << "the end of the compute did not ask for a retry";
+  worker.applyReady();
+  EXPECT_TRUE(computed);
+  EXPECT_FALSE(worker.applyParked());
+}
+
+TEST(LoomWorkerTest, AMainThreadWaitOnAnotherThreadRunsTheCallsHandedToIt) {
+  // The runtime scheduler's synchronous call into JavaScript, from the UI thread, while JavaScript waits
+  // for a thread that hands work to the UI thread.
+  std::atomic<bool> handedOff{false};
+  std::atomic<bool> other{false};
+  std::thread javaScript([&] {
+    LoomMainThreadCalls::run([&] { handedOff = LoomWorker::isPlatformUIThread(); });
+    other = true;
+  });
+  LoomMainThreadCalls::waitServing([&] { return other.load(); });
+  javaScript.join();
+  EXPECT_TRUE(handedOff.load());
 }
 
 } // namespace facebook::react

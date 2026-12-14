@@ -557,6 +557,87 @@ TEST(LoomRendererTest, MeasureIncludesAnAncestorsContentOriginOffset) {
   contentOffsetFamily.reset();
 }
 
+// The UI thread reads a published view while the next commit computes: it must give what the live renderer
+// gave when it was published, content offsets included, and keep giving it while the renderer moves on.
+TEST(LoomRendererTest, APublishedViewMeasuresAsTheRendererDidWhenItWasPublished) {
+  auto contextContainer = std::make_shared<ContextContainer>();
+  ComponentDescriptorProviderRegistry providerRegistry{};
+  providerRegistry.add(
+      concreteComponentDescriptorProvider<ContentOffsetDescriptor>());
+  std::shared_ptr<const ComponentDescriptorRegistry> registry =
+      providerRegistry.createComponentDescriptorRegistry(
+          ComponentDescriptorParameters{
+              .eventDispatcher = EventDispatcher::Shared{},
+              .contextContainer = contextContainer,
+              .flavor = nullptr});
+  contextContainer->insert(
+      "ComponentDescriptorRegistry_DO_NOT_USE_PRETTY_PLEASE",
+      std::weak_ptr<const ComponentDescriptorRegistry>(registry));
+
+  LoomRenderer renderer(1, testOperations());
+  renderer.setCompat(std::make_shared<LoomCompat>(contextContainer));
+  makeRoot(renderer, 400, 400);
+  renderer.createNode(
+      2, kContentOffsetName, folly::dynamic::object("flex", 1.0)("collapsable", false));
+  renderer.createNode(
+      3,
+      "RCTView",
+      folly::dynamic::object("marginTop", 10.0)("paddingLeft", 5.0)("collapsable", false));
+  renderer.createNode(
+      4,
+      "RCTView",
+      folly::dynamic::object("marginTop", 7.0)("height", 20.0)("transform", folly::dynamic::array(folly::dynamic::object("scale", 2.0)))(
+          "collapsable", false));
+  renderer.createNode(5, "RCTView", folly::dynamic::object("height", 30.0)("collapsable", false));
+  renderer.setChildren(3, {4});
+  renderer.setChildren(2, {3, 5});
+  renderer.completeRoot(1, {2});
+  LoomRenderer::Metrics metrics;
+  ASSERT_TRUE(renderer.metricsRelativeTo(4, 0, metrics));
+  ASSERT_NE(contentOffsetFamily, nullptr);
+  ASSERT_TRUE(renderer.applyComponentState(StateUpdate{
+      .family = contentOffsetFamily,
+      .callback = [](const StateData::Shared&) -> StateData::Shared {
+        auto data = std::make_shared<ContentOffsetStateData>();
+        data->offsetY = 64;
+        return data;
+      }}));
+
+  const auto expectSame = [&](const LoomRenderer::PublishedView& view, Tag tag, Tag ancestor, bool transform, bool scroll) {
+    LoomRenderer::Metrics live;
+    LoomRenderer::Metrics published;
+    ASSERT_TRUE(renderer.metricsRelativeTo(tag, ancestor, live, transform, scroll));
+    ASSERT_TRUE(renderer.metricsFromPublished(view, tag, ancestor, published, transform, scroll));
+    EXPECT_EQ(published.x, live.x);
+    EXPECT_EQ(published.y, live.y);
+    EXPECT_EQ(published.width, live.width);
+    EXPECT_EQ(published.height, live.height);
+  };
+  const auto view = renderer.publish({4}, nullptr);
+  EXPECT_EQ(view->find(5), nullptr) << "only held nodes and their ancestors are published";
+  ASSERT_NE(view->find(2), nullptr);
+  EXPECT_EQ(view->find(2)->originY, 64);
+  for (const bool transform : {true, false}) {
+    expectSame(*view, 4, 0, transform, true);
+    expectSame(*view, 4, 2, transform, false);
+    expectSame(*view, 4, 3, transform, true);
+  }
+  LoomRenderer::Metrics before;
+  ASSERT_TRUE(renderer.metricsFromPublished(*view, 4, 0, before));
+
+  renderer.cloneNodeWithNewProps(3, folly::dynamic::object("marginTop", 40.0));
+  renderer.completeRoot(1, {2});
+  LoomRenderer::Metrics after;
+  ASSERT_TRUE(renderer.metricsFromPublished(*view, 4, 0, after));
+  EXPECT_EQ(after.y, before.y) << "a published view does not move with the renderer";
+  const auto next = renderer.publish({4}, view);
+  expectSame(*next, 4, 0, true, true);
+  EXPECT_EQ(next->nodes.at(4), view->nodes.at(4)) << "an unchanged node keeps its record";
+  EXPECT_NE(next->nodes.at(3), view->nodes.at(3));
+  EXPECT_EQ(renderer.publish({4}, next), next) << "nothing changed: the same view";
+  contentOffsetFamily.reset();
+}
+
 TEST(
     LoomRendererTest,
     RetainedNodeWithUnchangedGeometryDoesNotReemitLayout) {

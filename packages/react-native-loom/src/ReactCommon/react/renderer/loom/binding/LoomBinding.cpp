@@ -93,6 +93,7 @@ LoomBinding::LoomBinding(
       }
     });
   });
+  worker_->setComputeEnd([this] { publishHeld(); });
   {
     // Native module calls bound for the UI thread's queue wait for this binding's commits to be queued there first
     // (`loomUICallFence`). The latest binding is the one JavaScript commits through.
@@ -263,7 +264,18 @@ LoomBinding::~LoomBinding() {
     }
   }
   {
-    std::unique_lock lock(lifetime_->gate);
+    // Polled, not waited on as a writer: a waiting writer would block the readers a library thread
+    // inside the gate may be waiting for on the main thread, and the main thread runs its calls meanwhile.
+    std::unique_lock lock(lifetime_->gate, std::try_to_lock);
+    if (!lock.owns_lock()) {
+      if (LoomMainThreadCalls::onMainThread()) {
+        LoomMainThreadCalls::waitServing([&lock] { return lock.try_lock(); });
+      } else {
+        while (!lock.try_lock()) {
+          std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+      }
+    }
     lifetime_->binding = nullptr;
   }
   for (auto& [surface, token] : surfaceTokens_)
@@ -594,6 +606,10 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
       }
       fabricFamilies_.erase(found);
     }
+  }
+  {
+    std::lock_guard published(publishedMutex_);
+    published_.erase(surfaceId);
   }
   // Released after `stateMutex_`, with what it holds.
   std::shared_ptr<loom_commit::SurfaceState> droppedState;

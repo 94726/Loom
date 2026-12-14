@@ -934,7 +934,85 @@ class LoomRenderer final {
       bool includeScroll = true) const;
   std::optional<std::pair<float, float>> viewLocationInSurface(Tag tag) const;
 
+  /**
+   * A node as the last finished compute left it: what the UI thread's reads of it need while the next commit
+   * computes into the renderer, as Fabric's reads see the committed revision while JavaScript commits the next.
+   */
+  struct PublishedNode {
+    uint64_t identity{0};
+    Tag parent{0};
+    uint32_t propsGeneration{0};
+    const std::string* componentName{nullptr};
+    LoomProps props;
+    bool hasFrame{false};
+    bool rootNodeKind{false};
+    bool scrollView{false};
+    bool layoutOnly{false};
+    bool virtualNode{false};
+    float left{0};
+    float top{0};
+    float width{0};
+    float height{0};
+    /** A Fabric component's `getContentOriginOffset(true)`, where it places its children (zero for a scroll view). */
+    float originX{0};
+    float originY{0};
+    /** A Fabric component's ShadowNode as it was. */
+    std::shared_ptr<const ShadowNode> compatNode;
+    InstanceHandle::Shared instanceHandle;
+    /** Its published children, in the renderer's order. */
+    std::vector<Tag> children;
+  };
+  /** The published nodes: the ones a library holds, and their ancestors. Immutable once published. */
+  struct PublishedView {
+    Tag rootTag{0};
+    TagMap<std::shared_ptr<const PublishedNode>> nodes;
+    const PublishedNode* find(Tag tag) const {
+      const auto it = nodes.find(tag);
+      return it == nodes.end() ? nullptr : it->second.get();
+    }
+  };
+  /**
+   * Computing thread, between computes or at the end of one: the view of \p held and their ancestors. A node whose
+   * record did not change keeps \p previous's, and \p previous itself is returned when nothing changed.
+   */
+  std::shared_ptr<const PublishedView> publish(
+      const std::vector<Tag>& held,
+      const std::shared_ptr<const PublishedView>& previous) const;
+  /** `metricsRelativeTo` over a published view. Any thread: reads only the view (and live scroll offsets). */
+  bool metricsFromPublished(
+      const PublishedView& view,
+      Tag tag,
+      Tag ancestorTag,
+      Metrics& out,
+      bool includeTransform = true,
+      bool includeScroll = true) const;
+
  private:
+  /** One node on the way from a measured node to its ancestor (`metricsAlong`). */
+  struct ChainLink {
+    Tag tag{0};
+    Tag parent{0};
+    bool hasFrame{false};
+    bool rootNodeKind{false};
+    bool scrollView{false};
+    float left{0};
+    float top{0};
+    float width{0};
+    float height{0};
+    const LoomProps* props{nullptr};
+  };
+  struct LiveChain;
+  struct PublishedChain;
+  /** `metricsRelativeTo` over a source of links: the live renderer or a published view. */
+  template <typename Source>
+  bool metricsAlong(
+      const Source& source,
+      Tag tag,
+      Tag ancestorTag,
+      Metrics& out,
+      bool includeTransform,
+      bool includeScroll) const;
+
   /** The live scroll offsets of `tags`, in order, from one host read at most. */
   std::vector<std::pair<float, float>> liveScrollOffsets(
       const std::vector<Tag>& tags) const;

@@ -2493,6 +2493,12 @@
       "area": "startup",
       "layer": "android",
       "baseHash": "4ee818c94ab94b951ac0274f940abeae12cb8da9c65ae40ba758dc76fde110de"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/runtimescheduler/LoomMainThreadCalls.h",
+      "area": "threading",
+      "layer": "core"
     }
   ]
 }
