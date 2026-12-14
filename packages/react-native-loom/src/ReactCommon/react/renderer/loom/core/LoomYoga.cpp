@@ -1,5 +1,6 @@
 /* Copyright (c) Meta Platforms, Inc. and affiliates. */
 
+#include "../worker/LoomWorker.h"
 #include "LoomRenderer.h"
 #include "LoomRendererInternals.h"
 
@@ -185,7 +186,8 @@ YGSize LoomRenderer::measureCompat(
   context.pointScaleFactor =
       rendererOf(yogaNode) != nullptr ? rendererOf(yogaNode)->pointScaleFactor_
                                       : 1.0f;
-  const auto size = node->compatNode()->measure(context, constraints);
+  Size size;
+  LoomWorker::library([&] { size = node->compatNode()->measure(context, constraints); });
   return YGSize{static_cast<float>(size.width), static_cast<float>(size.height)};
 }
 
@@ -389,7 +391,7 @@ void LoomRenderer::layoutHostedContent() {
     LayoutConstraints constraints;
     constraints.minimumSize = size;
     constraints.maximumSize = size;
-    host->compatNode()->measure(context, constraints);
+    LoomWorker::library([&] { host->compatNode()->measure(context, constraints); });
   }
 }
 

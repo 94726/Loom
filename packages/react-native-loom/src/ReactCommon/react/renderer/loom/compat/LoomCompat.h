@@ -129,6 +129,10 @@ class LoomCompatNode {
   const ShadowNode& shadowNode() const {
     return *node_;
   }
+  /** Replaced, never changed, by every update: its identity stands for its content. */
+  const std::shared_ptr<const ShadowNode>& shadowNodeShared() const {
+    return node_;
+  }
   const State::Shared& state() const {
     return node_->getState();
   }

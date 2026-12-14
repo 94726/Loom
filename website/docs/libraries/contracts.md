@@ -10,6 +10,13 @@ shadow tree and mounting, not the interfaces libraries are written against:
   - a component whose descriptor carries its own logic (custom state, `adopt`,
     `measureContent`, a hand-written ShadowNode) gets a real ShadowNode, so its layout, state
     updates from native code and measuring behave as in Fabric;
+  - that ShadowNode's code (props parsing, `adopt`, state updates, `measureContent`) runs on the
+    thread that lays out the commit, as in Fabric, and may wait for the main thread: the main
+    thread never waits for a commit being laid out. A main-thread read of a node a library holds
+    (`measure`, its newest ShadowNode, a commit from native code) sees the last finished commit
+    while the next one lays out, as Fabric reads the committed revision. With `loom.js=main`,
+    JavaScript waits for its own commits on the main thread, so a measure runs on the main thread,
+    as in Fabric there;
   - that ShadowNode's traits decide what Fabric would mount: whether the component and its
     children keep their views, and whether `measure` stops at it;
   - a component that lays out its own children (a leaf Yoga node that sizes itself to hosted

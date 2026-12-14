@@ -8,6 +8,7 @@
 #include "LoomRenderer.h"
 #include "LoomRendererInternals.h"
 #include <react/renderer/core/LayoutableShadowNode.h>
+#include <react/renderer/runtimescheduler/LoomMainThreadCalls.h>
 
 #include <algorithm>
 #include <cmath>
@@ -647,25 +648,19 @@ unsigned LoomRenderer::compareDocumentPosition(Tag tag, Tag otherTag)
   return ancestors[index] > otherAncestors[index] ? preceding : following;
 }
 
-bool LoomRenderer::metricsRelativeTo(
+template <typename Source>
+bool LoomRenderer::metricsAlong(
+    const Source& source,
     Tag tag,
     Tag ancestorTag,
     Metrics& out,
     bool includeTransform,
     bool includeScroll) const {
-  const auto* node = find(tag);
+  ChainLink self;
   // A view-less node (a span, a raw run, a paragraph's non-text child) has no
   // frame of its own, exactly as it has no layout metrics in the shadow tree.
-  if (node == nullptr || node->yogaNode == nullptr) {
+  if (!source.link(tag, self) || !self.hasFrame) {
     return false;
-  }
-
-  auto ownWidth = YGNodeLayoutGetWidth(node->yogaNode);
-  auto ownHeight = YGNodeLayoutGetHeight(node->yogaNode);
-  {
-    float frameLeft = 0;
-    float frameTop = 0;
-    inlineAttachmentFrame(*node, frameLeft, frameTop, ownWidth, ownHeight);
   }
   DirectTransform accumulated;
 
@@ -676,18 +671,18 @@ bool LoomRenderer::metricsRelativeTo(
   size_t nextScroll = 0;
   if (includeScroll && operations_.readLive) {
     std::vector<Tag> scrollTags;
-    for (const auto* current = node; current != nullptr;) {
-      if (ancestorTag != 0 && current->tag == ancestorTag) {
+    for (ChainLink current = self;;) {
+      if (ancestorTag != 0 && current.tag == ancestorTag) {
         break;
       }
-      if (current->parent == 0) {
+      if (current.parent == 0) {
         break;
       }
-      const auto* parent = find(current->parent);
-      if (parent == nullptr) {
+      ChainLink parent;
+      if (!source.link(current.parent, parent)) {
         break;
       }
-      scrollTags.push_back(parent->tag);
+      scrollTags.push_back(parent.tag);
       current = parent;
     }
     if (!scrollTags.empty()) {
@@ -696,51 +691,39 @@ bool LoomRenderer::metricsRelativeTo(
   }
 
   // Build one local-to-ancestor matrix. In particular, zero means “surface
-  // root”, not “stop after the first parent”. The old implementation did the
-  // latter, which made nested measureInWindow/bounding-rect calls wrong.
-  for (const auto* current = node; current != nullptr;) {
-    if (ancestorTag != 0 && current->tag == ancestorTag) {
+  // root”, not “stop after the first parent”.
+  ChainLink current = self;
+  for (bool first = true;; first = false) {
+    if (ancestorTag != 0 && current.tag == ancestorTag) {
       break;
     }
     // As Fabric's getRelativeLayoutMetrics: a RootNodeKind ancestor is the origin of its content
     // (its own frame and transform are not applied; its content offset and scroll above were).
-    if (current != node && current->roleRootNodeKind) {
+    if (!first && current.rootNodeKind) {
       break;
     }
-    if (current->yogaNode != nullptr) {
-      auto width = YGNodeLayoutGetWidth(current->yogaNode);
-      auto height = YGNodeLayoutGetHeight(current->yogaNode);
-      auto left = YGNodeLayoutGetLeft(current->yogaNode);
-      auto top = YGNodeLayoutGetTop(current->yogaNode);
-      inlineAttachmentFrame(*current, left, top, width, height);
-      DirectTransform local{
-          1,
-          0,
-          0,
-          1,
-          left,
-          top};
-      if (includeTransform && hasUnsupportedTransform(current->props)) {
+    if (current.hasFrame) {
+      DirectTransform local{1, 0, 0, 1, current.left, current.top};
+      if (includeTransform && hasUnsupportedTransform(*current.props)) {
         if (operations_.reportUnsupportedTransform) {
-          operations_.reportUnsupportedTransform(surfaceId_, current->tag);
+          operations_.reportUnsupportedTransform(surfaceId_, current.tag);
         }
         return false;
       }
       if (includeTransform) {
-        local = multiplyTransform(
-            local, transformAroundOrigin(current->props, width, height));
+        local = multiplyTransform(local, transformAroundOrigin(*current.props, current.width, current.height));
       }
       accumulated = multiplyTransform(local, accumulated);
     }
 
-    if (current->parent == 0) {
+    if (current.parent == 0) {
       if (ancestorTag != 0) {
         return false;
       }
       break;
     }
-    const auto* parent = find(current->parent);
-    if (parent == nullptr) {
+    ChainLink parent;
+    if (!source.link(current.parent, parent)) {
       return false;
     }
     // Fabric's getRelativeLayoutMetrics moves a descendant by each ancestor's
@@ -750,57 +733,208 @@ bool LoomRenderer::metricsRelativeTo(
     // iOS, by the height its view reports in state), so a measurement taken from
     // the layout alone has to add it too. A ScrollView's is its scroll position,
     // which `includeScroll` reads from the live view.
-    if (includeTransform && !isScrollViewName(parent->componentName)) {
-      if (const auto* compat = parent->compatNode(); compat != nullptr) {
-        if (const auto* layoutable =
-                dynamic_cast<const LayoutableShadowNode*>(&compat->shadowNode())) {
-          const auto origin = layoutable->getContentOriginOffset(true);
-          if (origin.x != 0 || origin.y != 0) {
-            accumulated = multiplyTransform(
-                DirectTransform{
-                    1,
-                    0,
-                    0,
-                    1,
-                    static_cast<float>(origin.x),
-                    static_cast<float>(origin.y)},
-                accumulated);
-          }
-        }
+    if (includeTransform && !parent.scrollView) {
+      const auto origin = source.contentOrigin(parent.tag);
+      if (origin.first != 0 || origin.second != 0) {
+        accumulated = multiplyTransform(DirectTransform{1, 0, 0, 1, origin.first, origin.second}, accumulated);
       }
     }
     if (includeScroll) {
       const auto scroll = nextScroll < liveScrolls.size()
-          ? DirectScrollOffset{liveScrolls[nextScroll].first,
-                               liveScrolls[nextScroll].second}
-          : liveScrollOffsetOf(
-                operations_, surfaceId_, parent->tag, parent->props);
+          ? DirectScrollOffset{liveScrolls[nextScroll].first, liveScrolls[nextScroll].second}
+          : liveScrollOffsetOf(operations_, surfaceId_, parent.tag, *parent.props);
       nextScroll += 1;
-#if LOOM_PROFILE
-      std::fprintf(
-          stderr,
-          "LoomScrollMetric target=%d node=%d parent=%d liveOffsetDip=%.3f,%.3f\n",
-          static_cast<int>(tag),
-          static_cast<int>(current->tag),
-          static_cast<int>(parent->tag),
-          scroll.x,
-          scroll.y);
-#endif
-      accumulated = multiplyTransform(
-          DirectTransform{1, 0, 0, 1, -scroll.x, -scroll.y}, accumulated);
+      accumulated = multiplyTransform(DirectTransform{1, 0, 0, 1, -scroll.x, -scroll.y}, accumulated);
     }
     current = parent;
   }
 
   const auto p0 = accumulated.apply(0, 0);
-  const auto p1 = accumulated.apply(ownWidth, 0);
-  const auto p2 = accumulated.apply(0, ownHeight);
-  const auto p3 = accumulated.apply(ownWidth, ownHeight);
+  const auto p1 = accumulated.apply(self.width, 0);
+  const auto p2 = accumulated.apply(0, self.height);
+  const auto p3 = accumulated.apply(self.width, self.height);
   out.x = std::min({p0.first, p1.first, p2.first, p3.first});
   out.y = std::min({p0.second, p1.second, p2.second, p3.second});
   out.width = std::max({p0.first, p1.first, p2.first, p3.first}) - out.x;
   out.height = std::max({p0.second, p1.second, p2.second, p3.second}) - out.y;
   return true;
+}
+
+namespace {
+std::pair<float, float> contentOriginOf(const LoomCompatNode* compat) {
+  if (compat != nullptr) {
+    if (const auto* layoutable = dynamic_cast<const LayoutableShadowNode*>(&compat->shadowNode())) {
+      const auto origin = layoutable->getContentOriginOffset(true);
+      return {static_cast<float>(origin.x), static_cast<float>(origin.y)};
+    }
+  }
+  return {0, 0};
+}
+} // namespace
+
+/** The live renderer as a source of chain links. */
+struct LoomRenderer::LiveChain {
+  const LoomRenderer& renderer;
+  bool link(Tag tag, ChainLink& out) const {
+    const auto* node = renderer.find(tag);
+    if (node == nullptr) {
+      return false;
+    }
+    out.tag = node->tag;
+    out.parent = node->parent;
+    out.hasFrame = node->yogaNode != nullptr;
+    out.rootNodeKind = node->roleRootNodeKind;
+    out.scrollView = renderer.isScrollViewName(node->componentName);
+    out.props = &node->props;
+    if (out.hasFrame) {
+      out.width = YGNodeLayoutGetWidth(node->yogaNode);
+      out.height = YGNodeLayoutGetHeight(node->yogaNode);
+      out.left = YGNodeLayoutGetLeft(node->yogaNode);
+      out.top = YGNodeLayoutGetTop(node->yogaNode);
+      renderer.inlineAttachmentFrame(*node, out.left, out.top, out.width, out.height);
+    }
+    return true;
+  }
+  std::pair<float, float> contentOrigin(Tag tag) const {
+    const auto* node = renderer.find(tag);
+    return contentOriginOf(node == nullptr ? nullptr : node->compatNode());
+  }
+};
+
+/** A published view as a source of chain links. */
+struct LoomRenderer::PublishedChain {
+  const PublishedView& view;
+  bool link(Tag tag, ChainLink& out) const {
+    const auto* node = view.find(tag);
+    if (node == nullptr) {
+      return false;
+    }
+    out.tag = tag;
+    out.parent = node->parent;
+    out.hasFrame = node->hasFrame;
+    out.rootNodeKind = node->rootNodeKind;
+    out.scrollView = node->scrollView;
+    out.props = &node->props;
+    out.left = node->left;
+    out.top = node->top;
+    out.width = node->width;
+    out.height = node->height;
+    return true;
+  }
+  std::pair<float, float> contentOrigin(Tag tag) const {
+    const auto* node = view.find(tag);
+    return node == nullptr ? std::pair<float, float>{0, 0} : std::pair<float, float>{node->originX, node->originY};
+  }
+};
+
+bool LoomRenderer::metricsRelativeTo(
+    Tag tag,
+    Tag ancestorTag,
+    Metrics& out,
+    bool includeTransform,
+    bool includeScroll) const {
+  return metricsAlong(LiveChain{*this}, tag, ancestorTag, out, includeTransform, includeScroll);
+}
+
+bool LoomRenderer::metricsFromPublished(
+    const PublishedView& view,
+    Tag tag,
+    Tag ancestorTag,
+    Metrics& out,
+    bool includeTransform,
+    bool includeScroll) const {
+  return metricsAlong(PublishedChain{view}, tag, ancestorTag, out, includeTransform, includeScroll);
+}
+
+std::shared_ptr<const LoomRenderer::PublishedView> LoomRenderer::publish(
+    const std::vector<Tag>& held,
+    const std::shared_ptr<const PublishedView>& previous) const {
+  // The held nodes and every ancestor, each once, with how many of them each has as children.
+  std::vector<const Node*> nodes;
+  TagMap<uint32_t> collected;
+  collected.reserve(held.size() * 4);
+  for (const auto tag : held) {
+    for (const auto* node = find(tag); node != nullptr && collected.emplace(node->tag, 0).second;
+         node = node->parent == 0 ? nullptr : find(node->parent)) {
+      nodes.push_back(node);
+    }
+  }
+  for (const auto* node : nodes) {
+    if (const auto parent = collected.find(node->parent); parent != collected.end()) {
+      parent->second += 1;
+    }
+  }
+  std::vector<std::pair<Tag, std::shared_ptr<const PublishedNode>>> records;
+  records.reserve(nodes.size());
+  bool changed = previous == nullptr || previous->rootTag != rootTag_ || previous->nodes.size() != nodes.size();
+  for (const auto* node : nodes) {
+    PublishedNode record;
+    record.identity = node->identity;
+    record.parent = node->parent;
+    record.propsGeneration = node->propsGeneration;
+    record.componentName = &node->componentName.str();
+    record.layoutOnly = node->layoutOnlyNode;
+    record.virtualNode = node->virtualNode;
+    ChainLink link;
+    LiveChain{*this}.link(node->tag, link);
+    record.hasFrame = link.hasFrame;
+    record.rootNodeKind = link.rootNodeKind;
+    record.scrollView = link.scrollView;
+    record.left = link.left;
+    record.top = link.top;
+    record.width = link.width;
+    record.height = link.height;
+    const auto* old = previous == nullptr ? nullptr : previous->find(node->tag);
+    if (const auto* compat = node->compatNode()) {
+      record.compatNode = compat->shadowNodeShared();
+      if (old != nullptr && old->compatNode == record.compatNode) {
+        record.originX = old->originX;
+        record.originY = old->originY;
+      } else if (!record.scrollView) {
+        std::tie(record.originX, record.originY) = contentOriginOf(compat);
+      }
+    }
+    // Children in the renderer's order; only a node with several of them collected scans its own.
+    const auto childCount = collected.at(node->tag);
+    if (childCount == 1) {
+      for (const auto* other : nodes) {
+        if (other->parent == node->tag) {
+          record.children.push_back(other->tag);
+          break;
+        }
+      }
+    } else if (childCount > 1) {
+      record.children.reserve(childCount);
+      for (const auto child : node->children) {
+        if (collected.contains(child)) {
+          record.children.push_back(child);
+        }
+      }
+    }
+    if (old != nullptr && old->identity == record.identity && old->parent == record.parent &&
+        old->propsGeneration == record.propsGeneration && old->hasFrame == record.hasFrame &&
+        old->rootNodeKind == record.rootNodeKind && old->left == record.left && old->top == record.top &&
+        old->width == record.width && old->height == record.height && old->originX == record.originX &&
+        old->originY == record.originY && old->compatNode == record.compatNode &&
+        old->layoutOnly == record.layoutOnly && old->children == record.children) {
+      records.emplace_back(node->tag, previous->nodes.at(node->tag));
+      continue;
+    }
+    changed = true;
+    record.props = node->props;
+    record.instanceHandle = instanceHandle(node->tag);
+    records.emplace_back(node->tag, std::make_shared<const PublishedNode>(std::move(record)));
+  }
+  if (!changed) {
+    return previous;
+  }
+  auto view = std::make_shared<PublishedView>();
+  view->rootTag = rootTag_;
+  view->nodes.reserve(records.size());
+  for (auto& [tag, record] : records) {
+    view->nodes.emplace(tag, std::move(record));
+  }
+  return view;
 }
 
 namespace {
@@ -893,8 +1027,13 @@ LoomRenderer::LiveReadScope::LiveReadScope(
       }
       auto reads = renderer.operations_.readLive(
           renderer.surfaceId_, scrollTags, locationTag_);
-      if (relock) {
-        computeGate->lock();
+      if (relock && !computeGate->try_lock()) {
+        // The UI thread runs the library calls of the compute it waits for (`LoomWorker::library`).
+        if (LoomMainThreadCalls::onMainThread()) {
+          LoomMainThreadCalls::waitServing([computeGate] { return computeGate->try_lock(); });
+        } else {
+          computeGate->lock();
+        }
       }
       for (size_t index = 0;
            index < scrollTags.size() && index < reads.scrollOffsets.size();
