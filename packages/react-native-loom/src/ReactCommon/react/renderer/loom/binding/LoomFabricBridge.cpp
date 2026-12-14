@@ -128,6 +128,9 @@ struct LoomBinding::FabricSource {
   virtual ~FabricSource() = default;
   explicit FabricSource(const LoomRenderer& renderer) : renderer(renderer) {}
   virtual bool node(Tag tag, Node& out) const = 0;
+  /** False for a published view: what it says may be older than what JavaScript has. */
+  virtual bool latest() const = 0;
+  virtual Tag rootTag() const = 0;
   virtual InstanceHandle::Shared instanceHandle(Tag tag) const = 0;
   virtual const std::vector<Tag>* children(Tag tag) const = 0;
   virtual bool metrics(Tag tag, Tag ancestorTag, LoomRenderer::Metrics& out, bool includeTransform, bool includeScroll)
@@ -152,6 +155,12 @@ struct LoomBinding::LiveFabricSource final : FabricSource {
     }
     return true;
   }
+  bool latest() const override {
+    return true;
+  }
+  Tag rootTag() const override {
+    return renderer.rootTag();
+  }
   InstanceHandle::Shared instanceHandle(Tag tag) const override {
     return renderer.instanceHandle(tag);
   }
@@ -173,20 +182,24 @@ struct LoomBinding::PublishedFabricSource final : FabricSource {
     if (record == nullptr) {
       return false;
     }
-    out.componentName = record->componentName;
+    out.componentName = &record->componentName;
     out.props = &record->props;
     out.propsGeneration = record->propsGeneration;
     out.identity = record->identity;
     out.parent = record->parent;
-    if (record->compatNode != nullptr) {
-      out.compatDescriptor = &record->compatNode->getComponentDescriptor();
-      out.compatProps = record->compatNode->getProps();
-    }
+    out.compatDescriptor = record->compatDescriptor;
+    out.compatProps = record->compatProps;
     return true;
   }
-  InstanceHandle::Shared instanceHandle(Tag tag) const override {
-    const auto* record = view.find(tag);
-    return record == nullptr ? nullptr : record->instanceHandle;
+  bool latest() const override {
+    return false;
+  }
+  Tag rootTag() const override {
+    return view.rootTag;
+  }
+  /** Instance handles are JavaScript references, which a published view does not keep. */
+  InstanceHandle::Shared instanceHandle(Tag) const override {
+    return nullptr;
   }
   const std::vector<Tag>* children(Tag tag) const override {
     const auto* record = view.find(tag);
@@ -199,7 +212,7 @@ struct LoomBinding::PublishedFabricSource final : FabricSource {
 };
 
 void LoomBinding::readForFabric(
-    SurfaceId surfaceId,
+    const std::shared_ptr<LoomRenderer>& renderer,
     const std::function<void()>& live,
     const std::function<void(const LoomRenderer::PublishedView&)>& published) {
   if (!worker_->onUIThread() || LoomWorker::javaScriptOnUIThread()) {
@@ -209,44 +222,68 @@ void LoomBinding::readForFabric(
   if (worker_->readLatest(live)) {
     return;
   }
-  if (auto view = publishedView(surfaceId)) {
+  if (auto view = publishedView(renderer)) {
     published(*view);
   }
 }
 
-void LoomBinding::publishSurface(SurfaceId surfaceId, const LoomRenderer& renderer) {
-  std::vector<Tag> held;
-  {
-    std::lock_guard lock(fabricFamiliesMutex_);
-    const auto families = fabricFamilies_.find(surfaceId);
-    if (families != fabricFamilies_.end()) {
-      held.reserve(families->second.size());
-      for (const auto& entry : families->second) {
-        held.push_back(entry.first);
+namespace {
+bool sameOwner(const std::weak_ptr<const LoomRenderer>& entry, const std::shared_ptr<LoomRenderer>& renderer) {
+  return !entry.owner_before(renderer) && !renderer.owner_before(entry);
+}
+} // namespace
+
+void LoomBinding::publishSurface(const std::shared_ptr<LoomRenderer>& renderer) {
+  const auto surfaceId = renderer->surfaceId();
+  std::lock_guard publishing(publishMutex_);
+  for (;;) {
+    std::vector<Tag> held;
+    {
+      std::lock_guard lock(fabricFamiliesMutex_);
+      familiesAdded_.erase(surfaceId);
+      const auto families = fabricFamilies_.find(surfaceId);
+      if (families != fabricFamilies_.end()) {
+        held.reserve(families->second.size());
+        for (const auto& entry : families->second) {
+          held.push_back(entry.first);
+        }
       }
     }
-  }
-  std::shared_ptr<const LoomRenderer::PublishedView> previous;
-  {
-    std::lock_guard lock(publishedMutex_);
-    if (held.empty()) {
-      published_.erase(surfaceId);
+    std::shared_ptr<const LoomRenderer::PublishedView> previous;
+    {
+      std::lock_guard lock(publishedMutex_);
+      const auto it = published_.find(surfaceId);
+      if (held.empty()) {
+        if (it != published_.end() && sameOwner(it->second.renderer, renderer)) {
+          published_.erase(it);
+        }
+        return;
+      }
+      if (it != published_.end() && sameOwner(it->second.renderer, renderer)) {
+        previous = it->second.view;
+      }
+    }
+    auto view = renderer->publish(held, previous);
+    // Stored only while the surface still has families: a stop erases them before it erases its view. A family
+    // handed out while this ran is published by another pass, still between the same computes.
+    std::lock_guard families(fabricFamiliesMutex_);
+    if (!fabricFamilies_.contains(surfaceId)) {
       return;
     }
-    if (const auto it = published_.find(surfaceId); it != published_.end()) {
-      previous = it->second;
+    {
+      std::lock_guard lock(publishedMutex_);
+      published_[surfaceId] = PublishedEntry{renderer, std::move(view)};
+    }
+    if (!familiesAdded_.contains(surfaceId)) {
+      return;
     }
   }
-  auto view = renderer.publish(held, previous);
-  std::lock_guard lock(publishedMutex_);
-  published_[surfaceId] = std::move(view);
 }
 
 void LoomBinding::publishHeld() {
-  if (LoomWorker::javaScriptOnUIThread() || !hasFabricFamilies_.load(std::memory_order_relaxed)) {
+  if (LoomWorker::javaScriptOnUIThread() || !hasFabricFamilies_.load(std::memory_order_acquire)) {
     return;
   }
-  familiesAdded_.store(false, std::memory_order_relaxed);
   std::vector<SurfaceId> surfaces;
   {
     std::lock_guard lock(fabricFamiliesMutex_);
@@ -264,21 +301,29 @@ void LoomBinding::publishHeld() {
   }
   for (const auto surfaceId : surfaces) {
     if (auto renderer = findRenderer(surfaceId)) {
-      publishSurface(surfaceId, *renderer);
+      publishSurface(renderer);
     }
   }
 }
 
-void LoomBinding::publishIfFamiliesAdded(SurfaceId surfaceId, const LoomRenderer& renderer) {
-  if (!LoomWorker::javaScriptOnUIThread() && familiesAdded_.exchange(false, std::memory_order_relaxed)) {
-    publishSurface(surfaceId, renderer);
+void LoomBinding::publishIfFamiliesAdded(const std::shared_ptr<LoomRenderer>& renderer) {
+  if (LoomWorker::javaScriptOnUIThread()) {
+    return;
   }
+  {
+    std::lock_guard lock(fabricFamiliesMutex_);
+    if (!familiesAdded_.contains(renderer->surfaceId())) {
+      return;
+    }
+  }
+  publishSurface(renderer);
 }
 
-std::shared_ptr<const LoomRenderer::PublishedView> LoomBinding::publishedView(SurfaceId surfaceId) {
+std::shared_ptr<const LoomRenderer::PublishedView> LoomBinding::publishedView(
+    const std::shared_ptr<LoomRenderer>& renderer) {
   std::lock_guard lock(publishedMutex_);
-  const auto it = published_.find(surfaceId);
-  return it == published_.end() ? nullptr : it->second;
+  const auto it = published_.find(renderer->surfaceId());
+  return it == published_.end() || !sameOwner(it->second.renderer, renderer) ? nullptr : it->second.view;
 }
 
 ShadowNodeFamily::Shared LoomBinding::fabricFamilyLocked(
@@ -286,13 +331,26 @@ ShadowNodeFamily::Shared LoomBinding::fabricFamilyLocked(
     SurfaceId surfaceId,
     Tag tag,
     uint64_t identity,
-    const InstanceHandle::Shared& instanceHandle) {
-  hasFabricFamilies_.store(true, std::memory_order_relaxed);
+    const InstanceHandle::Shared& instanceHandle,
+    bool latest) {
   // Released families are destroyed here when this runs on the JS thread (see
   // header); Reanimated also calls in from the UI thread, which must not.
   if (LoomWorker::javaScriptOnUIThread() || !worker_->onUIThread()) {
     releasedFabricFamilies_.clear();
   }
+  if (!latest) {
+    // A published view may be older than the entry: an entry with another identity is newer, never replaced.
+    if (const auto families = fabricFamilies_.find(surfaceId); families != fabricFamilies_.end()) {
+      if (const auto found = families->second.find(tag);
+          found != families->second.end() && found->second.family != nullptr &&
+          &found->second.family->getComponentDescriptor() == &descriptor) {
+        return found->second.family;
+      }
+    }
+    return descriptor.createFamily(
+        ShadowNodeFamilyFragment{.tag = tag, .surfaceId = surfaceId, .instanceHandle = instanceHandle});
+  }
+  hasFabricFamilies_.store(true, std::memory_order_release);
   auto& entry = fabricFamilies_[surfaceId][tag];
   if (entry.family != nullptr && entry.identity == identity &&
       &entry.family->getComponentDescriptor() == &descriptor) {
@@ -306,7 +364,7 @@ ShadowNodeFamily::Shared LoomBinding::fabricFamilyLocked(
           .tag = tag,
           .surfaceId = surfaceId,
           .instanceHandle = instanceHandle});
-  familiesAdded_.store(true, std::memory_order_relaxed);
+  familiesAdded_.insert(surfaceId);
   entry = FabricFamily{};
   entry.family = family;
   entry.identity = identity;
@@ -367,8 +425,8 @@ std::shared_ptr<const ShadowNode> LoomBinding::shadowNodeFromJs(
       [&](LoomBinding& binding, const std::shared_ptr<LoomRenderer>& liveRenderer) {
         result = binding.handleShadowNode(*ref);
         // A node handed out after the last compute ended is published now, for the UI thread's reads of it.
-        if (!LoomWorker::javaScriptOnUIThread() && binding.familiesAdded_.load(std::memory_order_relaxed)) {
-          const auto publish = [&] { binding.publishIfFamiliesAdded(ref->surfaceId, *liveRenderer); };
+        if (!LoomWorker::javaScriptOnUIThread()) {
+          const auto publish = [&] { binding.publishIfFamiliesAdded(liveRenderer); };
           if (binding.worker_->onUIThread()) {
             binding.worker_->readLatest(publish);
           } else {
@@ -478,9 +536,12 @@ std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFrom(
         surfaceId,
         tag,
         info.identity,
-        source.instanceHandle(tag));
+        source.instanceHandle(tag),
+        source.latest());
     if (props == nullptr) {
-      auto& entry = fabricFamilies_[surfaceId][tag];
+      // A published read caches nothing: an entry it would fill may be a newer node's.
+      FabricFamily transient;
+      auto& entry = source.latest() ? fabricFamilies_[surfaceId][tag] : transient;
       if (entry.props != nullptr &&
           entry.propsGeneration == info.propsGeneration &&
           entry.propsDescriptor == descriptor) {
@@ -515,7 +576,7 @@ std::shared_ptr<ShadowNode> LoomBinding::fabricNodeFrom(
     LoomRenderer::Metrics metrics;
     if (source.metrics(
             tag,
-            info.parent == source.renderer.rootTag() ? 0 : info.parent,
+            info.parent == source.rootTag() ? 0 : info.parent,
             metrics,
             /*includeTransform=*/false,
             /*includeScroll=*/false)) {
@@ -540,10 +601,10 @@ std::shared_ptr<const ShadowNode> LoomBinding::newestShadowNode(
           const std::shared_ptr<LoomRenderer>& liveRenderer) {
         binding.synchronizeForFabricRead();
         binding.readForFabric(
-            surfaceId,
+            liveRenderer,
             [&] {
               result = binding.fabricNodeFrom(LiveFabricSource(*liveRenderer), tag, nullptr);
-              binding.publishIfFamiliesAdded(surfaceId, *liveRenderer);
+              binding.publishIfFamiliesAdded(liveRenderer);
             },
             [&](const LoomRenderer::PublishedView& view) {
               result = binding.fabricNodeFrom(PublishedFabricSource(*liveRenderer, view), tag, nullptr);
@@ -580,8 +641,16 @@ std::optional<LayoutMetrics> LoomBinding::relativeLayoutMetrics(
           }
           result = layoutMetricsFrom(metrics);
         };
+        if (!binding.worker_->onUIThread() && !binding.worker_->onComputingThread()) {
+          // The scroll offsets are read first, from the UI thread, with the gate released: the UI thread may be
+          // waiting for it.
+          auto gate = binding.worker_->readLock();
+          LoomRenderer::LiveReadScope liveReads(*liveRenderer, shadowNode.getTag(), false, nullptr, &gate, true);
+          read(LiveFabricSource(*liveRenderer));
+          return;
+        }
         binding.readForFabric(
-            surfaceId,
+            liveRenderer,
             [&] { read(LiveFabricSource(*liveRenderer)); },
             [&](const LoomRenderer::PublishedView& view) { read(PublishedFabricSource(*liveRenderer, view)); });
       });
@@ -624,8 +693,8 @@ void LoomBinding::apiUpdateProps(
     return;
   }
   // Staging needs the node's identity, from the renderer. Off the UI thread that waits at most for a compute in
-  // progress. The UI thread does not wait for one (it may be waiting for this thread): the props then apply to
-  // whichever node has the tag once that compute is done (0), the node a wait would have found.
+  // progress. The UI thread does not wait for one (it may be waiting for this thread): the compute in progress
+  // stages the props as it ends (`stagePendingApiProps`), with the node a wait would have found.
   std::optional<uint64_t> identity;
   const auto live = [&] {
     if (liveRenderer->exists(tag)) {
@@ -635,12 +704,46 @@ void LoomBinding::apiUpdateProps(
   if (!worker_->onUIThread() || LoomWorker::javaScriptOnUIThread()) {
     worker_->readBetweenComputes(live);
   } else if (!worker_->readLatest(live)) {
-    identity = 0;
+    {
+      std::lock_guard lock(pendingApiPropsMutex_);
+      pendingApiProps_.push_back({surfaceId, tag, std::move(props)});
+      hasPendingApiProps_.store(true, std::memory_order_release);
+    }
+    // The compute may have ended before the push: then staged here, or on the UI thread once the gate is free.
+    stagePendingApiPropsOnUI();
+    return;
   }
   if (!identity.has_value()) {
     return;
   }
   stageNativeProps(tag, *identity, tokenFor(surfaceId), std::move(props));
+}
+
+void LoomBinding::stagePendingApiProps() {
+  if (!hasPendingApiProps_.load(std::memory_order_acquire)) {
+    return;
+  }
+  std::vector<PendingApiProps> pending;
+  {
+    std::lock_guard lock(pendingApiPropsMutex_);
+    pending.swap(pendingApiProps_);
+    hasPendingApiProps_.store(false, std::memory_order_relaxed);
+  }
+  for (auto& entry : pending) {
+    const auto renderer = findRenderer(entry.surfaceId);
+    if (renderer == nullptr || !renderer->exists(entry.tag)) {
+      continue;
+    }
+    if (auto token = tokenFor(entry.surfaceId)) {
+      stageNativeProps(entry.tag, renderer->identityOf(entry.tag), std::move(token), std::move(entry.props));
+    }
+  }
+}
+
+void LoomBinding::stagePendingApiPropsOnUI() {
+  if (hasPendingApiProps_.load(std::memory_order_acquire)) {
+    worker_->readLatestOrNotify([this] { stagePendingApiProps(); });
+  }
 }
 
 std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemand(
@@ -659,7 +762,7 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemand(
         }
         binding.synchronizeForFabricRead();
         // The renderer is read between computes; released before the transaction, which runs caller code.
-        std::shared_lock<std::shared_mutex> computeGate;
+        LoomComputeGateLock computeGate;
         std::shared_ptr<const LoomRenderer::PublishedView> view;
         if (binding.worker_->onComputingThread()) {
           // Reads its own compute.
@@ -670,7 +773,7 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemand(
         } else {
           computeGate = binding.worker_->tryReadLock();
           if (!computeGate.owns_lock()) {
-            view = binding.publishedView(shadowTree.getSurfaceId());
+            view = binding.publishedView(liveRenderer);
             if (view == nullptr) {
               return;
             }
@@ -688,7 +791,7 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemand(
 
 std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
     const FabricSource& source,
-    std::shared_lock<std::shared_mutex>& computeGate,
+    LoomComputeGateLock& computeGate,
     const ShadowTree& shadowTree,
     const ShadowTreeCommitTransaction& transaction) {
   const auto surfaceId = shadowTree.getSurfaceId();
@@ -706,7 +809,7 @@ std::optional<ShadowTreeCommitStatus> LoomBinding::commitOnDemandImpl(
   if (held.empty()) {
     return std::nullopt;
   }
-  const auto rootTag = source.renderer.rootTag();
+  const auto rootTag = source.rootTag();
 
   // The held nodes and every ancestor up to the surface root; a node that is
   // no longer attached to the root is left out.

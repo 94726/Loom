@@ -85,15 +85,20 @@ LoomBinding::LoomBinding(
         // runtime owns this binding throughout the callback; no registry
         // lock is held across UI effects.
         if (auto* binding = lifetime->binding) {
-          if (!LoomWorker::javaScriptOnUIThread())
+          if (!LoomWorker::javaScriptOnUIThread()) {
             binding->refreshCanMeasureTextOnWorker();
+            binding->stagePendingApiPropsOnUI();
+          }
           binding->worker_->applyReady();
           binding->presentIfAsked();
         }
       }
     });
   });
-  worker_->setComputeEnd([this] { publishHeld(); });
+  worker_->setComputeEnd([this] {
+    stagePendingApiProps();
+    publishHeld();
+  });
   {
     // Native module calls bound for the UI thread's queue wait for this binding's commits to be queued there first
     // (`loomUICallFence`). The latest binding is the one JavaScript commits through.
@@ -245,6 +250,10 @@ std::shared_ptr<LoomBinding> LoomBinding::takeEarly(
 }
 
 LoomBinding::~LoomBinding() {
+  if (!LoomMainThreadCalls::onMainThread()) {
+    // Nothing schedules the main thread for this binding's library calls once it is unreachable.
+    worker_->runLibraryCallsInline();
+  }
   // Unreachable first: no static callback (registry) or library handle (API instance) can enter
   // once these return, and the gate waits for the ones already inside. Only then stop the worker,
   // so nothing can submit to a worker that is shutting down.
@@ -411,10 +420,8 @@ void LoomBinding::submitOrderedUIEffect(
     SurfaceId surfaceId,
     std::function<void()> effect) {
   auto job = std::make_unique<LoomWorker::Job>();
-  // `run()` always invokes `compute`, so it cannot be left empty; the work
-  // itself belongs on the UI thread, after the in-flight result has been
-  // applied, which is where `applied` runs.
-  job->compute = [] {};
+  // No compute: the work belongs on the UI thread, after the in-flight result has been applied, which is where
+  // `applied` runs.
   job->applied = std::move(effect);
   submitWorkerJob(tokenFor(surfaceId), std::move(job));
 }
@@ -600,6 +607,7 @@ void LoomBinding::releaseSurfaceInternal(SurfaceId surfaceId) {
   {
     // Their instance handles are JS references: destroyed on the JS thread, with the other released families.
     std::lock_guard families(fabricFamiliesMutex_);
+    familiesAdded_.erase(surfaceId);
     if (const auto found = fabricFamilies_.find(surfaceId); found != fabricFamilies_.end()) {
       for (auto& entry : found->second) {
         releasedFabricFamilies_.push_back(std::move(entry.second.family));

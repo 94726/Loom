@@ -7,7 +7,9 @@
 
 #pragma once
 
+#include <algorithm>
 #include <atomic>
+#include <cstdint>
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -32,9 +34,12 @@ class LoomMainThreadCalls final {
 
   /**
    * Off the main thread: runs \p work there and returns once it has run. After posting it calls the wake hook
-   * (`setWakeHook`), which wakes main-thread waiters and schedules an idle main thread.
+   * (`setWakeHook`), which wakes main-thread waiters and schedules an idle main thread. Once \p withdraw holds
+   * (checked after `wakePosters`), work the main thread has not started is taken back: false, and the caller
+   * runs it.
    */
-  static void run(const std::function<void()>& work) {
+  template <typename Withdraw>
+  static bool run(const std::function<void()>& work, Withdraw&& withdraw) {
     auto& queue = state();
     Call call{&work};
     {
@@ -47,7 +52,20 @@ class LoomMainThreadCalls final {
       hook();
     }
     std::unique_lock lock(queue.mutex);
-    queue.cv.wait(lock, [&call] { return call.done; });
+    queue.cv.wait(lock, [&] { return call.done || (!call.started && withdraw()); });
+    if (call.done) {
+      return true;
+    }
+    queue.calls.erase(std::find(queue.calls.begin(), queue.calls.end(), &call));
+    queue.pending.fetch_sub(1, std::memory_order_relaxed);
+    return false;
+  }
+
+  /** Wakes the threads waiting in `run`, to check their `withdraw` again. */
+  static void wakePosters() {
+    auto& queue = state();
+    { std::lock_guard lock(queue.mutex); }
+    queue.cv.notify_all();
   }
 
   /** Main thread only: runs the work posted so far. True when it ran any. */
@@ -64,6 +82,7 @@ class LoomMainThreadCalls final {
         call = queue.calls.front();
         queue.calls.pop_front();
         queue.pending.fetch_sub(1, std::memory_order_relaxed);
+        call->started = true;
       }
       (*call->work)();
       ran = true;
@@ -88,8 +107,11 @@ class LoomMainThreadCalls final {
   /** Wakes `waitServing` callers to check their condition again (one load when there are none). */
   static void wakeWaiters() {
     auto& queue = state();
-    if (queue.waiting.load(std::memory_order_acquire) != 0) {
-      { std::lock_guard lock(queue.mutex); }
+    if (queue.waiting.load() != 0) {
+      {
+        std::lock_guard lock(queue.mutex);
+        ++queue.wakes;
+      }
       queue.cv.notify_all();
     }
   }
@@ -115,28 +137,36 @@ class LoomMainThreadCalls final {
   template <typename Done>
   static void waitServing(Done&& done) {
     using namespace std::chrono_literals;
+    auto& queue = state();
+    // Counted before `done` is checked: a change after the check then always wakes this thread.
+    queue.waiting.fetch_add(1);
     for (;;) {
       serve();
-      if (done()) {
-        return;
+      uint64_t wakes;
+      {
+        std::lock_guard lock(queue.mutex);
+        wakes = queue.wakes;
       }
-      auto& queue = state();
+      if (done()) {
+        break;
+      }
       std::unique_lock lock(queue.mutex);
-      queue.waiting.fetch_add(1, std::memory_order_acq_rel);
-      queue.cv.wait_for(lock, 1ms);
-      queue.waiting.fetch_sub(1, std::memory_order_acq_rel);
+      queue.cv.wait_for(lock, 1ms, [&] { return !queue.calls.empty() || queue.wakes != wakes; });
     }
+    queue.waiting.fetch_sub(1);
   }
 
  private:
   struct Call {
     const std::function<void()>* work;
+    bool started{false};
     bool done{false};
   };
   struct State {
     std::mutex mutex;
     std::condition_variable cv;
     std::deque<Call*> calls;
+    uint64_t wakes{0};
     std::atomic<uint32_t> pending{0};
     std::atomic<uint32_t> waiting{0};
   };

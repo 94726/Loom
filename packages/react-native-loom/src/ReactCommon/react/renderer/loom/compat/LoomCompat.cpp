@@ -296,6 +296,7 @@ LoomCompatNode::LoomCompatNode(
   node_ = descriptor_.createShadowNode(
       ShadowNodeFragment{.props = parsed, .state = state}, family);
   node_->setMounted(true);
+  revision_ = nextRevision();
 }
 
 void LoomCompatNode::updateProps(const folly::dynamic& props) {
@@ -308,6 +309,7 @@ void LoomCompatNode::updateProps(Props::Shared props) {
   const auto previousState = node_->getState();
   node_ = node_->clone(ShadowNodeFragment{.props = std::move(props)});
   node_->setMounted(true);
+  revision_ = nextRevision();
   // A descriptor's `adopt` may derive state from the props (Nitro views carry their props in state on Android):
   // the host needs that state as Fabric would mount it.
   if (node_->getState() != previousState) {
@@ -330,6 +332,7 @@ bool LoomCompatNode::updateState(const StateUpdate& update) {
   auto newState = descriptor_.createState(node_->getFamily(), newData);
   node_ = node_->clone(ShadowNodeFragment{.state = newState});
   node_->setMounted(true);
+  revision_ = nextRevision();
   stateDirty = true;
   return true;
 }
@@ -361,6 +364,7 @@ bool LoomCompatNode::setHostedChildren(
   const std::shared_ptr<const std::vector<std::shared_ptr<const ShadowNode>>> standIns = std::move(list);
   node_ = node_->clone(ShadowNodeFragment{.children = standIns});
   node_->setMounted(true);
+  revision_ = nextRevision();
   hostedChildren_ = children;
   return true;
 }

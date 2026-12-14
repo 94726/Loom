@@ -5,6 +5,7 @@
 #pragma once
 #include "../host/LoomPlatformTraits.h"
 #include "LoomWorkerProfile.h"
+#include "LoomComputeGate.h"
 #include "../binding/LoomCommitProfile.h"
 #include <react/renderer/runtimescheduler/LoomMainThreadCalls.h>
 
@@ -184,6 +185,8 @@ class LoomWorker final {
     size_t next{0};
     bool started{false};
     bool computed{false};
+    // UI only: the parked work (`park`), dropped with the result when its job is no longer active.
+    Effect parked;
   };
 
   /** A computed job waiting for the UI thread (commit-and-forget mode). */
@@ -229,6 +232,12 @@ class LoomWorker final {
       std::function<bool()> isUIThread = {})
       : isUIThread_(isUIThread ? std::move(isUIThread) : isPlatformUIThread),
         notify_(std::move(notify)) {
+    // A UI-thread apply parked on the gate retries once it is released.
+    computeGate_.setRetry([this] {
+      if (notify_) {
+        notify_();
+      }
+    });
     registerWorker();
     startThread();
   }
@@ -272,15 +281,15 @@ class LoomWorker final {
     ~ComputeScope() {
       if (owns_) {
         if (worker_.computeEnd_) {
-          worker_.computeEnd_();
+          // A destructor: an exception here would terminate with the gate held.
+          try {
+            worker_.computeEnd_();
+          } catch (...) {
+          }
         }
         computingWorker_ = previous_;
         worker_.computeGate_.unlock();
         LoomMainThreadCalls::wakeWaiters();
-        // A UI-thread apply parked on this compute retries now.
-        if (worker_.retryWanted_.exchange(false) && worker_.notify_) {
-          worker_.notify_();
-        }
         if (worker_.uiGateWaiter_.load()) {
           {
             std::lock_guard lock(worker_.mutex_);
@@ -312,7 +321,8 @@ class LoomWorker final {
   template <typename F>
   static void library(F&& call) {
     auto* const worker = computingWorker_;
-    if (!javaScriptOnUIThread() || worker == nullptr || worker->onUIThread()) {
+    if (!javaScriptOnUIThread() || worker == nullptr || worker->onUIThread() ||
+        worker->libraryInline_.load(std::memory_order_acquire)) {
       call();
       return;
     }
@@ -323,12 +333,12 @@ class LoomWorker final {
    * UI only. Takes the compute gate shared, waiting for a compute in progress; meanwhile it runs the library
    * calls that compute hands to this thread, so the compute can finish.
    */
-  void lockGateOnUI(std::shared_lock<std::shared_mutex>& lock) {
+  void lockGateOnUI(LoomComputeGateLock& lock) {
     if (onComputingThread()) {
       // Library code of a compute, run here: that compute holds the gate and waits for this call.
       return;
     }
-    lock = std::shared_lock<std::shared_mutex>(computeGate_, std::try_to_lock);
+    lock = LoomComputeGateLock(computeGate_, std::try_to_lock);
     if (!lock.owns_lock()) {
       waitForGateOnUI([&lock] { return lock.try_lock(); });
     }
@@ -412,13 +422,33 @@ class LoomWorker final {
       read();
       return;
     }
-    std::shared_lock<std::shared_mutex> lock;
+    LoomComputeGateLock lock;
     if (onUIThread()) {
       lockGateOnUI(lock);
     } else {
-      lock = std::shared_lock<std::shared_mutex>(computeGate_);
+      lock = LoomComputeGateLock(computeGate_);
     }
     read();
+  }
+
+  /**
+   * `readLatest`, except that when a compute holds the gate the notify hook runs once it is released, so the caller
+   * can try again then. Any thread.
+   */
+  template <typename Read>
+  bool readLatestOrNotify(Read&& read) {
+    if (onComputingThread()) {
+      read();
+      return true;
+    }
+    computeGate_.wantRetry();
+    LoomComputeGateLock lock(computeGate_, std::try_to_lock);
+    if (!lock.owns_lock()) {
+      return false;
+    }
+    computeGate_.cancelRetry();
+    read();
+    return true;
   }
 
   /**
@@ -433,13 +463,12 @@ class LoomWorker final {
       read();
       return true;
     }
-    // Set before the attempt: the compute that makes it fail releases the gate after this, so it sees the flag.
-    retryWanted_.store(true);
-    std::shared_lock lock(computeGate_, std::try_to_lock);
+    computeGate_.wantRetry();
+    LoomComputeGateLock lock(computeGate_, std::try_to_lock);
     if (!lock.owns_lock()) {
       return false;
     }
-    retryWanted_.store(false);
+    computeGate_.cancelRetry();
     read();
     return true;
   }
@@ -477,7 +506,7 @@ class LoomWorker final {
         return false;
       }
       synchronize();
-      std::shared_lock<std::shared_mutex> lock;
+      LoomComputeGateLock lock;
       lockGateOnUI(lock);
       read();
       return true;
@@ -521,7 +550,7 @@ class LoomWorker final {
       return false;
     {
       std::lock_guard lock(mutex_);
-      if (stopping_ || running_ || result_ || completed_ || !ready_.empty() || !jobs_.empty())
+      if (stopping_ || running_ || result_ || completed_ || !ready_.empty() || !jobs_.empty() || stalled_)
         return false;
       // Publish exactly the state `run()` leaves behind for a synchronous job:
       // it skips `compute` and hands the job to the UI thread. From here on this
@@ -592,9 +621,10 @@ class LoomWorker final {
     building_ = result.get();
     try {
       LOOM_TRACE("loom.worker.compute");
-      ComputeScope scope(*this);
-      if (!owned->active || owned->active())
+      if (owned->compute && (!owned->active || owned->active())) {
+        ComputeScope scope(*this);
         owned->compute();
+      }
     } catch (...) {
       result->error = std::current_exception();
     }
@@ -695,7 +725,7 @@ class LoomWorker final {
         if (!result->started && job->applied)
           job->applied();
         result->started = true;
-        if (job->synchronous && !result->computed) {
+        if (job->synchronous && !result->computed && job->compute) {
           if (!lockGateToCompute()) {
             applying_ = wasApplying;
             stalled_ = std::make_unique<Ready>(Ready{std::move(job), std::move(result)});
@@ -717,11 +747,10 @@ class LoomWorker final {
             result->profile = LoomWorkerProfile::metrics();
           }
         }
-        if (parked_) {
-          auto retry = std::move(parked_);
-          parked_ = Effect();
-          if (!job->active || job->active())
-            retry();
+        if (result->parked) {
+          auto retry = std::move(result->parked);
+          result->parked = Effect();
+          retry();
         }
         while (!parked_ && result->next < result->effects.size()) {
           if (job->active && !job->active())
@@ -729,6 +758,8 @@ class LoomWorker final {
           result->effects[result->next++]();
         }
         if (parked_) {
+          result->parked = std::move(parked_);
+          parked_ = Effect();
           applying_ = wasApplying;
           stalled_ = std::make_unique<Ready>(Ready{std::move(job), std::move(result)});
           return false;
@@ -803,10 +834,10 @@ class LoomWorker final {
       waitForGateOnUI([this] { return computeGate_.try_lock(); });
       return true;
     }
-    // Set before the second attempt: the compute that makes it fail releases the gate after this, so it sees the flag.
-    retryWanted_.store(true);
+    // Before the second attempt: whatever makes it fail (a compute or a reader) releases the gate after this.
+    computeGate_.wantRetry();
     if (computeGate_.try_lock()) {
-      retryWanted_.store(false);
+      computeGate_.cancelRetry();
       return true;
     }
     return false;
@@ -916,12 +947,8 @@ class LoomWorker final {
     LOOM_TRACE("loomWait.synchronizeOnUI");
     if (applying_ || onComputingThread())
       return;
-    // Parked only with JavaScript off the UI thread: this thread then never waits for a compute.
-    if (stalled_) {
-      applyReady();
-      if (stalled_)
-        return;
-    }
+    if (!resumeParked())
+      return;
     for (;;) {
       const auto calls = mainCallGeneration();
       serveMainCalls();
@@ -937,9 +964,30 @@ class LoomWorker final {
           return;
       }
       applyReady();
-      if (stalled_)
+      if (!resumeParked())
         return;
     }
+  }
+
+  /**
+   * UI only. Resumes a parked apply; false while it stays parked. With JavaScript on the UI thread, `synchronize` is
+   * JavaScript asking for its own commits: it waits for the compute the apply parked on, running that compute's
+   * library calls, and resumes. Otherwise the UI thread never waits for a compute.
+   */
+  bool resumeParked() {
+    if (!stalled_)
+      return true;
+    applyReady();
+    while (stalled_ && javaScriptOnUIThread()) {
+      waitForGateOnUI([this] {
+        if (!computeGate_.try_lock_shared())
+          return false;
+        computeGate_.unlock_shared();
+        return true;
+      });
+      applyReady();
+    }
+    return !stalled_;
   }
 
   /** Whether computing does not wait for results to be applied (`computeAhead`). */
@@ -998,12 +1046,12 @@ class LoomWorker final {
   }
 
   /** Shared access to what the worker computes into; no job computes while it is held. */
-  std::shared_lock<std::shared_mutex> readLock() {
-    return std::shared_lock<std::shared_mutex>(computeGate_);
+  LoomComputeGateLock readLock() {
+    return LoomComputeGateLock(computeGate_);
   }
   /** `readLock` when no compute is in progress; an unlocked lock otherwise. */
-  std::shared_lock<std::shared_mutex> tryReadLock() {
-    return std::shared_lock<std::shared_mutex>(computeGate_, std::try_to_lock);
+  LoomComputeGateLock tryReadLock() {
+    return LoomComputeGateLock(computeGate_, std::try_to_lock);
   }
 
   /**
@@ -1034,6 +1082,15 @@ class LoomWorker final {
     return applying_;
   }
 
+  /**
+   * Before a stop off the UI thread: library calls of a compute run where it runs from now on, and ones it handed
+   * the UI thread that have not started come back to it. Nothing may schedule the UI thread for them any more.
+   */
+  void runLibraryCallsInline() {
+    libraryInline_.store(true, std::memory_order_release);
+    LoomMainThreadCalls::wakePosters();
+  }
+
   void shutdown() {
     {
       std::lock_guard lock(mutex_);
@@ -1041,7 +1098,9 @@ class LoomWorker final {
       jobs_.clear();
     }
     wake_.notify_all();
-    unregisterWorker();
+    if (!onUIThread()) {
+      runLibraryCallsInline();
+    }
     // A compute that is stopping may still wait for a library call it handed to this thread.
     if (onUIThread()) {
       using namespace std::chrono_literals;
@@ -1063,6 +1122,7 @@ class LoomWorker final {
 #endif
     if (thread_.joinable())
       thread_.join();
+    unregisterWorker();
     result_.reset();
     completed_.reset();
     ready_.clear();
@@ -1240,7 +1300,9 @@ class LoomWorker final {
       building_ = previousBuilding;
     };
     LOOM_TRACE("loomWait.libraryOnMain");
-    LoomMainThreadCalls::run(work);
+    if (!LoomMainThreadCalls::run(work, [this] { return libraryInline_.load(std::memory_order_acquire); })) {
+      work();
+    }
     if (error) {
       std::rethrow_exception(error);
     }
@@ -1387,9 +1449,11 @@ class LoomWorker final {
       }
       building_ = result.get();
       try {
-        ComputeScope scope(*this);
-        if (!job->synchronous && (!job->active || job->active()))
+        // A synchronous job computes in its apply; a job without a compute only orders its `applied`.
+        if (!job->synchronous && job->compute && (!job->active || job->active())) {
+          ComputeScope scope(*this);
           job->compute();
+        }
       } catch (...) {
         result->error = std::current_exception();
       }
@@ -1426,7 +1490,7 @@ class LoomWorker final {
   std::vector<Effect> spareEffects_; // guarded by mutex_
   static inline thread_local Result* building_{nullptr};
   // Exclusive while a job computes (the renderer is being written); shared by readers.
-  std::shared_mutex computeGate_;
+  LoomComputeGate computeGate_;
   static inline thread_local LoomWorker* computingWorker_{nullptr};
   bool running_{false};
   bool stopping_{false};
@@ -1435,8 +1499,8 @@ class LoomWorker final {
   // UI only: the apply that parked on a compute in progress, and the work it parked.
   std::unique_ptr<Ready> stalled_;
   Effect parked_;
-  std::atomic<bool> retryWanted_{false};
   std::atomic<bool> uiGateWaiter_{false};
+  std::atomic<bool> libraryInline_{false};
   uint64_t gateReleases_{0}; // guarded by mutex_: computes ended while the UI thread waited for the gate
   bool threadStarted_{false};
   bool threadExited_{false}; // guarded by mutex_

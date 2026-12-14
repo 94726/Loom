@@ -79,7 +79,7 @@ jsi::Value LoomBinding::getDirectDOM(
       (layoutReader || treeReader) && worker_->computesAhead() && !worker_->onUIThread();
   const bool timeMeasure = LoomWorkerProfile::enabled() && measureMethod;
   const auto measureStart = timeMeasure ? LoomWorkerProfile::Clock::now() : LoomWorkerProfile::Clock::time_point{};
-  std::shared_lock<std::shared_mutex> computedReadGate;
+  LoomComputeGateLock computedReadGate;
   bool computedOnly = false;
   if ((fastMeasure || fastRead) && worker_->awaitComputed()) {
     computedReadGate = worker_->readLock();
