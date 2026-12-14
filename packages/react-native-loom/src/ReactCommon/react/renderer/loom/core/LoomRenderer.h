@@ -41,6 +41,7 @@
 #include <react/renderer/loom/mounting/LoomMountBatch.h>
 #include <react/renderer/loom/binding/LoomEventManager.h>
 #include <react/renderer/loom/host/LoomLiveReads.h>
+#include <react/renderer/loom/worker/LoomComputeGate.h>
 #include <react/renderer/loom/host/LoomPlatformTraits.h>
 #include <react/renderer/loom/worker/LoomWorkerProfile.h>
 #include <react/renderer/loom/text/LoomTextMeasurement.h>
@@ -891,7 +892,7 @@ class LoomRenderer final {
         Tag tag,
         bool withLocation,
         const std::function<bool(Tag)>* isMounted = nullptr,
-        std::shared_lock<std::shared_mutex>* computeGate = nullptr,
+        LoomComputeGateLock* computeGate = nullptr,
         bool scrollContainersOnly = false);
     ~LiveReadScope();
     LiveReadScope(const LiveReadScope&) = delete;
@@ -942,7 +943,7 @@ class LoomRenderer final {
     uint64_t identity{0};
     Tag parent{0};
     uint32_t propsGeneration{0};
-    const std::string* componentName{nullptr};
+    std::string componentName;
     LoomProps props;
     bool hasFrame{false};
     bool rootNodeKind{false};
@@ -956,9 +957,10 @@ class LoomRenderer final {
     /** A Fabric component's `getContentOriginOffset(true)`, where it places its children (zero for a scroll view). */
     float originX{0};
     float originY{0};
-    /** A Fabric component's ShadowNode as it was. */
-    std::shared_ptr<const ShadowNode> compatNode;
-    InstanceHandle::Shared instanceHandle;
+    /** A Fabric component's descriptor and parsed props, and its ShadowNode's revision (`LoomCompatNode::revision`). */
+    const ComponentDescriptor* compatDescriptor{nullptr};
+    Props::Shared compatProps;
+    uint64_t compatRevision{0};
     /** Its published children, in the renderer's order. */
     std::vector<Tag> children;
   };

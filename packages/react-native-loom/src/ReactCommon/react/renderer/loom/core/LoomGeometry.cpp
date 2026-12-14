@@ -849,34 +849,66 @@ bool LoomRenderer::metricsFromPublished(
 std::shared_ptr<const LoomRenderer::PublishedView> LoomRenderer::publish(
     const std::vector<Tag>& held,
     const std::shared_ptr<const PublishedView>& previous) const {
-  // The held nodes and every ancestor, each once, with how many of them each has as children.
+  // The held nodes and every ancestor, each once, with how many of them each has as children and the last one.
+  struct Collected {
+    uint32_t children{0};
+    Tag child{0};
+  };
   std::vector<const Node*> nodes;
-  TagMap<uint32_t> collected;
+  TagMap<Collected> collected;
   collected.reserve(held.size() * 4);
   for (const auto tag : held) {
-    for (const auto* node = find(tag); node != nullptr && collected.emplace(node->tag, 0).second;
+    for (const auto* node = find(tag); node != nullptr && collected.emplace(node->tag, Collected{}).second;
          node = node->parent == 0 ? nullptr : find(node->parent)) {
       nodes.push_back(node);
     }
   }
   for (const auto* node : nodes) {
     if (const auto parent = collected.find(node->parent); parent != collected.end()) {
-      parent->second += 1;
+      parent->second.children += 1;
+      parent->second.child = node->tag;
     }
   }
   std::vector<std::pair<Tag, std::shared_ptr<const PublishedNode>>> records;
   records.reserve(nodes.size());
   bool changed = previous == nullptr || previous->rootTag != rootTag_ || previous->nodes.size() != nodes.size();
+  std::vector<Tag> children;
   for (const auto* node : nodes) {
+    ChainLink link;
+    LiveChain{*this}.link(node->tag, link);
+    const auto* compat = node->compatNode();
+    const uint64_t compatRevision = compat == nullptr ? 0 : compat->revision();
+    // Children in the renderer's order; only a node with several of them collected scans its own.
+    const auto& counted = collected.at(node->tag);
+    children.clear();
+    if (counted.children == 1) {
+      children.push_back(counted.child);
+    } else if (counted.children > 1) {
+      for (const auto child : node->children) {
+        if (collected.contains(child)) {
+          children.push_back(child);
+        }
+      }
+    }
+    const auto* old = previous == nullptr ? nullptr : previous->find(node->tag);
+    if (old != nullptr && old->identity == node->identity && old->parent == node->parent &&
+        old->propsGeneration == node->propsGeneration && old->hasFrame == link.hasFrame &&
+        old->rootNodeKind == link.rootNodeKind && old->scrollView == link.scrollView && old->left == link.left &&
+        old->top == link.top && old->width == link.width && old->height == link.height &&
+        old->compatRevision == compatRevision && old->layoutOnly == node->layoutOnlyNode &&
+        old->virtualNode == node->virtualNode && old->children == children) {
+      records.emplace_back(node->tag, previous->nodes.at(node->tag));
+      continue;
+    }
+    changed = true;
     PublishedNode record;
     record.identity = node->identity;
     record.parent = node->parent;
     record.propsGeneration = node->propsGeneration;
-    record.componentName = &node->componentName.str();
+    record.componentName = node->componentName.str();
+    record.props = node->props;
     record.layoutOnly = node->layoutOnlyNode;
     record.virtualNode = node->virtualNode;
-    ChainLink link;
-    LiveChain{*this}.link(node->tag, link);
     record.hasFrame = link.hasFrame;
     record.rootNodeKind = link.rootNodeKind;
     record.scrollView = link.scrollView;
@@ -884,45 +916,18 @@ std::shared_ptr<const LoomRenderer::PublishedView> LoomRenderer::publish(
     record.top = link.top;
     record.width = link.width;
     record.height = link.height;
-    const auto* old = previous == nullptr ? nullptr : previous->find(node->tag);
-    if (const auto* compat = node->compatNode()) {
-      record.compatNode = compat->shadowNodeShared();
-      if (old != nullptr && old->compatNode == record.compatNode) {
+    record.children = children;
+    if (compat != nullptr) {
+      record.compatDescriptor = &compat->shadowNode().getComponentDescriptor();
+      record.compatProps = compat->shadowNode().getProps();
+      record.compatRevision = compatRevision;
+      if (old != nullptr && old->compatRevision == compatRevision) {
         record.originX = old->originX;
         record.originY = old->originY;
       } else if (!record.scrollView) {
         std::tie(record.originX, record.originY) = contentOriginOf(compat);
       }
     }
-    // Children in the renderer's order; only a node with several of them collected scans its own.
-    const auto childCount = collected.at(node->tag);
-    if (childCount == 1) {
-      for (const auto* other : nodes) {
-        if (other->parent == node->tag) {
-          record.children.push_back(other->tag);
-          break;
-        }
-      }
-    } else if (childCount > 1) {
-      record.children.reserve(childCount);
-      for (const auto child : node->children) {
-        if (collected.contains(child)) {
-          record.children.push_back(child);
-        }
-      }
-    }
-    if (old != nullptr && old->identity == record.identity && old->parent == record.parent &&
-        old->propsGeneration == record.propsGeneration && old->hasFrame == record.hasFrame &&
-        old->rootNodeKind == record.rootNodeKind && old->left == record.left && old->top == record.top &&
-        old->width == record.width && old->height == record.height && old->originX == record.originX &&
-        old->originY == record.originY && old->compatNode == record.compatNode &&
-        old->layoutOnly == record.layoutOnly && old->children == record.children) {
-      records.emplace_back(node->tag, previous->nodes.at(node->tag));
-      continue;
-    }
-    changed = true;
-    record.props = node->props;
-    record.instanceHandle = instanceHandle(node->tag);
     records.emplace_back(node->tag, std::make_shared<const PublishedNode>(std::move(record)));
   }
   if (!changed) {
@@ -976,7 +981,7 @@ LoomRenderer::LiveReadScope::LiveReadScope(
     Tag tag,
     bool withLocation,
     const std::function<bool(Tag)>* isMounted,
-    std::shared_lock<std::shared_mutex>* computeGate,
+    LoomComputeGateLock* computeGate,
     bool scrollContainersOnly)
     : renderer_(&renderer), previous_(activeLiveReads_) {
   if (renderer.operations_.readLive) {

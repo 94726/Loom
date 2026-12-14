@@ -2058,6 +2058,12 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/worker/LoomComputeGate.h",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/worker/LoomWorker.h",
       "area": "renderer-core",
       "layer": "core"

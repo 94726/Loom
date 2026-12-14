@@ -630,9 +630,14 @@ TEST(LoomWorkerTest, AnApplyThatReadsTheRendererWaitsForAComputeWhoseLibraryCode
   LoomWorker worker([] {});
   std::vector<int> order;
   int rendererValue = 0;
-  auto effect = worker.defer(std::function<void(int)>([&](int value) {
-    worker.readBetweenComputes([&] { order.push_back(value * 10 + rendererValue); });
-  }));
+  // As a batch apply reads the renderer: parks when the gate is busy. With JavaScript on the UI thread
+  // `synchronize` waits for that compute and resumes, so it returns with everything applied.
+  std::function<void(int)> apply = [&](int value) {
+    if (!worker.tryReadBetweenComputes([&] { order.push_back(value * 10 + rendererValue); })) {
+      worker.park([&, value] { apply(value); });
+    }
+  };
+  auto effect = worker.defer(apply);
   auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value * 10); }));
 
   worker.submit(jobComputing([&] {
@@ -653,6 +658,7 @@ TEST(LoomWorkerTest, AnApplyThatReadsTheRendererWaitsForAComputeWhoseLibraryCode
     std::this_thread::yield();
   }
   worker.synchronize();
+  EXPECT_FALSE(worker.applyParked());
   EXPECT_EQ(libraryThread, std::this_thread::get_id());
   // The first job's effect read the renderer after the second compute ended.
   EXPECT_EQ(order, (std::vector<int>{15, 20, 30}));
@@ -866,7 +872,7 @@ TEST(LoomWorkerTest, LibraryCodeOnTheUIThreadReadsTheRendererOfItsComputeWithout
       // Library code calling back into Loom (a measure reading a child's layout).
       worker.readBetweenComputes([&] { readInLibrary = value; });
       worker.synchronize();
-      std::shared_lock<std::shared_mutex> gate;
+      LoomComputeGateLock gate;
       worker.lockGateOnUI(gate);
     });
   }));
@@ -913,6 +919,7 @@ TEST(LoomWorkerTest, ALibraryCallOutsideAComputeRunsOnTheCallingThread) {
 }
 
 TEST(LoomWorkerTest, ALibraryCallInAComputeOnTheUIThreadRunsInline) {
+  ScopedJavaScriptThread javaScript(true);
   LoomWorker worker([] {});
   std::thread::id ranOn;
   auto job = jobComputing([&] { LoomWorker::library([&] { ranOn = std::this_thread::get_id(); }); });
@@ -936,6 +943,24 @@ TEST(LoomWorkerTest, ShutdownOnTheUIThreadRunsALibraryCallTheStoppingComputeWait
     std::this_thread::yield();
   }
   worker->shutdown();
+  EXPECT_TRUE(ran.load());
+}
+
+TEST(LoomWorkerTest, ShutdownOffTheUIThreadRunsTheStoppingComputesLibraryCallItself) {
+  // Nothing schedules the UI thread (this one, which does not serve) for the call.
+  ScopedJavaScriptThread javaScript(true);
+  auto worker = std::make_unique<LoomWorker>([] {});
+  std::atomic<bool> inCompute{false};
+  std::atomic<bool> ran{false};
+  worker->submit(jobComputing([&] {
+    inCompute = true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    LoomWorker::library([&] { ran = true; });
+  }));
+  while (!inCompute) {
+    std::this_thread::yield();
+  }
+  std::thread([&] { worker->shutdown(); }).join();
   EXPECT_TRUE(ran.load());
 }
 
@@ -970,8 +995,6 @@ TEST(LoomWorkerTest, AnApplyThatNeedsTheRendererParksWhileAComputeRunsAndResumes
   std::atomic<int> notified{0};
   LoomWorker worker([&] { ++notified; });
   std::vector<int> order;
-  std::atomic<bool> computing{false};
-  std::atomic<bool> release{false};
   std::function<void(int)> apply = [&](int value) {
     if (!worker.tryReadBetweenComputes([&] { order.push_back(value); })) {
       worker.park([&, value] { apply(value); });
@@ -979,37 +1002,135 @@ TEST(LoomWorkerTest, AnApplyThatNeedsTheRendererParksWhileAComputeRunsAndResumes
   };
   auto effect = worker.defer(apply);
   auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value); }));
-
-  auto first = std::make_unique<LoomWorker::Job>();
-  first->compute = [&] {
+  std::atomic<int> computed{0};
+  auto job = [&](std::function<void()> compute) {
+    auto made = std::make_unique<LoomWorker::Job>();
+    made->compute = [&computed, compute = std::move(compute)] {
+      compute();
+      ++computed;
+    };
+    return made;
+  };
+  worker.submit(job([&] {
     effect(1);
     plain(2);
-  };
-  worker.submit(std::move(first));
-  auto second = std::make_unique<LoomWorker::Job>();
-  second->compute = [&] {
-    plain(3);
-    computing = true;
-    for (int attempt = 0; attempt != 400 && !release.load(); ++attempt)
-      std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  };
-  worker.submit(std::move(second));
-  for (int attempt = 0; attempt != 400 && !computing.load(); ++attempt)
+  }));
+  for (int attempt = 0; attempt != 400 && computed.load() != 1; ++attempt)
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
-  ASSERT_TRUE(computing.load());
+  ASSERT_EQ(computed.load(), 1);
 
-  const int before = notified.load();
+  // A compute the worker does not run (a library's commit), so only its end can ask for the retry.
+  std::atomic<bool> holding{false};
+  std::atomic<bool> release{false};
+  std::thread other([&] {
+    LoomWorker::ComputeScope scope(worker);
+    holding = true;
+    while (!release.load()) {
+      std::this_thread::yield();
+    }
+  });
+  while (!holding) {
+    std::this_thread::yield();
+  }
   worker.synchronize();
   EXPECT_TRUE(order.empty()) << "an apply that needs the renderer ran while a compute held it";
   EXPECT_TRUE(worker.applyParked());
+  worker.submit(job([&] { plain(3); }));
 
+  const int before = notified.load();
   release = true;
-  for (int attempt = 0; attempt != 400 && notified.load() == before; ++attempt)
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  other.join();
   EXPECT_GT(notified.load(), before) << "the end of the compute did not ask for a retry";
   worker.synchronize();
   EXPECT_FALSE(worker.applyParked());
   EXPECT_EQ(order, (std::vector<int>{1, 2, 3}));
+}
+
+TEST(LoomWorkerTest, ASynchronousComputeParkedOnAReaderResumesWhenTheReaderReleases) {
+  ScopedJavaScriptThread javaScript(false);
+  std::atomic<int> notified{0};
+  LoomWorker worker([&] { ++notified; });
+  std::atomic<bool> reading{false};
+  std::atomic<bool> release{false};
+  std::thread reader([&] {
+    auto lock = worker.readLock();
+    reading = true;
+    while (!release.load()) {
+      std::this_thread::yield();
+    }
+  });
+  while (!reading) {
+    std::this_thread::yield();
+  }
+  bool computed = false;
+  auto job = std::make_unique<LoomWorker::Job>();
+  job->synchronous = true;
+  job->compute = [&] { computed = true; };
+  ASSERT_TRUE(worker.runIfIdle(job));
+  EXPECT_FALSE(computed);
+  EXPECT_TRUE(worker.applyParked());
+
+  // Nothing may overtake the parked job.
+  auto later = std::make_unique<LoomWorker::Job>();
+  later->synchronous = true;
+  later->compute = [] {};
+  EXPECT_FALSE(worker.runIfIdle(later));
+
+  const int before = notified.load();
+  release = true;
+  reader.join();
+  EXPECT_GT(notified.load(), before) << "the reader's release did not ask for a retry";
+  worker.applyReady();
+  EXPECT_TRUE(computed);
+  EXPECT_FALSE(worker.applyParked());
+}
+
+TEST(LoomWorkerTest, ParkedWorkOfAJobNoLongerActiveNeverRuns) {
+  ScopedJavaScriptThread javaScript(false);
+  ScopedSetting setting(LoomSettingId::ComputeAhead, 1);
+  LoomWorker worker([] {});
+  std::vector<int> order;
+  std::function<void(int)> apply = [&](int value) {
+    if (!worker.tryReadBetweenComputes([&] { order.push_back(value); })) {
+      worker.park([&, value] { apply(value); });
+    }
+  };
+  auto effect = worker.defer(apply);
+  auto plain = worker.defer(std::function<void(int)>([&](int value) { order.push_back(value); }));
+  std::atomic<bool> active{true};
+  std::atomic<int> computed{0};
+  auto stopped = std::make_unique<LoomWorker::Job>();
+  stopped->active = [&] { return active.load(); };
+  stopped->compute = [&] {
+    effect(1);
+    ++computed;
+  };
+  worker.submit(std::move(stopped));
+  for (int attempt = 0; attempt != 400 && computed.load() != 1; ++attempt)
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  ASSERT_EQ(computed.load(), 1);
+  std::atomic<bool> holding{false};
+  std::atomic<bool> release{false};
+  std::thread other([&] {
+    LoomWorker::ComputeScope scope(worker);
+    holding = true;
+    while (!release.load()) {
+      std::this_thread::yield();
+    }
+  });
+  while (!holding) {
+    std::this_thread::yield();
+  }
+  worker.synchronize();
+  EXPECT_TRUE(worker.applyParked());
+  active = false;
+  release = true;
+  other.join();
+  worker.synchronize();
+  EXPECT_FALSE(worker.applyParked());
+  worker.submit(jobComputing([&] { plain(2); }));
+  worker.synchronize();
+  EXPECT_EQ(order, (std::vector<int>{2})) << "a stopped job's parked work ran with a later job";
 }
 
 TEST(LoomWorkerTest, WithJavaScriptOffTheUIThreadALibraryCallRunsOnTheComputingThread) {
@@ -1073,7 +1194,7 @@ TEST(LoomWorkerTest, AMainThreadWaitOnAnotherThreadRunsTheCallsHandedToIt) {
   std::atomic<bool> handedOff{false};
   std::atomic<bool> other{false};
   std::thread javaScript([&] {
-    LoomMainThreadCalls::run([&] { handedOff = LoomWorker::isPlatformUIThread(); });
+    LoomMainThreadCalls::run([&] { handedOff = LoomWorker::isPlatformUIThread(); }, [] { return false; });
     other = true;
   });
   LoomMainThreadCalls::waitServing([&] { return other.load(); });

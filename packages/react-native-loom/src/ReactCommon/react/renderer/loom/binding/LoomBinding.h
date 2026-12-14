@@ -740,10 +740,7 @@ class LoomBinding final : public UIManagerBinding {
   bool forceNextCommitSync_{false};
   Tag replayingNativePropsTag_{0};
   const LoomProps* replayingNativeProps_{nullptr};
-  /**
-   * Stages the write as an overlay and queues it; empty when the surface is gone. It applies to the node
-   * `identity` names, or with 0 to whichever node has the tag then.
-   */
+  /** Stages the write as an overlay and queues it; empty when the surface is gone. */
   std::optional<LoomProps> stageNativeProps(
       Tag,
       uint64_t,
@@ -1122,13 +1119,18 @@ class LoomBinding final : public UIManagerBinding {
    * animation frame on the UI thread) gets a node whose updates find nothing mounted, as with Fabric.
    */
   std::shared_ptr<const ShadowNode> handleShadowNode(const NodeRef& ref, bool surfaceLive = true);
-  /** `fabricFamilies_` entry for `tag`, (re)created for `identity`. Locked. */
+  /**
+   * `fabricFamilies_` entry for `tag`, (re)created for `identity`. Locked. With `latest` false the caller read a
+   * published view, which may be older than the entry: the entry is kept whatever its identity, and without one
+   * the family is made for this call only.
+   */
   ShadowNodeFamily::Shared fabricFamilyLocked(
       const ComponentDescriptor& descriptor,
       SurfaceId surfaceId,
       Tag tag,
       uint64_t identity,
-      const InstanceHandle::Shared& instanceHandle);
+      const InstanceHandle::Shared& instanceHandle,
+      bool latest = true);
   /** Where a Fabric read gets the tree from: the live renderer, or the view the last compute published. */
   struct FabricSource;
   struct LiveFabricSource;
@@ -1145,7 +1147,7 @@ class LoomBinding final : public UIManagerBinding {
   /** `computeGate` (held, or not needed) is released before `transaction` runs caller code. */
   std::optional<ShadowTreeCommitStatus> commitOnDemandImpl(
       const FabricSource& source,
-      std::shared_lock<std::shared_mutex>& computeGate,
+      LoomComputeGateLock& computeGate,
       const ShadowTree& shadowTree,
       const ShadowTreeCommitTransaction& transaction);
   /** Waits for every submitted commit to be applied (any thread). */
@@ -1155,7 +1157,7 @@ class LoomBinding final : public UIManagerBinding {
    * is not waited for (it may be waiting for this thread): `published` reads what the last one published.
    */
   void readForFabric(
-      SurfaceId surfaceId,
+      const std::shared_ptr<LoomRenderer>& renderer,
       const std::function<void()>& live,
       const std::function<void(const LoomRenderer::PublishedView&)>& published);
   /**
@@ -1163,13 +1165,34 @@ class LoomBinding final : public UIManagerBinding {
    * the next compute runs. The compute gate is held. Only with JavaScript off the UI thread, once a family exists.
    */
   void publishHeld();
-  void publishSurface(SurfaceId surfaceId, const LoomRenderer& renderer);
-  /** `publishSurface` when a family was handed out since the last publish. The gate is held. */
-  void publishIfFamiliesAdded(SurfaceId surfaceId, const LoomRenderer& renderer);
-  std::shared_ptr<const LoomRenderer::PublishedView> publishedView(SurfaceId surfaceId);
+  void publishSurface(const std::shared_ptr<LoomRenderer>& renderer);
+  /** `publishSurface` when a family of its surface was handed out since its last publish. The gate is held. */
+  void publishIfFamiliesAdded(const std::shared_ptr<LoomRenderer>& renderer);
+  /** What \p renderer last published; null when it published nothing (another renderer's view never counts). */
+  std::shared_ptr<const LoomRenderer::PublishedView> publishedView(const std::shared_ptr<LoomRenderer>& renderer);
+  /** Loom API props the UI thread could not resolve to a node while a compute ran; that compute stages them. */
+  struct PendingApiProps {
+    SurfaceId surfaceId;
+    Tag tag;
+    LoomProps props;
+  };
+  std::mutex pendingApiPropsMutex_;
+  std::vector<PendingApiProps> pendingApiProps_;
+  std::atomic<bool> hasPendingApiProps_{false};
+  /** With the gate held: stages them for the node each tag names now. */
+  void stagePendingApiProps();
+  /** UI thread: `stagePendingApiProps` if the gate is free, else once it is released. */
+  void stagePendingApiPropsOnUI();
+  /** Serializes publishes: each builds on the last. */
+  std::mutex publishMutex_;
+  struct PublishedEntry {
+    std::weak_ptr<const LoomRenderer> renderer;
+    std::shared_ptr<const LoomRenderer::PublishedView> view;
+  };
   std::mutex publishedMutex_;
-  std::unordered_map<SurfaceId, std::shared_ptr<const LoomRenderer::PublishedView>> published_;
-  std::atomic<bool> familiesAdded_{false};
+  std::unordered_map<SurfaceId, PublishedEntry> published_;
+  /** Surfaces with families handed out since their last publish. Under `fabricFamiliesMutex_`. */
+  std::unordered_set<SurfaceId> familiesAdded_;
 
   /** The surface's renderer, created on first use. The caller shares ownership (see `rendererOwning`). */
   std::shared_ptr<LoomRenderer> renderer(SurfaceId surfaceId);

@@ -1676,7 +1676,7 @@ requireArguments(rt, "setIsJSResponder", 3, count);
             size_t count) -> jsi::Value {
           // Document order is the renderer's own tree: wait for the compute of every submitted
           // commit, not for the UI thread to mount it (as the NativeDOM tree readers do).
-          std::shared_lock<std::shared_mutex> computedReadGate;
+          LoomComputeGateLock computedReadGate;
           if (worker_->computesAhead() && !worker_->onUIThread() && worker_->awaitComputed()) {
             computedReadGate = worker_->readLock();
           } else {

@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #if LOOM_RENDERER
 
 #include <functional>
@@ -129,9 +131,9 @@ class LoomCompatNode {
   const ShadowNode& shadowNode() const {
     return *node_;
   }
-  /** Replaced, never changed, by every update: its identity stands for its content. */
-  const std::shared_ptr<const ShadowNode>& shadowNodeShared() const {
-    return node_;
+  /** Changes, to a value no node has had, whenever the ShadowNode is replaced: it stands for its content. */
+  uint64_t revision() const {
+    return revision_;
   }
   const State::Shared& state() const {
     return node_->getState();
@@ -176,7 +178,13 @@ class LoomCompatNode {
  private:
   std::shared_ptr<LoomCompat> compat_;
   const ComponentDescriptor& descriptor_;
+  static uint64_t nextRevision() {
+    static std::atomic<uint64_t> revisions{0};
+    return revisions.fetch_add(1, std::memory_order_relaxed) + 1;
+  }
+
   std::shared_ptr<const ShadowNode> node_;
+  uint64_t revision_{0};
   std::vector<HostedChild> hostedChildren_;
 };
 
