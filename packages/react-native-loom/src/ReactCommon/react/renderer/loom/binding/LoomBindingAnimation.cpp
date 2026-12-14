@@ -757,7 +757,8 @@ std::optional<LoomProps> LoomBinding::stageNativeProps(
   submitWorkerOperation(
       std::move(token),
       [rendererOwner, tag, identity, payload] {
-        if (rendererOwner->identityOf(tag) == identity)
+        // Identity 0: whichever node has the tag when this applies.
+        if (identity == 0 || rendererOwner->identityOf(tag) == identity)
           rendererOwner->setNativeProps(tag, payload);
       },
       [this, surfaceId, tag, sequence] {

@@ -113,6 +113,14 @@ struct LoomBindingTestAccess {
     return binding.tokenFor(surfaceId);
   }
 
+  static LoomWorker& worker(LoomBinding& binding) {
+    return *binding.worker_;
+  }
+
+  static std::shared_ptr<LoomRenderer> renderer(LoomBinding& binding, SurfaceId surfaceId) {
+    return binding.findRenderer(surfaceId);
+  }
+
   /** Publishes without forcing a synchronous commit: the worker path. */
   static void publishAsync(
       LoomBinding& binding,
@@ -268,6 +276,59 @@ TEST_F(LoomHeadlessBindingTest, CommitReachesTheRegisteredHost) {
   }
   EXPECT_TRUE(created);
   EXPECT_TRUE(host_->takeFailures().empty());
+}
+
+// A library updating props from the main thread while a commit computes (another thread holds the
+// renderer, and that compute may be waiting for the main thread): the update never waits for it, whether
+// the binding knows the node or only the renderer could, and still reaches the node.
+TEST_F(LoomHeadlessBindingTest, AnApiPropsUpdateOnTheMainThreadNeverWaitsForACompute) {
+  using Access = LoomBindingTestAccess;
+  if (loomJavaScriptOnUIThread()) {
+    GTEST_SKIP() << "with JavaScript on the main thread, it waits for its own commits";
+  }
+  LoomBinding::setSurfaceConstraints(1, 200, 200, 200, 200, false, 0, 0);
+  const auto token = Access::tokenFor(*binding_, 1);
+  auto parent = Access::draft(
+      1, token->generation, 11, 2, "View",
+      folly::dynamic::object("width", 100.0)("height", 50.0)("backgroundColor", "red")("collapsable", false));
+  auto layoutOnly = Access::draft(1, token->generation, 12, 3, "View", folly::dynamic::object("width", 10.0)("height", 10.0));
+  parent->children = std::make_shared<std::vector<std::shared_ptr<Access::Draft>>>(
+      std::vector<std::shared_ptr<Access::Draft>>{layoutOnly});
+  Access::publish(*binding_, 1, parent, token->generation);
+  LoomBinding::synchronizeWorkerForUIManager(*uiManager_);
+  host_->drainUIQueue();
+  host_->takeBatches();
+
+  std::atomic<bool> holding{false};
+  std::atomic<bool> release{false};
+  std::thread computing([&] {
+    LoomWorker::ComputeScope scope(Access::worker(*binding_));
+    holding = true;
+    while (!release) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+  });
+  while (!holding) {
+    std::this_thread::yield();
+  }
+  const auto start = std::chrono::steady_clock::now();
+  binding_->apiUpdateProps(1, 2, LoomProps::hoisted(folly::dynamic::object("width", 60.0)));
+  binding_->apiUpdateProps(1, 3, LoomProps::hoisted(folly::dynamic::object("width", 30.0)));
+  binding_->apiUpdateProps(1, 99, LoomProps::hoisted(folly::dynamic::object("width", 5.0)));
+  const auto elapsed = std::chrono::steady_clock::now() - start;
+  release = true;
+  computing.join();
+  EXPECT_LT(elapsed, std::chrono::milliseconds(100)) << "the main thread waited for the compute";
+
+  LoomBinding::synchronizeWorkerForUIManager(*uiManager_);
+  host_->drainUIQueue();
+  auto renderer = Access::renderer(*binding_, 1);
+  ASSERT_NE(renderer, nullptr);
+  LoomRenderer::Metrics metrics;
+  ASSERT_TRUE(renderer->metricsRelativeTo(2, 0, metrics));
+  EXPECT_EQ(metrics.width, 60);
+  ASSERT_TRUE(renderer->metricsRelativeTo(3, 0, metrics));
+  EXPECT_EQ(metrics.width, 30);
 }
 
 /** The last display type the host was given for `tag`, or -1. */

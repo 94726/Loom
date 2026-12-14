@@ -740,7 +740,10 @@ class LoomBinding final : public UIManagerBinding {
   bool forceNextCommitSync_{false};
   Tag replayingNativePropsTag_{0};
   const LoomProps* replayingNativeProps_{nullptr};
-  /** Stages the write as an overlay and queues it; empty when the surface is gone. */
+  /**
+   * Stages the write as an overlay and queues it; empty when the surface is gone. It applies to the node
+   * `identity` names, or with 0 to whichever node has the tag then.
+   */
   std::optional<LoomProps> stageNativeProps(
       Tag,
       uint64_t,

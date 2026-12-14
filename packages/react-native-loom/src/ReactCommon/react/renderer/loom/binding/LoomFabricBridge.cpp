@@ -623,23 +623,19 @@ void LoomBinding::apiUpdateProps(
   if (liveRenderer == nullptr) {
     return;
   }
-  // Staging needs the node's identity. Waits at most for a compute in progress, never for the UI.
+  // Staging needs the node's identity, from the renderer. Off the UI thread that waits at most for a compute in
+  // progress. The UI thread does not wait for one (it may be waiting for this thread): the props then apply to
+  // whichever node has the tag once that compute is done (0), the node a wait would have found.
   std::optional<uint64_t> identity;
   const auto live = [&] {
     if (liveRenderer->exists(tag)) {
       identity = liveRenderer->identityOf(tag);
     }
   };
-  bool published = false;
-  readForFabric(surfaceId, live, [&](const LoomRenderer::PublishedView& view) {
-    published = true;
-    if (const auto* record = view.find(tag)) {
-      identity = record->identity;
-    }
-  });
-  if (published && !identity.has_value()) {
-    // Not a node a library holds: waits for the compute in progress.
+  if (!worker_->onUIThread() || LoomWorker::javaScriptOnUIThread()) {
     worker_->readBetweenComputes(live);
+  } else if (!worker_->readLatest(live)) {
+    identity = 0;
   }
   if (!identity.has_value()) {
     return;
