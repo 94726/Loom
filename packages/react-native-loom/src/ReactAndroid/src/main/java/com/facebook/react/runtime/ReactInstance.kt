@@ -40,6 +40,7 @@ import com.facebook.react.bridge.queue.QueueThreadExceptionHandler
 import com.facebook.react.bridge.queue.ReactQueueConfiguration
 import com.facebook.react.bridge.queue.ReactQueueConfigurationImpl
 import com.facebook.react.bridge.queue.ReactQueueConfigurationSpec
+import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.common.LoomJavaScriptThread
 import com.facebook.react.common.annotations.FrameworkAPI
 import com.facebook.react.common.annotations.UnstableReactNativeAPI
@@ -478,7 +479,34 @@ internal class ReactInstance(
   @ThreadConfined("ReactHost")
   fun destroy() {
     FLog.d(TAG, "ReactInstance.destroy() is called.")
+    // Loom: with JavaScript on the main thread nothing stops JavaScript here (its queue is the main Looper, which is
+    // never quit), so the teardown runs on that thread between two JavaScript tasks instead of alongside one.
+    if (LoomJavaScriptThread.isOnUIThread() && !UiThreadUtil.isOnUiThread()) {
+      val done = java.util.concurrent.CountDownLatch(1)
+      var failure: Throwable? = null
+      UiThreadUtil.runOnUiThread {
+        try {
+          destroyNow()
+        } catch (e: Throwable) {
+          failure = e
+        } finally {
+          done.countDown()
+        }
+      }
+      done.await()
+      failure?.let { throw it }
+      return
+    }
+    destroyNow()
+  }
+
+  private fun destroyNow() {
     reactQueueConfiguration.destroy()
+    if (LoomJavaScriptThread.isOnUIThread()) {
+      // Their Looper is the main one, which `destroy` leaves running: drop what JavaScript queued before modules go.
+      reactQueueConfiguration.getJSQueueThread().quitSynchronous()
+      reactQueueConfiguration.getNativeModulesQueueThread().quitSynchronous()
+    }
     eagerModulesQueue?.quitSynchronous()
     turboModuleManager.invalidate()
     fabricUIManager.invalidate()

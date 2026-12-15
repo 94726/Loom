@@ -839,6 +839,13 @@
     },
     {
       "type": "patch",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/bridge/queue/MessageQueueThreadImpl.kt",
+      "area": "threading",
+      "layer": "android",
+      "baseHash": "5e8c685cfe79c745b8024e2b450ee55ab1079aa448eadacbc89c2ec4fbaf83ba"
+    },
+    {
+      "type": "patch",
       "file": "ReactAndroid/src/main/java/com/facebook/react/common/assets/ReactFontManager.kt",
       "area": "threading",
       "layer": "android",
