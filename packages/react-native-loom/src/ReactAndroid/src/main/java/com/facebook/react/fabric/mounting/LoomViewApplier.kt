@@ -629,6 +629,7 @@ internal class LoomViewApplier(
       var textViews = 0
       var imageViews = 0
       var textInputs = 0
+      var switches = 0
       if (phaseOffsets != null) {
         // Creates and props updates come first (a create is 3 ints and 2 objects, an update 2 ints and 1),
         // with the removes (4 ints) and delete (2 ints) that retire a view replaced under the same tag.
@@ -643,6 +644,7 @@ internal class LoomViewApplier(
                   "RCTText" -> textViews++
                   "RCTImageView" -> imageViews++
                   "AndroidTextInput" -> textInputs++
+                  "AndroidSwitch" -> switches++
                 }
               }
               at += 3
@@ -659,7 +661,7 @@ internal class LoomViewApplier(
       }
       if (plainViews + textViews + imageViews >= VIEW_POOL_MINIMUM) {
         val others = HashMap<String, Pair<LoomPrebuiltViews, Int>>()
-        for ((name, count) in arrayOf("RCTImageView" to imageViews, "AndroidTextInput" to textInputs)) {
+        for ((name, count) in arrayOf("RCTImageView" to imageViews, "AndroidTextInput" to textInputs, "AndroidSwitch" to switches)) {
           if (count > 0) manager.prebuiltViews(name)?.let { others[name] = it to count }
         }
         manager.context?.let { LoomViewPool.prewarm(surfaceId, it, plainViews, textViews, others) }
