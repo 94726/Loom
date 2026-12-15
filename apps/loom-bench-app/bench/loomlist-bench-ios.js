@@ -5,7 +5,7 @@
  * injection), identical for every list.
  *
  *   node bench/loomlist-bench-ios.js --device <devicectl id> [--bundle com.loombenchapp.bench.js|.on]
- *        [--scenarios feed,chat,grid,masonry] [--arms loom,flash] [--rounds 2] [--out /Volumes/Data/loomlist-ios]
+ *        [--scenarios feed,chat,social,grid,masonry] [--arms loom,flash] [--rounds 2] [--out /Volumes/Data/loomlist-ios]
  *
  * One run = a cold launch into the arm's screen with the console attached; 1.5 s after the screen's first frame the
  * probe scrolls the screen's main list (6 s) inside a measurement window and prints `frames label=listscroll` (display
@@ -22,6 +22,7 @@ const path = require('node:path');
 const SCENARIOS = {
   feed: {arms: ['loom', 'legend', 'flash', 'flat'], routes: {loom: 'loomlist-feed-loom', legend: 'loomlist-feed-legend', flash: 'loomlist-feed-flash', flat: 'loomlist-feed-flat'}},
   chat: {arms: ['loom', 'legend', 'flash', 'flat'], routes: {loom: 'loomlist-chat-loom', legend: 'loomlist-chat-legend', flash: 'loomlist-chat-flash', flat: 'loomlist-chat-flat'}},
+  social: {arms: ['loom', 'legend', 'flash', 'flat'], routes: {loom: 'loomlist-social-loom', legend: 'loomlist-social-legend', flash: 'loomlist-social-flash', flat: 'loomlist-social-flat'}},
   grid: {arms: ['loom', 'flash'], routes: {loom: 'loomlist-grid-loom', flash: 'loomlist-grid-flash'}},
   masonry: {arms: ['loom', 'flash'], routes: {loom: 'loomlist-masonry-loom', flash: 'loomlist-masonry-flash'}},
 };
