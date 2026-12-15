@@ -34,7 +34,7 @@ function useFeed() {
   return {q, posts};
 }
 
-// Fetches pages of 100 until `count` posts are loaded (the feed suite's jump to item 1,500).
+// Fetches pages until `count` posts are loaded (the feed suite loads 500 upfront).
 async function loadTo(q: ReturnType<typeof useFeed>['q'], count: number) {
   for (let i = 0; i < 200; i++) {
     const loaded = (q.data?.pages.flatMap(p => p.items).length ?? 0);
@@ -66,6 +66,7 @@ export function Home() {
           return Date.now() - t;
         },
         scrollToTop: () => listRef.current?.scrollToOffset({offset: 0, animated: false}),
+        load: (count: number) => loadTo(q, count),
         refresh: () => q.refetch(),
       }),
     [q],
@@ -92,6 +93,7 @@ export function Home() {
       <FlashList
         ref={listRef}
         testID="feed-list"
+        nativeID="bench-list"
         data={posts}
         renderItem={renderItem}
         keyExtractor={p => String(p.id)}
