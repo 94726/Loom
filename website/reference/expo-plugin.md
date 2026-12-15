@@ -30,7 +30,7 @@ Every option is optional. A wrong type fails the prebuild with a message naming 
 
 Loom's renderer, or plain React Native. See [Settings](/reference/settings#build-switches).
 
-With the renderer on, the plugin sets the iOS build to compile React Native from source and turns off Expo's precompiled modules, because both link React Native's own prebuilt core. Static frameworks (`useFrameworks: "static"` in `expo-build-properties`) build too.
+With the renderer on, the plugin turns off Expo's own precompiled React Native on iOS (`ios.buildReactNativeFromSource` and `EXPO_USE_PRECOMPILED_MODULES`), because it is React Native's stock core: the build then takes Loom's prebuilt core, or compiles Loom from source with `compileFromSource`. Static frameworks (`useFrameworks: "static"` in `expo-build-properties`) build too.
 
 <p class="api-meta"><code>boolean</code> · default <code>true</code></p>
 
@@ -99,7 +99,7 @@ The optional features are packages you install in the app, each from its own gui
 
 ### `enableReleaseTooling`
 
-Keeps `LoomPerformance` and the jank reporter in release builds. Without it they do nothing in a release build.
+Keeps `LoomPerformance` and the in-app performance reporter in release builds. Without it they do nothing in a release build.
 
 <p class="api-meta"><code>boolean</code> · default <code>false</code></p>
 

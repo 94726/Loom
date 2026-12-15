@@ -4,7 +4,7 @@ aside: false
 
 # TypeScript
 
-Loom state is fully typed. Reading `.value` needs no TypeScript setup; passing a signal to a `TextInput`, or a native value in a style, needs Loom's opt-in types ([Prop types](/reference/build-tools#prop-types)). This page covers the types you'll use most and
+Loom state is fully typed. Reading `.value` needs no TypeScript setup, so `<TextInput value={name.value}>` type-checks as written (the compiler binds it). Passing the signal itself (`value={name}`), or a native value in a style, needs Loom's opt-in types ([Prop types](/reference/build-tools#prop-types)). This page covers the types you'll use most and
 how they catch mistakes.
 
 ## Reading values

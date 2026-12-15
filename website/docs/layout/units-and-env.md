@@ -36,7 +36,7 @@ that read that value are laid out again, with no React render.
   is wrong; the length is then left unset.
 - The safe area is known before the first layout, so nothing jumps on launch.
 - TypeScript: React Native's `DimensionValue` cannot be widened by a declaration, so write
-  `width: '50vw' as any` (or keep the string in a `StyleSheet`).
+  `width: '50vw' as any`.
 
 ## With the keyboard
 

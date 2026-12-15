@@ -24,7 +24,7 @@ const bouncing = paint(() => [
 export const Bounce = () => <View style={{width: 300, height: 120}} paint={bouncing} />;
 ```
 
-Read it from right to left: `clock.loop(2000)` goes from 0 to 1 every 2000 milliseconds, and
+Read it from left to right: `clock.loop(2000)` goes from 0 to 1 every 2000 milliseconds, and
 `.lerp(30, 270)` turns that into a position between 30 and 270. So the circle slides across and starts
 over.
 

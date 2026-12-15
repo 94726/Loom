@@ -15,7 +15,7 @@ Guides: [Performance reporter](/docs/tools/performance-reporter),
 
 ## LoomPerformance: the reporter
 
-Works in release builds when `enableReleaseTooling` is on ([Configuration](/reference/settings#enablereleasetooling)).
+Works in release builds when `enableReleaseTooling` is on ([Settings](/reference/settings#enablereleasetooling)).
 
 ### `enableReporter`
 

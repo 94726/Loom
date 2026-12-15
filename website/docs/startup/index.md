@@ -112,5 +112,5 @@ If nothing matches the launch, it is a normal launch with no delay.
 ## Related
 
 - [How snapshots work](/architecture/snapshots) (for contributors)
-- [Configuration](/reference/settings#snapshot)
+- [Settings](/reference/settings#snapshot)
 - [CLI](/reference/cli)

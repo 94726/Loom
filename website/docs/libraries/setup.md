@@ -21,7 +21,7 @@ static_assert(LOOM_API_VERSION >= 1, "needs Loom API 1");
 ```
 
 - `LOOM_RENDERER` is `1` only in Loom builds. A Loom build with `loom.renderer=false` defines it as
-  `0`; stock React Native defines nothing and has no `LoomConfig.h`, so the Fabric branch is taken.
+  `0`; stock React Native defines nothing and has no `react/renderer/LoomConfig.h`, so the Fabric branch is taken.
 - `LOOM_API_VERSION` is the version of Loom's own API (not of React Native). A library compiles
   against the version it needs and checks `LOOM_API_VERSION >= n`. See [Versioning](/docs/libraries/testing#versioning).
 - The header is the same in the prebuilt and in a source build. Android publishes it through the

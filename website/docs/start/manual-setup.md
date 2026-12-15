@@ -81,6 +81,22 @@ module.exports = {
 };
 ```
 
+## TypeScript
+
+`tsconfig.json` extends the config `loom materialize` writes, which resolves `react-native`'s types from Loom's tree
+and adds Loom's props and style types:
+
+```json
+{"extends": ["@react-native/typescript-config", "./node_modules/.loom/tsconfig.json"]}
+```
+
+Keep your current base first. When your config's `extends` chain sets `types`, list `react-native-loom/props` there
+too, because a `types` list replaces the one it extends:
+
+```json
+{"compilerOptions": {"types": ["jest", "react-native-loom/props"]}}
+```
+
 ## iOS with dynamic frameworks
 
 Loom works with `use_frameworks! :linkage => :dynamic`, where React Native builds from source and every pod is its own framework. A library that uses a React Native framework links it by declaring the dependency; for one that does not, add the framework to that pod in `post_install`:

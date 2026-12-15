@@ -15,6 +15,8 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/transitions
 ```
 
+The package adds the native code; you still import the JavaScript API from `react-native-loom`.
+
 ## Use it
 
 ```tsx
@@ -49,6 +51,9 @@ Milliseconds before it starts. Default `0`.
 ### `easing`
 
 `'linear'`, `'ease'`, `'ease-in'`, `'ease-out'`, `'ease-in-out'`, or a cubic-bezier `[x1, y1, x2, y2]`. Default `'ease'`.
+
+The names are CSS's, written with hyphens. Native values (`timing`, `interpolate`) name the same curves in camelCase
+(`'easeInOut'`).
 
 ### `properties`
 

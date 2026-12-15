@@ -83,4 +83,4 @@ stays until data with the same order arrives (`settleOverlay`), `settleReorder` 
 passes and the rows return to the JavaScript order.
 
 Code: `react/renderer/loom/list/` (`LoomListCore`, `LoomListController`, `LoomListBind`), and
-`src/Libraries/Lists/LoomList.js` on the JavaScript side.
+`packages/list/src/Libraries/Lists/LoomList.js` on the JavaScript side.

@@ -88,7 +88,7 @@ lies beneath shows where the view has left.
 
 Touches are not mapped through the bend: they land where the view is laid out.
 
-Code: `react/renderer/loom/core/LoomPaint.h`, `LoomPaint.cpp`; `src/Libraries/Renderer/loom/LoomPaint.js`;
+Code: `react/renderer/loom/paint/LoomPaint.h`, `LoomPaint.cpp`; `packages/paint/src/Libraries/Renderer/loom/LoomPaint.js`;
 on Android `views/view/paint/` (`LoomPaintLayer`, `LoomPaintState`, `LoomPaintRenderer`, `LoomWarpEffect`,
 `LoomCurl`) and `fabric/LoomPaintHost.kt`; on iOS `React/Fabric/Paint/`.
 

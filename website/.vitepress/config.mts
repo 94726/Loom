@@ -24,7 +24,7 @@ const switcher = process.env.LOOM_DOCS_VERSION
     }
   : null;
 const home = values.expo
-  ? {install: 'npx expo install react-native-loom', alt: 'Or <code>npx react-native-loom setup</code> in a bare app.', run: 'npx expo run:android'}
+  ? {install: 'npx expo install react-native-loom', alt: 'Or <code>npx loom setup</code> in a bare app.', run: 'npx expo run:android'}
   : {install: 'npm install react-native-loom', alt: 'Then <code>npx loom setup</code>.', run: 'npx react-native run-android'};
 const sidebar = values.expo ? nextSidebar : dropExpoItems(nextSidebar);
 
@@ -57,7 +57,7 @@ export default defineConfig({
     siteTitle: 'Loom',
     nav: [
       {text: 'Docs', link: '/docs/start/what-is-loom'},
-      {text: 'API Reference', link: '/reference/configuration'},
+      {text: 'API Reference', link: '/reference/settings'},
       {text: 'Architecture', link: '/architecture/overview'},
       {text: 'Benchmarks', link: '/benchmarks'},
     ],

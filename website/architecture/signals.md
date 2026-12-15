@@ -251,7 +251,6 @@ get(target, key) {
 - **An array is tracked as a whole.** Any read subscribes to its contents signal and any write
   notifies it. Its mutators (`push`, `splice`, ...) run on the proxy inside one batch, so a `push` of
   three items notifies once.
-  Release builds hand out the object itself.
 
 `snapshot(part)` returns an immutable copy that shares unchanged parts:
 

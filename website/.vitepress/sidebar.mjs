@@ -1,4 +1,4 @@
-// The docs sidebar. A release snapshot (scripts/snapshot-version.mjs) keeps a copy as versioned/<version>/sidebar.json.
+// The docs sidebar, shared by every version; scripts/freeze-page.mjs keeps a version's own copy of a page, not of the sidebar.
 export const sidebar = {
   '/docs/': [
     {
@@ -17,7 +17,7 @@ export const sidebar = {
       text: 'Faster rendering',
       items: [
         {text: 'The Loom JS renderer', link: '/docs/rendering/js-renderer'},
-        {text: 'Turning it on', link: '/docs/rendering/setup'},
+        {text: 'Choosing a renderer', link: '/docs/rendering/setup'},
         {text: 'What stays the same', link: '/docs/rendering/what-stays-the-same'},
         {text: 'Folding', link: '/docs/rendering/folding'},
         {text: 'Differences from Fabric', link: '/docs/rendering/differences'},
@@ -52,7 +52,7 @@ export const sidebar = {
         {text: 'Layouts', link: '/docs/lists/layouts'},
         {text: 'Scrolling', link: '/docs/lists/scrolling'},
         {text: 'Reordering', link: '/docs/lists/reorder'},
-      {text: 'Accessibility and right-to-left', link: '/docs/lists/accessibility'},
+        {text: 'Accessibility and right-to-left', link: '/docs/lists/accessibility'},
         {text: 'Coming from FlatList', link: '/docs/lists/from-flatlist'},
       ],
     },
@@ -155,7 +155,7 @@ export const sidebar = {
     {
       text: 'Runtime API',
       items: [
-                    {text: 'State', link: '/reference/state'},
+        {text: 'State', link: '/reference/state'},
         {text: 'LoomList', link: '/reference/loomlist'},
         {text: 'Motion', link: '/reference/motion'},
         {text: 'Native values', link: '/reference/native-values'},

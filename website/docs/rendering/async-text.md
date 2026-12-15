@@ -30,11 +30,12 @@ Moving the drawing off the main thread cuts main-thread time when many labels ch
 
 ### Switching it off
 
-Asynchronous text is on with the Loom renderer. `Loom.asyncText` switches it while the app runs. Two switches, read once at launch from
+Asynchronous text is on with the Loom renderer. `Loom.asyncText` switches it while the app runs. Three switches, read once at launch from
 `NSUserDefaults` (so they also work as launch arguments):
 
 - **`LoomAsyncText`** (default `YES`): `NO` draws all text synchronously, as React Native does.
 - **`LoomAsyncTextFirstDraw`** (default `YES`): `NO` draws a paragraph's first appearance synchronously, so text never appears a frame after its view.
+- **`LoomAsyncTextResize`** (default `YES`): `NO` redraws a one-off resize synchronously.
 
 ```bash
 # launch arguments, e.g. in an Xcode scheme

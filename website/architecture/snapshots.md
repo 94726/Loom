@@ -254,10 +254,6 @@ The core records `snapshot_replay_begin`, `snapshot_replay_end`, `snapshot_first
 (`LoomSnapshotFirstFrame` on iOS, `FirstFrameListener` on Android) are the real first-frame signals.
 With `snapshotTrace` on, each step also logs a line.
 
-| Setting | Android | iOS |
-|---|---|---|
-| `snapshot` | `debug.loom.snapshot`, manifest `loom.snapshot` | `LoomSnapshot` default or launch argument, `Loom` dictionary |
-| `snapshotTrace` | `debug.loom.snapshot_trace` | `LoomSnapshotTrace` |
-| `snapshotIgnoreSystemScheme` | `debug.loom.snapshot_ignore_system_scheme` | `LoomSnapshotIgnoreSystemScheme` |
-| Prune margin | `debug.loom.prune_margin` | `LOOM_PRUNE_MARGIN` |
-| Rows past the fold | `debug.loom.prune_min_rows` | `LOOM_PRUNE_MIN_ROWS` |
+The switches are [`snapshot`](/reference/settings#snapshot), [`snapshotTrace`](/reference/settings#snapshottrace) and
+[`snapshotIgnoreSystemScheme`](/reference/settings#snapshotignoresystemscheme); the prune margin and the rows kept past the
+fold are in [Snapshot tuning](/reference/configuration#snapshot-tuning).

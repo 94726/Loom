@@ -57,5 +57,5 @@ runs it only while something is subscribed, and calls `tick` on the UI thread ea
 
 `Loom.transitions = false`, or the system's reduce motion setting, applies every transition at once.
 
-Code: `react/renderer/loom/binding/LoomTransitions.h`, `react/renderer/loom/core/LoomViewTransitions.h`,
-`src/Libraries/Renderer/loom/LoomViewTransitionClasses.js`.
+Code: `react/renderer/loom/transitions/LoomTransitions.h`, `react/renderer/loom/transitions/LoomViewTransitions.h`,
+`packages/transitions/src/Libraries/Renderer/loom/LoomViewTransition.js`.

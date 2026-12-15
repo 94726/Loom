@@ -24,7 +24,7 @@ Folding needs two things.
    The plugin has the features `reactive`, `listBind`, `fold`, `signals` and `paint`, all on by default
    ([The compiler](/docs/state/compiler)).
 
-2. The Loom JS renderer. Folding is on by default; turn it off with `jsFold` ([Configuration](/reference/settings#jsfold)).
+2. The Loom JS renderer. Folding is on by default; turn it off with `jsFold` ([Settings](/reference/settings#jsfold)).
 
 Under the Fabric renderer, or with `jsFold` off, the compiled code builds the same elements your JSX
 would have, so the same bundle runs everywhere.

@@ -17,7 +17,7 @@ npm install @react-native-loom/list@latest   # only when doctor reports it
 3. Run `npx loom doctor`. It reports a React Native version this Loom does not support, a feature
    package whose supported Loom range does not include the installed Loom, and Android toolchain values React Native now asks for.
 4. Run `npx loom validate`.
-5. On iOS, run `pod install`. Rebuild the native app and restart Metro with `--reset-cache`.
+5. On iOS, run `pod install`<!--expo--> (Expo: run `npx expo prebuild` again instead)<!--/expo-->. Rebuild the native app and restart Metro with `--reset-cache`.
 
 If you use the JS renderer, `react-reconciler` must be the version Loom pins. It is installed as
 Loom's own dependency, and `withLoom` fails with a clear message if another copy is resolved.

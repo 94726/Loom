@@ -58,7 +58,7 @@ only that one, renders again, as it would with React state.
 - A **computed value** is derived from other values and kept up to date
   ([Derived values and effects](/docs/state/derived)).
 - An **effect** runs code when the values it read change.
-- A **store** is a plain object or array whose every field is reactive, for state with structure
+- A **store** is a plain object whose every field is reactive, nested objects and arrays included, for state with structure
   ([Stores](/docs/state/stores)).
 
 You read values the way you read any variable. Where the read happens decides what updates; that is

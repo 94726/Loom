@@ -23,7 +23,7 @@ keyboard), with no JavaScript. Put it straight in a style. Guide:
 ### `useScrollSource`
 
 A scroll view's content offset as `x` and `y`. Give it to a ScrollView, FlashList, LegendList or
-FlatList as `onScroll`. A `LoomList` scrolls with its own native scroller, which does not publish into a scroll source; use the list's `onScroll`, which reports the content offset to JavaScript.
+FlatList as `onScroll`. A `LoomList` takes it the same way: views bound to it move with the list on the UI thread.
 
 <p class="api-meta"><code>useScrollSource(): LoomScrollSource</code></p>
 
@@ -84,7 +84,7 @@ leaves, and `inside` (1 while over it). Give it to the View as `onPointerMove`.
 
 A source your code or a native library publishes numbers to, found by `name` (`vendor.library.thing`). Every
 channel is a native value: `source.speed`. The same name is the same source everywhere, and a native library
-publishes it with `loom::Source::create(runtime, name, channels)`. Pass the channel names, or how many channels; a name
+publishes it with `loom::Source::create(renderer, name, channels)`. Pass the channel names, or how many channels; a name
 that exists with another count throws. A
 channel can't be called `name`, `id`, `channels`, `set`, `read`, `settle` or `halt`.
 
@@ -140,7 +140,7 @@ way of animating.
 ### `toSpec`
 
 A native value's expression as plain data, versioned as `{v: 1, e: expression}`, for a native library that reads,
-observes or binds it itself (in C++, `loom::Expression::compile(runtime, spec)`). Throws for anything that is not a native
+observes or binds it itself (in C++, `loom::Expression::compile(renderer, spec)`). Throws for anything that is not a native
 value.
 
 <p class="api-meta"><code>toSpec(value: LoomNativeValue): LoomSpec</code></p>
@@ -204,7 +204,8 @@ Maps through the ranges; inputs ascend. Output colors mix per channel and give a
 `extrapolate` is `'clamp'` by default, holding the end values; `'extend'` continues the line.
 
 `easing` curves each segment: `'linear'`, `'ease'`, `'easeIn'`, `'easeOut'`, `'easeInOut'` or a cubic
-bezier `[x1, y1, x2, y2]`.
+bezier `[x1, y1, x2, y2]`. The names are camelCase here; a style `transition` and `<ViewTransition>` take the CSS
+spelling (`'ease-in-out'`).
 
 <p class="api-meta"><code>interpolate(input: number[], output: number[] | string[], options?: &#123;extrapolate?: &#x27;clamp&#x27; | &#x27;extend&#x27;; easing?: LoomNativeEasing&#125;): LoomNativeValue</code></p>
 

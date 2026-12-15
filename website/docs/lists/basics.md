@@ -15,6 +15,8 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/list
 ```
 
+The package adds the native code; you still import the JavaScript API from `react-native-loom`.
+
 ## A first list
 
 ```tsx

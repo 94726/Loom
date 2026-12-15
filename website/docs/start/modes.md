@@ -14,7 +14,7 @@ when your JavaScript is slower than a frame.
 | What the screen shows                                    | Always consistent with your state                       | Can trail your state by a frame or more                          |
 | Scrolling and native animations while JavaScript is busy | Pause with it                                           | Keep running                                                     |
 | Layout, text measuring, diffing                          | Loom's worker thread                                    | Loom's worker thread (stock React Native: the JS thread)         |
-| Large `startTransition` renders                          | Sliced around frames, never late                        | Run beside frames                                                |
+| Large `startTransition` renders                          | Sliced around frames                                    | Run beside frames                                                |
 | Large urgent renders, long handlers                      | Block frames until done                                 | Never block frames                                               |
 | `setState` vs `setNativeProps`                           | Same speed                                              | `setNativeProps` is faster                                       |
 | Native code calling React synchronously                  | Yes                                                     | No                                                               |
@@ -178,8 +178,8 @@ or move to a worker, and libraries that do heavy JavaScript during interactions.
 **Main-thread mode** when your app should feel like a native one: taps that answer in the same
 frame, content that is never stale, native components that call into React synchronously. It
 asks for discipline about main-thread work, which the slicing, the workers and the jank
-reporter help with. The full native-style setup is main-thread mode with heavy logic in JavaScript
-workers: the main thread only renders and applies views, the Loom worker lays out, and workers do the
+reporter help with. The full native-style setup is main-thread mode with heavy logic in
+[JavaScript workers](/docs/start/keeping-js-fast#move-heavy-javascript-to-a-worker): the main thread only renders and applies views, the Loom worker lays out, and workers do the
 rest.
 
 How to keep JavaScript fast in either mode is in [Keeping JavaScript fast](/docs/start/keeping-js-fast).

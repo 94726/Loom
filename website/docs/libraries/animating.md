@@ -15,11 +15,11 @@ for (auto tag : tags) {
   loom::Props props;
   props.set(loom::Key::Opacity, 1.0);
   props.set(loom::Key::Transform, loom::PropValue::transform({{loom::TransformOp::Op::TranslateX}}));
-  surfaces[*runtime.surfaceOf(tag)].emplace_back(tag, std::move(props));
+  surfaces[*renderer.surfaceOf(tag)].emplace_back(tag, std::move(props));
 }
 
 // Every frame: write the new values in place, then send each surface's frame in one call.
-callback_ = backend->start([this, runtime](AnimationTimestamp now) {
+callback_ = backend->start([this, renderer](AnimationTimestamp now) {
   for (auto& [surfaceId, views] : surfaces) {
     for (auto& [tag, props] : views) {
       for (size_t i = 0; i < props.size(); ++i) {         // no copy: the list is the driver's alone
@@ -32,7 +32,7 @@ callback_ = backend->start([this, runtime](AnimationTimestamp now) {
         }
       }
     }
-    runtime.updateAnimatedFrame(surfaceId, views);
+    renderer.updateAnimatedFrame(surfaceId, views);
   }
   return AnimationMutations{};
 });

@@ -67,7 +67,7 @@ Launch snapshots, the snapshot splash and screen snapshots. Without it `LoomSnap
 
 ### `enableReleaseTooling`
 
-`LoomPerformance` and the jank reporter do nothing in a release build until the app opts in. Development builds always have them. In a bare app, set it in `package.json`<!--expo-->; on Expo, set the plugin option of the same name<!--/expo-->. Rebuild the app after changing it.
+`LoomPerformance` and the in-app performance reporter do nothing in a release build until the app opts in. Development builds always have them. In a bare app, set it in `package.json`<!--expo-->; on Expo, set the plugin option of the same name<!--/expo-->. Rebuild the app after changing it.
 
 ```json
 {"loom": {"enableReleaseTooling": true}}
@@ -141,7 +141,9 @@ Rules for the JS object:
 
 Draw paragraph text on a background queue when it changes inside a box of the same size; see
 [Asynchronous text on iOS](/docs/rendering/async-text). With it off, drawings run in `drawRect:` and the
-text counters report `syncDisabled`. Read on every draw, so a change applies to the next one.
+text counters report `syncDisabled`. Read on every draw, so a change applies to the next one. Android's
+background text recording (Android 10 and later) has its own switch, read at launch:
+`adb shell setprop debug.loom.async_text 0` turns it off.
 
 <p class="api-meta">boolean · default <code>true</code> · iOS · config key <code>asyncText</code> · override <code>NSUserDefaults</code> <code>LoomAsyncText</code>, launch argument <code>-LoomAsyncText NO</code></p>
 
@@ -214,7 +216,7 @@ Print worker and commit timing. Most of the timing code is compiled in only with
 
 ### `propCheck`
 
-Report style values native would drop or misread (`color: 'reed'`, `width: '10px'`) as a warning,
+Report style values native would drop or misread (`color: 'reed'`, `width: '10pt'`) as a warning,
 with the component and the JSX line that passed them. Set `Loom.propCheck = true` at runtime.
 
 <p class="api-meta">boolean · default <code>false</code> · iOS, Android (development builds) · config key <code>propCheck</code> (Android: <code>loom.propCheck</code>) · override <code>NSUserDefaults</code> <code>LoomPropCheck</code>; <code>debug.loom.prop_check</code></p>
@@ -245,7 +247,7 @@ under the Fabric JS renderer. Read-only for JavaScript (`Loom.jsFold`). See
 First-screen snapshots: capture the native tree once a screen is ready and replay it before
 JavaScript runs on the next launch of the same route. With it off nothing in the snapshot path runs
 and a launch is unchanged. Needs the Loom JS renderer, which is the default: under ReactFabric, `capture` records nothing. See [First-screen snapshots](/docs/startup/), [Setup](/docs/startup/setup) and the
-[tuning properties](#snapshot-tuning) below.
+[tuning properties](/reference/configuration#snapshot-tuning).
 
 <p class="api-meta">boolean · default <code>false</code> · iOS, Android · config key <code>snapshot</code> (Android: <code>loom.snapshot</code>) · override <code>NSUserDefaults</code> <code>LoomSnapshot</code>; <code>debug.loom.snapshot</code></p>
 

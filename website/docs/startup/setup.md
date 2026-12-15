@@ -19,6 +19,8 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/startup
 ```
 
+The package adds the native code; you still import the JavaScript API from `react-native-loom`.
+
 ## Turn them on
 
 Snapshots need the [Loom JS renderer](/docs/rendering/setup), the default: it records

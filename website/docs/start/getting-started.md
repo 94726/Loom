@@ -9,6 +9,7 @@ it takes about five minutes.
 - Node.js 20 or newer.
 <!--expo-->- Expo: a development build, on the SDK that ships your Loom line's React Native minor ([Expo SDK](/reference/expo-plugin#expo-sdk)). Expo Go does not include Loom.<!--/expo-->
 - iOS and Android versions: the same as React Native.
+- Reanimated or `react-native-worklets`: Worklets Bundle Mode on ([Reanimated](/docs/motion/reanimated#worklets-bundle-mode-is-required)).
 
 Loom is in alpha, and first-screen snapshots are experimental.
 
@@ -186,9 +187,6 @@ Install `react-native-loom` and every `@react-native-loom/*` package in the app'
 
 Run `npx loom doctor` in CI: it exits 1 when the app and Loom do not match. Android builds download Loom's prebuilt from Maven Central; set `LOOM_MAVEN_REPOSITORY` to a directory or URL to use a mirror. `node_modules/.loom` is rebuilt from `node_modules` by `loom materialize`, so it needs no caching of its own.
 
-If the app uses Reanimated or `react-native-worklets`, also enable Worklets Bundle Mode. It is required:
-[Reanimated](/docs/motion/reanimated#worklets-bundle-mode-is-required).
-
 ## Check it
 
 ```sh
@@ -220,12 +218,11 @@ The peer dependency enforces the match. Within a line, versions are looser:
   long as it didn't change any file Loom replaces. If it did, `loom materialize` stops and asks you to
   update Loom.
 - **Loom patches.** Loom's patch numbers are its own: Loom @@rn@@.4 can run on React Native @@rn@@.1.
-- **Your own patches.** Patches to `react-native` (patch-package, `pnpm patch`) have no effect on files
-  Loom replaces, and `loom materialize` lists them as warnings.
+- **Your own patches.** Patches to `react-native` (patch-package, `pnpm patch`) keep working. For a file
+  Loom replaces, Loom applies the patch to its own copy and warns about a hunk that does not fit
+  ([Patching React Native](/docs/compatibility/libraries#patching-react-native)).
 
 `npx loom doctor` reports whether your React Native version is one this Loom supports, and which version to move to. [Upgrading React Native](/docs/start/upgrading) lists the steps.
-
-Loom needs Node.js 20 or newer.
 
 ## Turn Loom off or remove it
 
@@ -251,5 +248,5 @@ module.exports = {preset: '@react-native/jest-preset', ...loomJestConfig(__dirna
   main thread. See [Choosing a mode](/docs/start/modes).
 - **Opt into features.** [What Loom can do](/docs/start/capabilities) lists them, each with its guide.
 - **Types.** The `tsconfig.json` step adds Loom's props and style types ([Prop types](/reference/build-tools#prop-types)).
-- **Turn Loom off or remove it.** See [below](#turn-loom-off-or-remove-it).
+- **Turn Loom off or remove it.** See [above](#turn-loom-off-or-remove-it).
 - **Every setting** is on [Settings](/reference/settings).

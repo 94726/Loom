@@ -1,5 +1,5 @@
 // Turns a file name written as inline code (`LoomStore.js`, `babel/flow.js`, `LoomBinding.cpp:120`) into a link to
-// that file on GitHub, when exactly one file matches it: a bare name in Loom's package, a path anywhere in the
+// that file on GitHub, when exactly one file matches it: a bare name in Loom's packages, a path anywhere in the
 // repository. Names that match none or several stay plain code; write more of the path (`babel/index.js`) to pick one.
 import {execSync} from 'node:child_process';
 import path from 'node:path';
@@ -11,7 +11,7 @@ const REF = process.env.LOOM_DOCS_SOURCE_REF ?? 'main';
 
 const FILE = /^((?:[\w.@-]+\/)*[\w.@-]+\.(?:js|mjs|cjs|ts|mts|tsx|jsx|cpp|cc|c|h|hpp|mm|m|kt|java|gradle|kts|rb|sh|json|podspec|cmake))(?::(\d+)(?:-(\d+))?)?$/;
 
-const PACKAGE = 'packages/react-native-loom/';
+const PACKAGES = 'packages/'; // react-native-loom and the feature packages
 const APP_FILES = new Set(['loom.js', 'index.js', 'index.ts', 'package.json', 'app.json', 'tsconfig.json', 'jest.config.js', 'react-native.config.js', 'babel.config.js', 'metro.config.js']);
 
 let files: string[] | null = null;
@@ -30,9 +30,9 @@ function repoFiles(): string[] {
 function resolve(name: string): string | null {
   let hit = lookup.get(name);
   if (hit === undefined) {
-    // A bare name is looked up in Loom's own package only: elsewhere it is usually a file of the reader's app
+    // A bare name is looked up in Loom's own packages only: elsewhere it is usually a file of the reader's app
     // (`manifest.json`, `index.ts`), and `loom.js` is the app's settings file, not Loom's CLI.
-    const pool = name.includes('/') ? repoFiles() : repoFiles().filter(f => f.startsWith(PACKAGE) && !APP_FILES.has(name));
+    const pool = name.includes('/') ? repoFiles() : repoFiles().filter(f => f.startsWith(PACKAGES) && !APP_FILES.has(name));
     const matches = pool.filter(f => f === name || f.endsWith('/' + name));
     hit = matches.length === 1 ? matches[0] : null;
     lookup.set(name, hit);

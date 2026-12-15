@@ -177,6 +177,6 @@ wrong value such as `opacity: 'x'`, is still an error.
 
 - View styles: `transition`, `when`, and the state keys such as `':pressed'`
   ([Motion](/reference/motion), [Layout and text](/reference/layout)).
-- Text styles: `when`.
+- Text styles: `transition` (for `color`) and `when`.
 - `paint` on `View`, `Text`, `ScrollView` and `TextInput`, and `warp` on the same four ([Drawing with paint](/docs/motion/paint), [Warping views](/docs/motion/warp)).
 - TextInput: `textCase` and `allowedCharacters` ([Layout and text](/reference/layout#text)).

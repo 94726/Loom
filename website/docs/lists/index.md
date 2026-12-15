@@ -110,4 +110,5 @@ the row bindings. It doesn't work on React Native's own renderer.
 | [Layouts](/docs/lists/layouts) | Grids, masonry, horizontal lists, sections, sticky rows |
 | [Scrolling](/docs/lists/scrolling) | Initial position, scrolling from code, chats, pagination |
 | [Reordering](/docs/lists/reorder) | Let users drag rows into a new order |
+| [Accessibility and right-to-left](/docs/lists/accessibility) | Screen readers and right-to-left layouts |
 | [Coming from FlatList](/docs/lists/from-flatlist) | Move an existing list over |

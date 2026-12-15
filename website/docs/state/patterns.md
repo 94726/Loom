@@ -82,7 +82,7 @@ function SignUp() {
 }
 ```
 
-A key press renders `EmailField` only. The character count updates without a render. `SignUp` renders
+A key press renders nothing: the field and the character count update natively. `SignUp` renders
 when `valid` changes, because `Button` isn't a `View` or `Text`.
 
 ## Lists

@@ -19,5 +19,8 @@ Each part of the API says where it may be called and where its callbacks run.
 - **UI thread:** `onFrameApplied` and `beforeNextFrame` callbacks.
 - **Commit thread** (the JS thread, or the Loom worker when it runs): `onLayoutCommitted` callbacks.
   Do not touch views there; hop to the UI thread.
+- **Measuring content** (a ShadowNode's `measureContent`): the thread that lays out the commit. On iOS
+  with `loom.js=main` that is the main thread, as in Fabric there; on Android it never hops to the main
+  thread, as Fabric always measures off it there ([Contracts](/docs/libraries/contracts)).
 - With `loom.js=main` the JS thread is the UI thread. The rules above still hold and callbacks may
   simply run on the same thread. Do not assume they differ.

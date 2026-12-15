@@ -31,7 +31,7 @@ What NativeWind needs to do for its trees to fold:
 - Keep a node's own state with `env.state` and `env.invalidate()` where it needs it (interaction states); an element
   with press or focus handlers is never folded, so most of it is not needed for a folded node.
 
-Separately from Loom: NativeWind 5 needs<!--expo--> `expo` and `@expo/metro-config` installed in an app that is not an Expo app, and<!--/expo-->
+Separately from Loom: NativeWind 5 needs <!--expo-->`expo` and `@expo/metro-config` installed in an app that is not an Expo app, and<!--/expo-->
 the `lightningcss` that `react-native-css` was built against (1.30.1).
 
 ## Tamagui

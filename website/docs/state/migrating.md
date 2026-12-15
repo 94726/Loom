@@ -90,6 +90,6 @@ that row's text. No row renders, and scrolling runs no JavaScript:
 
 | Change | Before | After |
 |---|---|---|
-| A key press in the coupon field | `Checkout`, the list and the total render | `CouponField` renders |
+| A key press in the coupon field | `Checkout`, the list and the total render | nothing renders |
 | One quantity +1 | `Checkout`, the list and the total render | `Checkout` renders for the new list snapshot; with LoomList, the row is bound natively |
 | The total | recomputed on every render | recomputed when an item changes |

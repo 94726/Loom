@@ -57,6 +57,8 @@ yarn pods
 yarn ios
 ```
 
+[`examples/loom-expo-app`](examples/loom-expo-app) is the same for Expo: a new Expo app connected with the config plugin and `npx expo prebuild`. Its README walks through connecting a new Expo app.
+
 [`examples/loom-example-library`](examples/loom-example-library) is a native library that supports Fabric and Loom from one codebase.
 
 ## Test apps

@@ -330,7 +330,8 @@ patch    {opacity: 0.5}                       # merged vs baseline; a removed ke
 - **The definition tables** (keys, types, strings, styles; `Tables` in `LoomCommitFormat.h`) are
   append-only and only the JavaScript thread uses them. A key ID is resolved to its name once, in the
   reader. A registered style is parsed once and shared by every node that uses it.
-- **One props map per node.** The apply step builds a `folly::dynamic` props map per node. The public
+- **One props map per node.** The apply step builds one `LoomProps` per node, typed values sorted by key
+  ([Props](/architecture/platforms#props)). The public
   formats are made from it only for the nodes that need one: `ReadableMap` for Android view managers,
   `RawProps` for custom component descriptors, and `NSDictionary` for iOS legacy interop.
 
