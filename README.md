@@ -33,10 +33,41 @@ On a low-end Android phone (Infinix X6516), Loom launches 34% faster than stock 
 ## Install
 
 ```sh
-npm install react-native-loom
+npm install react-native-loom@<your React Native minor>
 ```
 
-See [Getting started](website/docs/start/getting-started.md) for the Android, iOS, Metro and Jest setup. Loom tracks React Native releases and supports React Native 0.87 and newer.
+Loom tracks React Native releases and supports React Native 0.87 and newer. Each React Native minor has its own Loom line with the same number, so install the one that matches your app; the newest Loom can be a line behind the newest React Native ([versions](website/docs/start/getting-started.md#loom-and-react-native-versions)).
+
+See [Getting started](website/docs/start/getting-started.md) for the Android, iOS, Metro and Jest setup.
+
+## Try it
+
+[`examples/loom-rn-app`](examples/loom-rn-app) is a new React Native app connected to Loom with `npx loom setup`, built against the packages in this repository. Its one screen shows the renderer it runs on, and its README walks through connecting your own new app step by step.
+
+```sh
+cd examples/loom-rn-app
+yarn install
+yarn android
+```
+
+For iOS, install the pods first:
+
+```sh
+yarn pods
+yarn ios
+```
+
+[`examples/loom-example-library`](examples/loom-example-library) is a native library that supports Fabric and Loom from one codebase.
+
+## Test apps
+
+[`apps/`](apps) holds the apps Loom is tested with while it is developed:
+
+- [`apps/loom-test-app`](apps/loom-test-app): smoke tests and manual feature work.
+- [`apps/loom-compat-app`](apps/loom-compat-app): third-party React Native libraries running on Loom.
+- [`apps/loom-bench-app`](apps/loom-bench-app): rendering and startup benchmarks against stock React Native.
+
+They use npm and build against the packages in this repository. [Contributing](CONTRIBUTING.md) covers working on Loom with them.
 
 ## Status
 
