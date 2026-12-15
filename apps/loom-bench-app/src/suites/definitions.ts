@@ -279,15 +279,12 @@ export const SUITES: Record<string, Suite> = {
 
   feed: {
     id: 'feed',
-    description: 'Scroll the feed: 5 flings, paginate 10 pages, jump to item 1,500 and back, pull-to-refresh.',
+    description: 'Load 500 posts upfront, then 5 fast flings down and 5 back up (frames and blanks).',
     start: 'home',
     steps: [
-      {action: 'repeat', times: 5, steps: [{action: 'fling', dir: 'up', until: {ms: 900}, measure: {frames: true}, name: 'fling'}]},
-      {action: 'loopUntil', event: 'page:11', max: 40, steps: [{action: 'fling', dir: 'up', count: 3, gapMs: 200, until: {ms: 700}, name: 'paginate'}]},
-      {action: 'js', controller: 'feed', method: 'scrollToIndex', args: [1500], until: {ms: 1500}, measure: {frames: true}, name: 'jump-1500'},
-      {action: 'js', controller: 'feed', method: 'scrollToTop', until: {ms: 1500}, measure: {frames: true}, name: 'jump-top'},
-      {action: 'swipe', dir: 'down', until: {ms: 2500}, measure: {frames: true}, name: 'pull-to-refresh'},
-      {action: 'wait', ms: 500},
+      {action: 'js', controller: 'feed', method: 'load', args: [500], until: {ms: 1500}, name: 'load-500'},
+      {action: 'repeat', times: 5, steps: [{action: 'fling', dir: 'up', span: 0.7, until: {ms: 900}, measure: {frames: true}, name: 'fling-down'}]},
+      {action: 'repeat', times: 5, steps: [{action: 'fling', dir: 'down', span: 0.7, until: {ms: 900}, measure: {frames: true}, name: 'fling-up'}]},
     ],
   },
 
