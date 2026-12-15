@@ -16,6 +16,7 @@
 #include "JankReporter.h"
 #include "LoomFrameMonitor.h"
 #include "LoomJavaScriptThread.h"
+#include "LoomMainThreadCalls.h"
 #include "RuntimeSchedulerFrameCallbackScope.h"
 
 #include <atomic>
@@ -61,38 +62,6 @@ constexpr HighResDuration kLoopSliceMinimum = HighResDuration::fromMilliseconds(
  */
 thread_local jsi::Runtime* currentRuntimeOnThread = nullptr;
 
-/*
- * The thread that owns the runtime, recorded the first time the runtime
- * executes on it.
- *
- * `currentRuntimeOnThread` is scoped to a single event loop tick, so between
- * ticks there is no way to tell whether the calling thread is the runtime's
- * own thread. That distinction decides whether a synchronous request may park
- * waiting for the runtime queue (safe from another thread) or not (a deadlock
- * on the runtime's own thread).
- */
-std::atomic<std::thread::id> runtimeThreadId{};
-
-/** True when the calling thread is the thread the runtime executes on. */
-bool isOnRuntimeThread() noexcept {
-  return runtimeThreadId.load(std::memory_order_acquire) ==
-      std::this_thread::get_id();
-}
-
-/*
- * Loom: the runtime this thread last executed, remembered beyond the
- * tick that observed it.
- *
- * `currentRuntimeOnThread` is scoped to a single tick, so a synchronous request
- * that arrives *between* ticks on the runtime thread has no runtime to execute
- * against. Remembering it (the runtime outlives the ticks that run on it, and a
- * reload publishes its replacement here the first time it ticks) lets that
- * request run directly instead of posting to a queue only this thread drains.
- * The pointer is deliberately not restored on scope exit: the thread keeps
- * owning the runtime after the tick ends.
- */
-thread_local jsi::Runtime* runtimeForThread = nullptr;
-
 /** Background mode: the runtime a synchronous request is running on this thread, if any. */
 constinit thread_local jsi::Runtime* backgroundRuntimeOnThread = nullptr;
 
@@ -102,8 +71,7 @@ class CurrentRuntimeScope final {
   explicit CurrentRuntimeScope(jsi::Runtime& runtime) noexcept
       : previous_(currentRuntimeOnThread) {
     currentRuntimeOnThread = &runtime;
-    runtimeForThread = &runtime;
-    runtimeThreadId.store(std::this_thread::get_id(), std::memory_order_release);
+    LoomJavaScriptThread::noteRuntimeThread();
   }
 
   ~CurrentRuntimeScope() noexcept {
@@ -301,33 +269,38 @@ void RuntimeScheduler_Modern::executeNowOnTheSameThread(
     // skip is waiting for other pending tasks of equal priority.
     return executeTask(*currentRuntimeOnThread, task, true);
   }
-  if (isOnRuntimeThread()) {
+  // Main, before the runtime's first tick too: in this mode it is the runtime's thread.
+  if (LoomJavaScriptThread::onRuntimeThread() || LoomMainThreadCalls::onMainThread()) {
     // Between ticks on the runtime's own thread. This is the case
     // `executeSynchronouslyOnSameThread_CAN_DEADLOCK` cannot serve: it posts the
     // work to the runtime queue and parks, but under the single-thread model
     // this thread is the one that would have to run it. Execute directly
-    // instead. If no runtime has been observed on this thread yet there is
-    // nothing to execute against, so fall through to the posted path.
-    if (auto* runtime = runtimeForThread; runtime != nullptr) {
-      // A full event loop tick, not a bare task: the work JavaScript queues
-      // while handling the request (React schedules a discrete event's render
-      // as a microtask) must run before this returns. A bare task left it
-      // waiting for whatever task the loop ran next, e.g. a Pressable timer
-      // 130 ms later, which defeats delivering the event synchronously.
-      runEventLoopTick(*runtime, task);
-      bool shouldScheduleEventLoop = false;
-      {
-        std::unique_lock lock(schedulingMutex_);
-        if (!taskQueue_.empty() && !isEventLoopScheduled_) {
-          isEventLoopScheduled_ = true;
-          shouldScheduleEventLoop = true;
-        }
-      }
-      if (shouldScheduleEventLoop) {
-        scheduleEventLoop();
-      }
+    // instead.
+    auto* runtime = runtime_.load(std::memory_order_acquire);
+    if (runtime == nullptr) {
+      // This scheduler's runtime has not executed yet (at launch, or a reload's
+      // new one): the task runs with its first tick, the earliest it can.
+      scheduleTask(std::make_shared<Task>(std::move(task)));
       return;
     }
+    // A full event loop tick, not a bare task: the work JavaScript queues
+    // while handling the request (React schedules a discrete event's render
+    // as a microtask) must run before this returns. A bare task left it
+    // waiting for whatever task the loop ran next, e.g. a Pressable timer
+    // 130 ms later, which defeats delivering the event synchronously.
+    runEventLoopTick(*runtime, task);
+    bool shouldScheduleEventLoop = false;
+    {
+      std::unique_lock lock(schedulingMutex_);
+      if (!taskQueue_.empty() && !isEventLoopScheduled_) {
+        isEventLoopScheduled_ = true;
+        shouldScheduleEventLoop = true;
+      }
+    }
+    if (shouldScheduleEventLoop) {
+      scheduleEventLoop();
+    }
+    return;
   }
   } else {
     if (backgroundRuntimeOnThread != nullptr) {
@@ -461,8 +434,8 @@ void RuntimeScheduler_Modern::scheduleEventLoop() {
   // frame and push the resulting commit a frame later.
   if (auto* scope = jsOnUIThread_ ? FrameCallbackScope::current() : nullptr;
       scope != nullptr && currentRuntimeOnThread == nullptr &&
-      runtimeForThread != nullptr) {
-    auto* runtime = runtimeForThread;
+      runtime_.load(std::memory_order_acquire) != nullptr) {
+    auto* runtime = runtime_.load(std::memory_order_acquire);
     scope->kick = [this, runtime] { runEventLoop(*runtime); };
     return;
   }
@@ -582,6 +555,7 @@ void RuntimeScheduler_Modern::runEventLoopTick(
   if (jsOnUIThread_) {
     LOOM_MODE_COUNT(schedulerMainPaths);
     currentRuntimeScope.emplace(runtime);
+    runtime_.store(&runtime, std::memory_order_release);
   }
 
   currentTask_ = &task;
