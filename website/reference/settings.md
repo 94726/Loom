@@ -22,7 +22,7 @@ How a setting is set at startup per platform is under [Resolution order](#resolu
 
 ## Build switches
 
-Two build switches, set per platform ([Android and iOS](/reference/configuration#android)). They have the same names and meaning on both.
+Three build switches, set per platform ([Android and iOS](/reference/configuration#android)). They have the same names and meaning on both.
 
 ### `loom.renderer`
 
@@ -35,6 +35,15 @@ Loom's renderer, or plain React Native (Fabric). With `false` the app uses React
 JavaScript on its own thread, or on the main thread. Decided at app startup; the Loom binaries are the same for both. See [Choosing a mode](/docs/start/modes).
 
 <p class="api-meta"><code>background</code> (default), <code>main</code></p>
+
+### `loom.compileFromSource`
+
+Build Loom from source instead of taking its prebuilt core. Unset, the build takes the prebuilt when one is published
+for the installed Loom version, and builds from source when none is, or when `react-native-loom` is linked into the app
+(`file:`, a workspace). `true` always builds from source; `false` requires the prebuilt and fails without it. On iOS
+the environment variable `LOOM_COMPILE_FROM_SOURCE` works too.
+
+<p class="api-meta"><code>true</code>, <code>false</code>, unset (default)</p>
 
 ## Feature packages
 

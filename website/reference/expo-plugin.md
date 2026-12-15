@@ -30,7 +30,7 @@ Every option is optional. A wrong type fails the prebuild with a message naming 
 
 Loom's renderer, or plain React Native. See [Settings](/reference/settings#build-switches).
 
-With the renderer on, the plugin turns off Expo's own precompiled React Native on iOS (`ios.buildReactNativeFromSource` and `EXPO_USE_PRECOMPILED_MODULES`), because it is React Native's stock core: the build then takes Loom's prebuilt core, or compiles Loom from source with `compileFromSource`. Static frameworks (`useFrameworks: "static"` in `expo-build-properties`) build too.
+With the renderer on, the plugin turns off Expo's own precompiled React Native on iOS (`ios.buildReactNativeFromSource` and `EXPO_USE_PRECOMPILED_MODULES`), because it is React Native's stock core: the build then takes Loom's prebuilt core, or compiles Loom from source with [`compileFromSource`](#compilefromsource). Static frameworks (`useFrameworks: "static"` in `expo-build-properties`) build too.
 
 <p class="api-meta"><code>boolean</code> · default <code>true</code></p>
 
@@ -49,6 +49,14 @@ Where JavaScript runs. See [Choosing a mode](/docs/start/modes).
 Release builds that keep DevTools and tracing.
 
 <p class="api-meta"><code>boolean</code> · default <code>false</code></p>
+
+### `compileFromSource`
+
+Build Loom from source instead of taking its prebuilt core, on both platforms. Left out, the build takes the prebuilt
+when one is published for the installed Loom version and builds from source otherwise. See
+[`loom.compileFromSource`](/reference/settings#loom-compilefromsource).
+
+<p class="api-meta"><code>boolean</code> · default unset</p>
 
 ## Startup settings
 
