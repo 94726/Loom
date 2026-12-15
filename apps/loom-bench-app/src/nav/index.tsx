@@ -1,3 +1,4 @@
+import {LoomListSocialFlash, LoomListSocialFlat, LoomListSocialFlat1, LoomListSocialLegend, LoomListSocialLoom} from '../screens/loomlistSocial';
 import {AccessibilityScreen} from '../screens/accessibility';
 import {BindingsScreen} from '../screens/bindings';
 import {BindingsCutoffScreen} from '../screens/bindingsCutoff';
@@ -348,6 +349,11 @@ const PROFILE_SCREENS: [string, () => React.ComponentType<any>][] = [
   ['loomlist-feed-legend', () => LoomListFeedLegend],
   ['loomlist-feed-flash', () => LoomListFeedFlash],
   ['loomlist-feed-flat', () => LoomListFeedFlat],
+  ['loomlist-social-loom', () => LoomListSocialLoom],
+  ['loomlist-social-legend', () => LoomListSocialLegend],
+  ['loomlist-social-flash', () => LoomListSocialFlash],
+  ['loomlist-social-flat', () => LoomListSocialFlat],
+  ['loomlist-social-flat1', () => LoomListSocialFlat1],
   ['loomlist-check-feed', () => LoomListCheckFeed],
   ['loomlist-check-chat', () => LoomListCheckChat],
   ['loomlist-chat-legend', () => LoomListChatLegend],

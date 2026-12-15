@@ -3,7 +3,7 @@
  * LoomList 4b: identical scripted scrolls over the list arms, measured from the device.
  *
  *   node bench/loomlist-bench.js --device <serial> [--out /Volumes/Data/loomlist-4b] \
- *        [--scenarios feed,chat,grid,masonry] [--rounds 2] [--pkg com.loombenchapp.js|com.loombenchapp.on]
+ *        [--scenarios feed,chat,social,grid,masonry] [--rounds 2] [--pkg com.loombenchapp.js|com.loombenchapp.on]
  *
  * One run = cold launch into a screen, wait for the list's first window (the app's `list_first_window` mark, launch
  * relative), reset `gfxinfo`, run the scenario's gestures, then read `dumpsys gfxinfo ... framestats`, `dumpsys
@@ -41,6 +41,7 @@ function parseArgs(argv) {
     else if (key === '--scenarios') out.scenarios = value().split(',');
     else if (key === '--arms') out.arms = value().split(',');
     else if (key === '--rounds') out.rounds = Number(value());
+    else if (key === '--flings') out.flings = Number(value());
     else if (key === '--pkg') out.pkg = value();
     else throw new Error('unknown argument ' + key);
   }
@@ -92,6 +93,19 @@ const SCENARIOS = {
     gestures: [
       ...Array.from({length: 8}, () => ['swipe', 360, 400, 360, 1400, 90]),
       ...Array.from({length: 8}, () => ['swipe', 360, 1400, 360, 400, 90]),
+    ],
+  },
+  social: {
+    arms: ['loom', 'legend', 'flash', 'flat'],
+    routes: {
+      loom: 'loomlist-social-loom',
+      legend: 'loomlist-social-legend',
+      flash: 'loomlist-social-flash',
+      flat: 'loomlist-social-flat',
+    },
+    gestures: [
+      ...Array.from({length: 8}, () => ['swipe', 360, 1400, 360, 300, 90]),
+      ...Array.from({length: 8}, () => ['swipe', 360, 300, 360, 1400, 90]),
     ],
   },
   grid: {
@@ -376,7 +390,7 @@ function summarize(rows) {
     if (!scenario) throw new Error('unknown scenario ' + scenarioName);
     for (let round = 0; round < args.rounds; round++) {
       for (const arm of armOrder(scenario.arms.filter(arm => !args.arms || args.arms.includes(arm)), round)) {
-        const row = await runOnce(scenarioName, arm, scenario.routes[arm], scenario.gestures);
+        const row = await runOnce(scenarioName, arm, scenario.routes[arm], args.flings ? scenario.gestures.slice(0, args.flings) : scenario.gestures);
         results.push(row);
         fs.appendFileSync(jsonl, JSON.stringify(row) + '\n');
         console.log(`${row.valid ? 'ok ' : 'BAD'} ${scenarioName}/${arm} first=${row.firstWindowMs ?? '-'} frames=${row.frames ?? '-'} p95=${row.frameP95Ms ?? '-'} janky=${row.janky ?? '-'} ui/frame=${row.uiMsPerFrame ?? '-'}`);
