@@ -275,6 +275,10 @@ class RuntimeScheduler_Modern final : public RuntimeSchedulerBase {
   // slicing and the frame-callback kick. Background mode runs upstream's scheduler.
   const bool jsOnUIThread_;
 
+  // Loom (main mode): this scheduler's runtime, from its first tick on. Per scheduler, so a reload's new scheduler
+  // never reaches the runtime it replaced.
+  std::atomic<jsi::Runtime *> runtime_{nullptr};
+
  public:
 #if defined(LOOM_TEST_HOOKS) && LOOM_TEST_HOOKS
   bool jsOnUIThreadForTesting() const noexcept {

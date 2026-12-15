@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cassert>
 #include <cstdint>
+#include <thread>
 
 namespace facebook::react {
 
@@ -69,10 +70,24 @@ class LoomJavaScriptThread final {
         expected, javaScriptOnUIThread ? kMain : kBackground, std::memory_order_relaxed);
   }
 
+  /** Main mode: records the calling thread as the one the runtime executes on. */
+  static void noteRuntimeThread() noexcept {
+    runtimeThread_.store(std::this_thread::get_id(), std::memory_order_release);
+  }
+
+  /**
+   * True when the caller is the thread the runtime has executed on. False until the runtime first executes: a
+   * synchronous request then may neither run (no runtime yet) nor park (it may be the thread the runtime will run on).
+   */
+  static bool onRuntimeThread() noexcept {
+    return runtimeThread_.load(std::memory_order_acquire) == std::this_thread::get_id();
+  }
+
 #if defined(LOOM_TEST_HOOKS) && LOOM_TEST_HOOKS
   /** Tests only: forgets everything, so one binary can run both modes. */
   static void resetForTesting(bool javaScriptOnUIThread) noexcept {
     read_.store(false, std::memory_order_relaxed);
+    runtimeThread_.store({}, std::memory_order_relaxed);
     state_.store(javaScriptOnUIThread ? kMain : kBackground, std::memory_order_relaxed);
   }
 #endif
@@ -94,6 +109,7 @@ class LoomJavaScriptThread final {
   // Defined once (LoomFrameMonitor.cpp): with dynamic frameworks, a header-defined static would be one copy per framework.
   static std::atomic<int8_t> state_;
   static std::atomic<bool> read_;
+  static std::atomic<std::thread::id> runtimeThread_;
 };
 
 /** Shorthand for `LoomJavaScriptThread::onUIThread()`. */

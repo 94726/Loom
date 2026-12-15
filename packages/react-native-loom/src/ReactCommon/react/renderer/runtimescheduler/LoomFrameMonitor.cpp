@@ -31,6 +31,7 @@ std::atomic<int> LoomSettings::values_[LoomSettings::kCount]{1, 1, 1, 0, 0, 1, 5
 std::atomic<uint8_t> LoomSettings::platformSlot_{kLoomPlatformAny};
 std::atomic<int8_t> LoomJavaScriptThread::state_{LoomJavaScriptThread::kUnset};
 std::atomic<bool> LoomJavaScriptThread::read_{false};
+std::atomic<std::thread::id> LoomJavaScriptThread::runtimeThread_{};
 
 
 std::atomic<bool> LoomFrameMonitor::active_{false};
