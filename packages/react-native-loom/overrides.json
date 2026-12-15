@@ -790,7 +790,7 @@
       "file": "ReactAndroid/src/main/java/com/facebook/react/bridge/queue/MessageQueueThreadImpl.kt",
       "area": "threading",
       "layer": "android",
-      "baseHash": "5e8c685cfe79c745b8024e2b450ee55ab1079aa448eadacbc89c2ec4fbaf83ba"
+      "baseHash": "43868b413c939762c21d833cfba72df3df735b2d0baf7e34c1fd11c37d9e4059"
     },
     {
       "type": "patch",
