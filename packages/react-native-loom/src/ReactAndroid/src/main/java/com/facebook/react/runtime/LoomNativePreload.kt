@@ -7,6 +7,8 @@
 
 package com.facebook.react.runtime
 
+import android.app.Activity
+import android.app.Application
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -16,10 +18,12 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.view.Choreographer
 import com.facebook.react.ReactApplication
 import com.facebook.react.fabric.LoomTextWarm
 import com.facebook.react.fabric.mounting.LoomPropApplier
@@ -28,6 +32,8 @@ import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.react.views.imagehelper.ResourceDrawableIdHelper
 import com.facebook.soloader.SoLoader
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Loom: starts React Native's work from the moment the process starts instead of when the first activity is created.
@@ -43,10 +49,10 @@ import java.io.File
  * SoLoader loads each library once however many threads ask, so a library still loading when another thread needs it
  * is waited for, not loaded twice.
  *
- * In a release build with JavaScript on its own thread, the app's `ReactHost` is started right after
- * `Application.onCreate`, ahead of the launch activity (`ReactHost.start`, which preloads the instance on React
- * Native's background executor): the runtime, TurboModules and the bundle are ready when the activity starts its
- * surface, instead of starting then.
+ * In a release build, the app's `ReactHost` is started right after `Application.onCreate`, ahead of the launch
+ * activity (`ReactHost.start`, which preloads the instance on React Native's background executor): the runtime,
+ * TurboModules and the bundle are ready when the activity starts its surface, instead of starting then. With
+ * JavaScript on the main thread the bundle runs after the activity's first frame (`LoomFirstFrame`).
  */
 public class LoomNativePreload : ContentProvider() {
   override fun onCreate(): Boolean {
@@ -76,6 +82,9 @@ public class LoomNativePreload : ContentProvider() {
         )
         .start()
     if (startsHostEarly(context)) {
+      if (jsOnMain(context)) {
+        LoomFirstFrame.arm(context)
+      }
       // Runs after `bindApplication` (so after `Application.onCreate`) and before the launch activity's transaction.
       Handler(Looper.getMainLooper()).postAtFrontOfQueue {
         try {
@@ -102,16 +111,13 @@ public class LoomNativePreload : ContentProvider() {
 
   override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?): Int = 0
 
-  /**
-   * A debuggable app loads its bundle from the dev server and shows its loading UI in the activity; JavaScript on
-   * the main thread would run the bundle ahead of the activity's first frame. Both keep the stock start.
-   */
-  private fun startsHostEarly(context: Context): Boolean {
-    if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-      return false
-    }
+  /** A debuggable app loads its bundle from the dev server and shows its loading UI in the activity: it keeps the stock start. */
+  private fun startsHostEarly(context: Context): Boolean =
+      context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0
+
+  private fun jsOnMain(context: Context): Boolean {
     val id = context.resources.getIdentifier("loom_js_on_main", "bool", context.packageName)
-    return id == 0 || !context.resources.getBoolean(id)
+    return id != 0 && context.resources.getBoolean(id)
   }
 
   /**
@@ -237,4 +243,56 @@ public class LoomNativePreload : ContentProvider() {
     private const val VIEWS_FILE_PREFIX = "loom-launch-views-"
     private const val RECORD_AFTER_MS = 4000L
   }
+}
+
+/**
+ * With JavaScript on the main thread, a host started ahead of the launch activity runs its bundle on the main thread:
+ * the bundle waits for the activity's first frame, while the runtime, TurboModules and Fabric get ready meanwhile.
+ */
+internal object LoomFirstFrame {
+  private val drawn = CountDownLatch(1)
+  @Volatile private var armed = false
+
+  /** Main thread, before the launch activity. */
+  fun arm(context: Context) {
+    val app = context.applicationContext as? Application ?: return
+    armed = true
+    app.registerActivityLifecycleCallbacks(
+        object : Application.ActivityLifecycleCallbacks {
+          override fun onActivityResumed(activity: Activity) {
+            app.unregisterActivityLifecycleCallbacks(this)
+            // The frame after the resume lays the activity out; its content then renders while the bundle runs.
+            Choreographer.getInstance().postFrameCallback { Handler(Looper.getMainLooper()).post { release() } }
+          }
+
+          override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+
+          override fun onActivityStarted(activity: Activity) {}
+
+          override fun onActivityPaused(activity: Activity) {}
+
+          override fun onActivityStopped(activity: Activity) {}
+
+          override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+
+          override fun onActivityDestroyed(activity: Activity) {}
+        })
+  }
+
+  private fun release() {
+    armed = false
+    drawn.countDown()
+  }
+
+  /** Off the main thread, before the bundle loads. A start without an activity goes on after [MAX_WAIT_MS]. */
+  fun awaitFirstFrame() {
+    if (!armed || Looper.myLooper() == Looper.getMainLooper()) {
+      return
+    }
+    try {
+      drawn.await(MAX_WAIT_MS, TimeUnit.MILLISECONDS)
+    } catch (ignored: InterruptedException) {}
+  }
+
+  private const val MAX_WAIT_MS = 1000L
 }
