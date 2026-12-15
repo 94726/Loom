@@ -81,6 +81,11 @@ scrolls.
   estimates) so the list doesn't measure as it goes.
 - Render ahead of the viewport (`windowSize`, FlashList's `drawDistance`) so rows are ready
   before they scroll in, the way native lists prefetch cells.
+- FlatList, SectionList and VirtualizedList keep a smaller window by default: nine screens
+  instead of 21. Most of the extra screens sit in the direction the list last scrolled, and a
+  fast fling renders further ahead, so fewer rows stay mounted and the rows ahead are ready.
+  `windowSize` still sets the window at rest; a fling adds rows ahead of it, and they are
+  unmounted once they fall out of the window.
 - Use stable keys so React updates rows instead of recreating them.
 
 ### Animate without JavaScript per frame
