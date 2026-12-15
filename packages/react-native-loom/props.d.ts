@@ -59,6 +59,8 @@ declare module 'react-native' {
     when?: ReadonlyArray<LoomWhen<ViewStyle>>;
   }
   interface TextStyle extends LoomStyle, LoomTextStyle {
+    /** Animates a change of this `Text`'s `color`. */
+    transition?: LoomTransition;
     when?: ReadonlyArray<LoomWhen<TextStyle>>;
   }
   interface ImageStyle extends LoomStateStyles, LoomStyle, LoomImageStyle {
