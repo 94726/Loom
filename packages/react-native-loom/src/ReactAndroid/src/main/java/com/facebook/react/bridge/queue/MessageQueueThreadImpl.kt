@@ -32,12 +32,23 @@ private constructor(
   private val assertionErrorMessage = "Expected to be called from the '$name' thread!"
 
   @Volatile private var isFinished = false
+  private val onMainLooper = looper == Looper.getMainLooper()
 
   /**
    * Runs the given Runnable on this Thread. It will be submitted to the end of the event queue even
    * if it is being submitted from the same queue Thread.
    */
   public override fun runOnQueue(runnable: Runnable): Boolean {
+    // Loom: the main Looper outlives a quit queue, so a post racing quitSynchronous() is ordered against its purge.
+    if (onMainLooper) {
+      synchronized(handler) {
+        return postUnlessFinished(runnable)
+      }
+    }
+    return postUnlessFinished(runnable)
+  }
+
+  private fun postUnlessFinished(runnable: Runnable): Boolean {
     if (isFinished) {
       FLog.w(
           ReactConstants.TAG,
@@ -93,13 +104,16 @@ private constructor(
    */
   @Throws(RuntimeException::class)
   override fun quitSynchronous() {
-    isFinished = true
     // Loom: with JavaScript on the main thread a queue runs on the main Looper, which is never quit: its pending work
     // is dropped instead, as quitting a queue's own thread drops it.
-    if (looper == Looper.getMainLooper()) {
-      handler.removeCallbacksAndMessages(null)
+    if (onMainLooper) {
+      synchronized(handler) {
+        isFinished = true
+        handler.removeCallbacksAndMessages(null)
+      }
       return
     }
+    isFinished = true
     looper.quit()
     if (looper.thread !== Thread.currentThread()) {
       try {
