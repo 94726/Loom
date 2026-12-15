@@ -162,8 +162,13 @@ internal object LoomViewPool {
   private val launchViews = ConcurrentHashMap<String, AtomicInteger>()
   @Volatile private var recordingLaunch = true
 
-  /** UI thread, when a surface starts: the process's first one asks for the views the previous launch created. */
+  /**
+   * UI thread, when a surface starts: its pool exists from then on, and the process's first surface asks for the views
+   * the previous launch created.
+   */
   fun prewarmLaunch(surfaceId: Int, manager: SurfaceMountingManager) {
+    // The worker's `hint` for the surface's first batches may come before any batch reaches the UI thread.
+    manager.context?.let { pools.putIfAbsent(surfaceId, Pool(it)) }
     if (!launchSurface.compareAndSet(-1, surfaceId)) return
     val saved =
         synchronized(this) {

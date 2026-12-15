@@ -15,6 +15,8 @@ import android.widget.CompoundButton
 import androidx.annotation.ColorInt
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.fabric.mounting.LoomPrebuiltViews
+import com.facebook.react.fabric.mounting.LoomViewPool
 import com.facebook.react.uimanager.BaseViewManager
 import com.facebook.react.uimanager.LayoutShadowNode
 import com.facebook.react.uimanager.PixelUtil
@@ -29,7 +31,9 @@ import com.facebook.yoga.YogaMeasureMode
 import com.facebook.yoga.YogaMeasureOutput
 
 internal class ReactSwitchManager :
-    BaseViewManager<ReactSwitch, LayoutShadowNode>(), AndroidSwitchManagerInterface<ReactSwitch> {
+    BaseViewManager<ReactSwitch, LayoutShadowNode>(),
+    AndroidSwitchManagerInterface<ReactSwitch>,
+    LoomPrebuiltViews {
 
   private val delegate: ViewManagerDelegate<ReactSwitch> = AndroidSwitchManagerDelegate(this)
 
@@ -40,7 +44,10 @@ internal class ReactSwitchManager :
   override fun getShadowNodeClass(): Class<LayoutShadowNode> = LayoutShadowNode::class.java
 
   override fun createViewInstance(context: ThemedReactContext): ReactSwitch =
-      ReactSwitch(context).apply { showText = false }
+      LoomViewPool.takeBuilt(context.surfaceId, REACT_CLASS) as? ReactSwitch ?: buildView(context)
+
+  /** Also on Loom's view pool thread: the switch's constructor reads the theme and attaches to no window or hierarchy. */
+  override fun buildView(context: ThemedReactContext): ReactSwitch = ReactSwitch(context).apply { showText = false }
 
   override fun setBackgroundColor(view: ReactSwitch, @ColorInt backgroundColor: Int) {
     view.setBackgroundColor(backgroundColor)
