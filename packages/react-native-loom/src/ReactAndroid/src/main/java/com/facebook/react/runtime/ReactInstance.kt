@@ -360,6 +360,8 @@ internal class ReactInstance(
   }
 
   fun loadJSBundle(bundleLoader: JSBundleLoader) {
+    // Loom: a host the preload started early runs a main-thread bundle after the launch activity's first frame.
+    LoomFirstFrame.awaitFirstFrame()
     Systrace.beginSection(Systrace.TRACE_TAG_REACT, "ReactInstance.loadJSBundle")
     bundleLoader.loadScript(
         object : JSBundleLoaderDelegate {
