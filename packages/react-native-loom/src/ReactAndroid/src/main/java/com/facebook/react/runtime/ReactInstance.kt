@@ -482,6 +482,8 @@ internal class ReactInstance(
     // Loom: with JavaScript on the main thread nothing stops JavaScript here (its queue is the main Looper, which is
     // never quit), so the teardown runs on that thread between two JavaScript tasks instead of alongside one.
     if (LoomJavaScriptThread.isOnUIThread() && !UiThreadUtil.isOnUiThread()) {
+      // Joined here, off the main thread: an eager module still starting up may be waiting on main.
+      eagerModulesQueue?.quitSynchronous()
       val done = java.util.concurrent.CountDownLatch(1)
       var failure: Throwable? = null
       UiThreadUtil.runOnUiThread {
