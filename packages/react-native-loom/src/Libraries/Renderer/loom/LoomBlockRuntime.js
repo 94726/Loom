@@ -44,6 +44,7 @@ let nextId = 1;
 let View = null;
 let Text = null;
 let NativeView = null;
+let Pressable = null;
 
 /**
  * The module-level descriptor of one tree; `spec` is the node array the plugin writes. Besides the block's own
@@ -102,6 +103,7 @@ function load() {
   View = require('../../Components/View/View').default;
   NativeView = require('../../Components/View/ViewNativeComponent').default;
   Text = require('../../Text/Text').default;
+  Pressable = require('../../Components/Pressable/Pressable').default;
 }
 
 function bindHost(node) {
@@ -144,7 +146,17 @@ function bindTypes(desc) {
     const {node, parent, at} = typed[i];
     const component = named === undefined ? undefined : named[node[7]];
     node[7] = undefined; // read once: a joined tree that copies the node finds it resolved
-    if (typeof component === 'string') {
+    if (node[6] === 4) {
+      // A Pressable: a View node whose props its host function makes (Pressable `loomHost`). Another module's
+      // Pressable renders as it is.
+      node[8] = component;
+      if (component !== Pressable) {
+        desc.unfold = true;
+        if (__DEV__) {
+          Devtools.foldCompileFallback('Pressable is replaced by another module', desc.place);
+        }
+      }
+    } else if (typeof component === 'string') {
       // A native component (what `requireNativeComponent` returns): a host node of the tree, of that view config.
       node[0] = component;
       node[6] = 0;

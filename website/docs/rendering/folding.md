@@ -64,9 +64,9 @@ normal React child.
 
 ## What folds
 
-A tree is JSX rooted at a host element (`View` or `Text` imported from `react-native`, or a native
-component the plugin can see), whose children are more `View`, `Text` and native components. A tree
-with at least two such nodes becomes one block. Static props are baked into the block, and dynamic
+A tree is JSX rooted at a host element (`View`, `Text` or `Pressable` imported from `react-native`, or a
+native component the plugin can see), whose children are more `View`, `Text`, `Pressable` and native
+components. A tree with at least two such nodes becomes one block. Static props are baked into the block, and dynamic
 values become slots, updated directly.
 
 Other children stay as they were: a component with children, a fragment or any expression becomes a
@@ -93,3 +93,28 @@ The full list:
 In development each unfolded tree is reported with the reason and its file and line.
 
 Folding applies whether a component uses React state or Loom state.
+
+## Pressable
+
+A `Pressable` in a tree folds into the block as the `View` it renders, so a list row rooted at a
+`Pressable` is one block:
+
+```tsx
+function Row({item, onPress}) {
+  return (
+    <Pressable onPress={() => onPress(item.id)} style={({pressed}) => [styles.row, pressed && styles.pressed]}>
+      <Text style={styles.title}>{item.title}</Text>
+      <Text style={styles.body}>{item.body}</Text>
+    </Pressable>
+  );
+}
+```
+
+The block keeps the press handling `Pressable` has: the same press, long press, hover and focus
+callbacks, accessibility props and `ref`. A `style` function is called again when the press starts
+and ends, and the new style is written without a render.
+
+A `Pressable` stays unfolded with `android_ripple`, `testOnly_pressed`, a `children` prop or a child
+expression that may be a function (a bare variable such as `{children}`). Elements, lists of them
+(`.map`) and conditionals between them fold. In development, a folded `Pressable` does not show the
+Pressability debug overlay.

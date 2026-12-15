@@ -18,10 +18,11 @@ import type {
 import type {ViewProps} from '../View/ViewPropTypes';
 
 import {PressabilityDebugView} from '../../Pressability/PressabilityDebug';
+import Pressability from '../../Pressability/Pressability';
 import usePressability from '../../Pressability/usePressability';
 import {type RectOrSize} from '../../StyleSheet/Rect';
 import useMergeRefs from '../../Utilities/useMergeRefs';
-import View from '../View/View';
+import View, {loomHostViewProps} from '../View/View';
 import useAndroidRippleForView, {
   type PressableAndroidRippleConfig,
 } from './useAndroidRippleForView';
@@ -457,5 +458,168 @@ const MemoedPressable: component(
   ...props: PressableProps
 ) = memo(Pressable);
 MemoedPressable.displayName = 'Pressable';
+
+// Loom: the props Pressable reads itself; the rest go to its View (its `restProps`).
+const PRESSABLE_PROPS: {[string]: true} = {
+  accessible: true,
+  accessibilityState: true,
+  'aria-live': true,
+  android_disableSound: true,
+  android_ripple: true,
+  'aria-busy': true,
+  'aria-checked': true,
+  'aria-disabled': true,
+  'aria-expanded': true,
+  'aria-label': true,
+  'aria-selected': true,
+  blockNativeResponder: true,
+  cancelable: true,
+  children: true,
+  delayHoverIn: true,
+  delayHoverOut: true,
+  delayLongPress: true,
+  disabled: true,
+  focusable: true,
+  hitSlop: true,
+  onBlur: true,
+  onFocus: true,
+  onHoverIn: true,
+  onHoverOut: true,
+  onLongPress: true,
+  onPress: true,
+  onPressIn: true,
+  onPressMove: true,
+  onPressOut: true,
+  pressRetentionOffset: true,
+  style: true,
+  testOnly_pressed: true,
+  unstable_pressDelay: true,
+  ref: true,
+};
+
+/** The previous object when it has the same fields: a write of the node's props then skips it. */
+function sameFields(
+  previous: ?{[string]: unknown},
+  next: {[string]: unknown},
+): {[string]: unknown} {
+  if (previous == null) {
+    return next;
+  }
+  for (const key in next) {
+    if (!Object.is(previous[key], next[key])) {
+      return next;
+    }
+  }
+  return previous;
+}
+
+/**
+ * Loom: a Pressable folded into a block (`react-native-loom/babel`, feature `fold`) is a View node, and the block runs
+ * this for it with the node's props and `env.state`, which it keeps for the node: the Pressability and the pressed
+ * state. Returns the View's native props as the component renders them; a pressed style is written again with no
+ * render. The compiler leaves a Pressable with a ripple, a function child or `testOnly_pressed` unfolded.
+ */
+export function loomHost(
+  props: {[string]: $FlowFixMe},
+  env: {state: {[string]: $FlowFixMe}, invalidate: () => void, ...},
+): {props: {[string]: unknown}, dispose: () => void} {
+  const state = env.state;
+  state.props = props;
+  state.invalidate = env.invalidate;
+  if (state.onPressIn === undefined) {
+    state.pressed = false;
+    state.onPressIn = (event: GestureResponderEvent) => {
+      const current = state.props;
+      if (typeof current.style === 'function') {
+        state.pressed = true;
+        state.invalidate();
+      }
+      current.onPressIn?.(event);
+    };
+    state.onPressMove = (event: GestureResponderEvent) => {
+      state.props.onPressMove?.(event);
+    };
+    state.onPressOut = (event: GestureResponderEvent) => {
+      const current = state.props;
+      if (state.pressed) {
+        state.pressed = false;
+        state.invalidate();
+      }
+      current.onPressOut?.(event);
+    };
+  }
+  const config = {
+    cancelable: props.cancelable,
+    disabled: props.disabled,
+    hitSlop: props.hitSlop,
+    pressRectOffset: props.pressRetentionOffset,
+    android_disableSound: props.android_disableSound,
+    delayHoverIn: props.delayHoverIn,
+    delayHoverOut: props.delayHoverOut,
+    delayLongPress: props.delayLongPress,
+    delayPressIn: props.unstable_pressDelay,
+    onBlur: props.onBlur,
+    onFocus: props.onFocus,
+    onHoverIn: props.onHoverIn,
+    onHoverOut: props.onHoverOut,
+    onLongPress: props.onLongPress,
+    onPress: props.onPress,
+    onPressIn: state.onPressIn,
+    onPressMove: state.onPressMove,
+    onPressOut: state.onPressOut,
+    blockNativeResponder: props.blockNativeResponder,
+  };
+  let pressability = state.pressability;
+  if (pressability === undefined) {
+    pressability = state.pressability = new Pressability(config);
+    state.dispose = () => pressability.reset();
+  } else {
+    pressability.configure(config);
+  }
+
+  const viewProps: {[string]: unknown} = {};
+  for (const key in props) {
+    if (PRESSABLE_PROPS[key] !== true) {
+      viewProps[key] = props[key];
+    }
+  }
+  const accessibilityState = props.accessibilityState;
+  const ariaLive = props['aria-live'];
+  viewProps.accessible = props.accessible !== false;
+  viewProps.accessibilityViewIsModal =
+    props['aria-modal'] ?? props.accessibilityViewIsModal;
+  viewProps.accessibilityLiveRegion =
+    ariaLive === 'off' ? 'none' : (ariaLive ?? props.accessibilityLiveRegion);
+  viewProps.accessibilityLabel =
+    props['aria-label'] ?? props.accessibilityLabel;
+  const _accessibilityState: {[string]: unknown} = {
+    busy: props['aria-busy'] ?? accessibilityState?.busy,
+    checked: props['aria-checked'] ?? accessibilityState?.checked,
+    disabled: props['aria-disabled'] ?? accessibilityState?.disabled,
+    expanded: props['aria-expanded'] ?? accessibilityState?.expanded,
+    selected: props['aria-selected'] ?? accessibilityState?.selected,
+  };
+  if (props.disabled != null) {
+    _accessibilityState.disabled = props.disabled;
+  }
+  viewProps.accessibilityState = state.accessibilityState = sameFields(state.accessibilityState, _accessibilityState);
+  viewProps.focusable = props.focusable !== false;
+  viewProps.accessibilityValue = state.accessibilityValue = sameFields(state.accessibilityValue, {
+    max: props['aria-valuemax'] ?? props.accessibilityValue?.max,
+    min: props['aria-valuemin'] ?? props.accessibilityValue?.min,
+    now: props['aria-valuenow'] ?? props.accessibilityValue?.now,
+    text: props['aria-valuetext'] ?? props.accessibilityValue?.text,
+  });
+  viewProps.hitSlop = props.hitSlop;
+  const handlers = pressability.getEventHandlers();
+  for (const key in handlers) {
+    viewProps[key] = handlers[key];
+  }
+  const style = props.style;
+  viewProps.style =
+    typeof style === 'function' ? style({pressed: state.pressed}) : style;
+  viewProps.collapsable = false;
+  return {props: loomHostViewProps(viewProps) ?? viewProps, dispose: state.dispose};
+}
 
 export default MemoedPressable;

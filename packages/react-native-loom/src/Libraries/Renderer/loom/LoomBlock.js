@@ -160,6 +160,10 @@ function build(desc) {
       node.host = nodeHost;
       node.hostMaps = nodeHost.mapsProps === true;
     }
+    if (child[6] === 4) {
+      node.host = require('../../Components/Pressable/Pressable').loomHost;
+      node.hostMaps = true;
+    }
     if (isText && node.dynamic.length === 0 && !node.hostMaps) {
       node.staticProps = textNodeProps(node, node.staticProps); // fully static: mapped once
     } else if (isText && !node.hostMaps && typeof mapTextStyle === 'function') {
@@ -460,6 +464,15 @@ function detachRef(block, index) {
 /** The block is deleted: its inner refs are detached, as React detaches the refs of deleted host components. */
 function detachBlock(block) {
   dropHostLinks(block, -1);
+  const hosts = block.hosts;
+  if (hosts !== null && hosts !== undefined) {
+    for (let i = 0; i < hosts.length; i++) {
+      const hosted = hosts[i];
+      if (hosted != null && typeof hosted.dispose === 'function') {
+        hosted.dispose();
+      }
+    }
+  }
   if (block.hostSubs !== null && block.hostSubs !== undefined) {
     for (let i = 0; i < block.hostSubs.length; i++) {
       disposeHostSub(block, i);

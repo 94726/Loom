@@ -46,6 +46,8 @@ const TEXT_OWN = new Set([
   'onResponderTerminate', 'onResponderTerminationRequest', 'onStartShouldSetResponder', 'pressRetentionOffset',
   'selectable', 'selectionColor', 'suppressHighlighting', 'children',
 ]);
+// The Pressable props that need the component itself: a ripple (its hooks and view commands) and the test override.
+const PRESSABLE_OWN = new Set(['android_ripple', 'testOnly_pressed', 'children']);
 const SIGNAL_HOOKS = new Set(['useLoomSignal', 'useLoomComputed']);
 const NATIVE_FACTORIES = new Set(['requireNativeComponent', 'codegenNativeComponent']);
 const ROW_WRAPPERS = new Set(['memo', 'forwardRef']);
@@ -292,6 +294,9 @@ module.exports = function foldFeature(api) {
       if (imported === 'View' || imported === 'Text') {
         return {kind: imported};
       }
+      if (imported === 'Pressable') {
+        return {kind: 'Pressable', ref: name.name};
+      }
       if (!/^[A-Z]/.test(name.name)) {
         return null;
       }
@@ -427,6 +432,23 @@ module.exports = function foldFeature(api) {
     return found;
   }
 
+  /**
+   * Whether a child expression of a Pressable renders elements and never a function (a function child is called with
+   * the pressed state, which only the component does): elements, lists of them, and branches between them.
+   */
+  function elementsOnly(node) {
+    if (t.isJSXElement(node) || t.isJSXFragment(node) || t.isNullLiteral(node) || t.isBooleanLiteral(node) || (t.isIdentifier(node) && node.name === 'undefined')) {
+      return true;
+    }
+    if (t.isConditionalExpression(node)) {
+      return elementsOnly(node.consequent) && elementsOnly(node.alternate);
+    }
+    if (t.isLogicalExpression(node)) {
+      return node.operator === '&&' ? elementsOnly(node.right) : elementsOnly(node.left) && elementsOnly(node.right);
+    }
+    return t.isCallExpression(node) && t.isMemberExpression(node.callee) && t.isIdentifier(node.callee.property) && /^(map|flatMap|filter)$/.test(node.callee.property.name);
+  }
+
   /** A static style that carries `userSelect` needs the selectable text component: not a folded node. */
   function hasUserSelect(node) {
     if (t.isArrayExpression(node)) {
@@ -478,6 +500,7 @@ module.exports = function foldFeature(api) {
     const element = path.node;
     const kind = info.kind;
     const isText = kind === 'Text';
+    const isPressable = kind === 'Pressable';
     const isView = kind === 'View';
     if (isText || isView) {
       // The module's own name for the component: `define` checks at runtime that it is still React Native's.
@@ -504,6 +527,9 @@ module.exports = function foldFeature(api) {
       const name = attribute.name.name;
       if (name === '__self' || name === '__source') {
         continue; // development metadata the JSX transform adds itself
+      }
+      if (isPressable && PRESSABLE_OWN.has(name)) {
+        return {reason: 'the prop "' + name + '" is handled by Pressable'};
       }
       if (isText ? TEXT_OWN.has(name) : isView && REWRITTEN.has(name)) {
         return {reason: 'the prop "' + name + '" is ' + (isText ? 'handled' : 'rewritten') + ' by ' + (isText ? 'Text' : 'View')};
@@ -565,6 +591,9 @@ module.exports = function foldFeature(api) {
         if (t.isJSXEmptyExpression(expression)) {
           continue;
         }
+        if (isPressable && !elementsOnly(expression)) {
+          return {reason: 'a Pressable child that may be a function'};
+        }
         if (!isText && (t.isStringLiteral(expression) || t.isNumericLiteral(expression) || t.isTemplateLiteral(expression))) {
           return {reason: 'a string child of a ' + (isView ? 'View' : 'native component')};
         }
@@ -618,9 +647,10 @@ module.exports = function foldFeature(api) {
       const spec = t.arrayExpression([t.nullLiteral(), t.objectExpression(props), t.arrayExpression([]), t.booleanLiteral(handled), t.numericLiteral(0), t.booleanLiteral(bound), t.numericLiteral(2), t.numericLiteral(refIndex(ctx, info.ref))]);
       return {spec, handled: false, key};
     }
-    const needsHandle = handled || children.some(child => child.needsHandle === true);
+    // A Pressable always handles the touch (its responder props come from its Pressability).
+    const needsHandle = isPressable || handled || children.some(child => child.needsHandle === true);
     const parts = [
-      t.stringLiteral(isText ? 'RCTText' : isView ? 'RCTView' : info.name),
+      t.stringLiteral(isText ? 'RCTText' : isView || isPressable ? 'RCTView' : info.name),
       t.objectExpression(props),
       t.arrayExpression(children),
       t.booleanLiteral(needsHandle),
@@ -629,6 +659,8 @@ module.exports = function foldFeature(api) {
     ];
     if (isText) {
       parts.push(t.numericLiteral(1));
+    } else if (isPressable) {
+      parts.push(t.numericLiteral(4), t.numericLiteral(refIndex(ctx, info.ref))); // the runtime checks it is React Native's
     } else if (!isView) {
       parts.push(t.numericLiteral(0), t.numericLiteral(refIndex(ctx, info.ref))); // the runtime reads the component itself
     }
