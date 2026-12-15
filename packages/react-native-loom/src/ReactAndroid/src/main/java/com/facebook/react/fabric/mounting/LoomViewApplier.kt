@@ -619,9 +619,9 @@ internal class LoomViewApplier(
       propsTable: LoomPropsTable?,
   ) {
     // A big batch creates many plain and text views: build them off the UI thread meanwhile.
+    var plainViews = 0
+    var textViews = 0
     if (viewPoolEnabled) {
-      var plainViews = 0
-      var textViews = 0
       var imageViews = 0
       var textInputs = 0
       var switches = 0
@@ -987,6 +987,13 @@ internal class LoomViewApplier(
           profileTimed(profile, "delete") { manager.deleteView(tag) }
         }
       }
+      // A scrolling list mounts batches of similar size: build the next one's views now, off the UI thread.
+      if (viewPoolEnabled && plainViews + textViews >= VIEW_RESERVE_MINIMUM) {
+        manager.context?.let {
+          LoomViewPool.prewarm(
+              surfaceId, it, minOf(plainViews, VIEW_RESERVE_MAXIMUM), minOf(textViews, VIEW_RESERVE_MAXIMUM))
+        }
+      }
     } else {
     // Legacy unit-test batches retain the old decoder path; production batches
     // always carry the phase table from the native encoder.
@@ -1180,6 +1187,9 @@ internal class LoomViewApplier(
   companion object {
     /** Below this many plain views a batch is too small for the hand-over to pay. */
     private const val VIEW_POOL_MINIMUM = 32
+    /** Batches from this size on leave as many views built for the next one, up to the maximum per kind. */
+    private const val VIEW_RESERVE_MINIMUM = 8
+    private const val VIEW_RESERVE_MAXIMUM = 64
 
     // Running (EWMA) UI-thread apply costs, microseconds: the core sizes each batch to the budget with these.
     // Measured around the three ops that dominate a batch; published to every live list after a batch.
