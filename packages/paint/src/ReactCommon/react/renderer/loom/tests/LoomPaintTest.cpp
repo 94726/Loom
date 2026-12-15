@@ -195,8 +195,13 @@ TEST(LoomPaint, FrameUsesTheDrawnSize) {
   EXPECT_EQ(g[op + 1], 200);
 }
 
+void loomRegisterPaint();
+
 TEST(LoomPaint, SourceChangeInvalidatesReaders) {
   Cleanup cleanup;
+  // The package hears of source changes through the subscription its registration makes.
+  LoomLibraries::reset();
+  loomRegisterPaint();
   static std::vector<Tag> invalidated;
   invalidated.clear();
   LoomPaint::setInvalidator([](Tag tag) { invalidated.push_back(tag); });
@@ -208,6 +213,7 @@ TEST(LoomPaint, SourceChangeInvalidatesReaders) {
   LoomSources::shared().setValue(79, 1, 5); // not read by the program
   EXPECT_TRUE(invalidated.empty());
   LoomPaint::setInvalidator(nullptr);
+  LoomLibraries::reset();
 }
 
 TEST(LoomPaint, GradientsSortAndDegrade) {
@@ -558,8 +564,6 @@ TEST(LoomPaintSources, MotionSensorsRunWhileABindingReadsAMotionChannel) {
   EXPECT_EQ(motion, (std::vector<bool>{true, false}));
   LoomPaint::setMotionHandler(nullptr);
 }
-
-void loomRegisterPaint();
 
 TEST(LoomPaintLibrary, DefinesItsProps) {
   LoomLibraries::reset();
