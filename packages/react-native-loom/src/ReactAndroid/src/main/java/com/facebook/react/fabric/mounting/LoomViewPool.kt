@@ -7,10 +7,13 @@
 
 package com.facebook.react.fabric.mounting
 
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.views.text.PreparedLayoutTextView
 import com.facebook.react.views.view.ReactViewGroup
+import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
@@ -137,8 +140,24 @@ internal object LoomViewPool {
     return kind.ready.poll()?.also { kind.readyCount.decrementAndGet() }
   }
 
-  /** The previous launch's counts (`LoomNativePreload`), by component name; null when none were saved. */
-  @Volatile var savedLaunchViews: Map<String, Int>? = null
+  /**
+   * The previous launch's counts (`LoomNativePreload`), by component name; null when none were saved. Set off the UI
+   * thread, possibly after the first surface started: that surface then prewarms when they arrive.
+   */
+  var savedLaunchViews: Map<String, Int>? = null
+    set(value) {
+      val waiting =
+          synchronized(this) {
+            field = value
+            pendingLaunch.also { pendingLaunch = null }
+          }
+      if (value != null && waiting != null) {
+        Handler(Looper.getMainLooper()).post {
+          waiting.second.get()?.takeIf { !it.isStopped }?.let { prewarmSaved(waiting.first, it, value) }
+        }
+      }
+    }
+  private var pendingLaunch: Pair<Int, WeakReference<SurfaceMountingManager>>? = null
   private val launchSurface = AtomicInteger(-1)
   private val launchViews = ConcurrentHashMap<String, AtomicInteger>()
   @Volatile private var recordingLaunch = true
@@ -146,7 +165,14 @@ internal object LoomViewPool {
   /** UI thread, when a surface starts: the process's first one asks for the views the previous launch created. */
   fun prewarmLaunch(surfaceId: Int, manager: SurfaceMountingManager) {
     if (!launchSurface.compareAndSet(-1, surfaceId)) return
-    val saved = savedLaunchViews ?: return
+    val saved =
+        synchronized(this) {
+          savedLaunchViews.also { if (it == null) pendingLaunch = surfaceId to WeakReference(manager) }
+        } ?: return
+    prewarmSaved(surfaceId, manager, saved)
+  }
+
+  private fun prewarmSaved(surfaceId: Int, manager: SurfaceMountingManager, saved: Map<String, Int>) {
     val context = manager.context ?: return
     val others = HashMap<String, Pair<LoomPrebuiltViews, Int>>()
     for ((name, count) in saved) {

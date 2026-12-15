@@ -55,6 +55,8 @@ public class LoomNativePreload : ContentProvider() {
     LoomPropApplier.attach(context)
     Thread(
             {
+              // First: the first surface's view pool prewarm reads these, and may start any moment.
+              readLaunchViews(context)
               try {
                 SoLoader.init(context, OpenSourceMergedSoMapping)
               } catch (ignored: Throwable) {
@@ -133,6 +135,20 @@ public class LoomNativePreload : ContentProvider() {
    * prepares the prop appliers of the view managers it mounted and resolves the local image names it showed, then,
    * [RECORD_AFTER_MS] after the process started, saves this launch's sets for the next one.
    */
+  private fun readLaunchViews(context: Context) {
+    val version =
+        try {
+          context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        } catch (ignored: Throwable) {
+          return
+        }
+    LoomViewPool.savedLaunchViews =
+        readLines(File(context.noBackupFilesDir, "$VIEWS_FILE_PREFIX$version")).mapNotNull { line ->
+          val at = line.lastIndexOf('=')
+          line.substring(at + 1).toIntOrNull()?.let { line.substring(0, at) to it }
+        }.toMap().takeIf { it.isNotEmpty() }
+  }
+
   private fun replayLaunchLibraries(context: Context) {
     val version =
         try {
@@ -143,12 +159,7 @@ public class LoomNativePreload : ContentProvider() {
     val librariesFile = File(context.noBackupFilesDir, "$FILE_PREFIX$version")
     val imagesFile = File(context.noBackupFilesDir, "$IMAGES_FILE_PREFIX$version")
     val viewsFile = File(context.noBackupFilesDir, "$VIEWS_FILE_PREFIX$version")
-    val savedViews = readLines(viewsFile)
-    LoomViewPool.savedLaunchViews =
-        savedViews.mapNotNull { line ->
-          val at = line.lastIndexOf('=')
-          line.substring(at + 1).toIntOrNull()?.let { line.substring(0, at) to it }
-        }.toMap().takeIf { it.isNotEmpty() }
+    val savedViews = LoomViewPool.savedLaunchViews?.map { (name, count) -> "$name=$count" } ?: emptyList()
     val savedLibraries = readLines(librariesFile)
     val savedImages = readLines(imagesFile)
     for (library in savedLibraries) {

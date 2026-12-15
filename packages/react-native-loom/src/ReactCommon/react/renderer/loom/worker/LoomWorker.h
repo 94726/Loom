@@ -316,10 +316,14 @@ class LoomWorker final {
    * commits), so the measure must not wait for it. The UI thread runs it from every wait of its own
    * (`serveMainCalls`), from JavaScript's calls into the renderer and when idle, inside the compute
    * (`onComputingThread`). Props parsing, `adopt` and state run where the compute runs, as Fabric runs them
-   * off the main thread.
+   * off the main thread. On Android a measure runs where the compute runs in every mode: Fabric always measures
+   * off the main thread there, so no Android measure waits for it.
    */
   template <typename F>
   static void library(F&& call) {
+#ifdef __ANDROID__
+    call();
+#else
     auto* const worker = computingWorker_;
     if (!javaScriptOnUIThread() || worker == nullptr || worker->onUIThread() ||
         worker->libraryInline_.load(std::memory_order_acquire)) {
@@ -327,6 +331,7 @@ class LoomWorker final {
       return;
     }
     worker->callOnMain(call);
+#endif
   }
 
   /**
@@ -956,12 +961,21 @@ class LoomWorker final {
         std::unique_lock lock(mutex_);
         wake_.wait(lock, [&] {
           return stopping_ || result_ || !ready_.empty() || (!running_ && jobs_.empty()) ||
-              mainCallGeneration() != calls;
+              mainCallGeneration() != calls || !earlyEffects_.empty();
         });
-        if (!stopping_ && mainCallGeneration() != calls && !result_ && ready_.empty() && (running_ || !jobs_.empty()))
-          continue;
-        if (stopping_ || (!result_ && ready_.empty() && !running_ && jobs_.empty()))
+        if (stopping_ || (!result_ && ready_.empty() && !running_ && jobs_.empty() && earlyEffects_.empty()))
           return;
+        if (!result_ && ready_.empty()) {
+          // The compute is still running: its early effects (view creates) run now, alongside it.
+          const bool early = !earlyEffects_.empty();
+          lock.unlock();
+          if (early) {
+            // Library calls first, as in `applyReady`: their compute waits for them.
+            serveMainCalls();
+            drainEarly();
+          }
+          continue;
+        }
       }
       applyReady();
       if (!resumeParked())
@@ -1167,6 +1181,8 @@ class LoomWorker final {
           return;
         earlyEffects_.emplace_back(std::move(effect));
       }
+      // A UI thread waiting in `synchronize` runs it from there.
+      wake_.notify_all();
       notify_();
     };
   }
@@ -1194,20 +1210,22 @@ class LoomWorker final {
           return;
         effects.swap(earlyEffects_);
       }
-      const bool wasApplying = applying_;
-      const bool wasEarly = applyingEarly_;
-      applying_ = true;
-      applyingEarly_ = true;
       for (auto& effect : effects) {
+        const bool wasApplying = applying_;
+        const bool wasEarly = applyingEarly_;
+        applying_ = true;
+        applyingEarly_ = true;
         try {
           effect();
         } catch (...) {
           // As for result effects, a failure must not escape the platform's
           // dispatch block; the job's own result reports the surface failure.
         }
+        applying_ = wasApplying;
+        applyingEarly_ = wasEarly;
+        // The compute that posted these may be waiting for a library call on this thread.
+        serveMainCalls();
       }
-      applying_ = wasApplying;
-      applyingEarly_ = wasEarly;
     }
   }
 
