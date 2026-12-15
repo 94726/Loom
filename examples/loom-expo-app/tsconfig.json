@@ -1,0 +1,6 @@
+{
+  "extends": ["expo/tsconfig.base", "./node_modules/.loom/tsconfig.json"],
+  "compilerOptions": {
+    "strict": true
+  }
+}
