@@ -1140,6 +1140,13 @@
     },
     {
       "type": "patch",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/views/switchview/ReactSwitchManager.kt",
+      "area": "views",
+      "layer": "android",
+      "baseHash": "7d4c78b0eefb07a8bb5f8bf455d81fb7029e03c143ca047147ea9347f9bd7a09"
+    },
+    {
+      "type": "patch",
       "file": "ReactAndroid/src/main/jni/CMakeLists.txt",
       "area": "build",
       "layer": "android",
