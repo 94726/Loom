@@ -15,6 +15,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.text.Layout
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -126,8 +127,9 @@ internal class PreparedLayoutTextView(context: Context) : ViewGroup(context), Re
 
   /**
    * Draws `layout` from a background recording when there is one: the finished recording of this layout, else the
-   * previous one while it has the same size (the new text shows a frame later), else nothing on a first appearance.
-   * A size change waits for the recording, never drawing the same layout on two threads. False: draw synchronously.
+   * previous one while it has the same size (the new text shows a frame later), else nothing on a first appearance or
+   * for new text at a new size (a reused row). A size change of the same text waits for the recording, never drawing
+   * the same layout on two threads. False: draw synchronously.
    */
   private fun drawAsyncText(canvas: Canvas, layout: Layout): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !canvas.isHardwareAccelerated) {
@@ -160,8 +162,9 @@ internal class PreparedLayoutTextView(context: Context) : ViewGroup(context), Re
         canvas.drawRenderNode(drawn.node)
         return true
       }
-      if (drawn == null) {
-        return true // first appearance: the text arrives with the recording
+      if (drawn == null || !TextUtils.equals(drawn.layout.text, layout.text)) {
+        // A first appearance, or new text at a new size (a reused row): the text arrives with the recording.
+        return true
       }
       pending.await()
       asyncPending = null
