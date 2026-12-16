@@ -16,6 +16,9 @@
 #import <react/renderer/components/text/RawTextComponentDescriptor.h>
 #import <react/renderer/components/text/TextComponentDescriptor.h>
 #import <react/renderer/runtimescheduler/LoomSettings.h>
+#if LOOM_RENDERER
+#import <react/renderer/loom/binding/LoomEventManager.h>
+#endif
 #import <react/renderer/textlayoutmanager/RCTAttributedTextUtils.h>
 #import <react/renderer/textlayoutmanager/RCTTextLayoutManager.h>
 #import <react/renderer/textlayoutmanager/TextLayoutManager.h>
@@ -419,6 +422,16 @@ static BOOL RCTAttributedStringHasAttachments(const AttributedString &attributed
                                                                             frame:frame
                                                                           atPoint:point];
 
+#if LOOM_RENDERER
+  if (!eventEmitter && _eventEmitter) {
+    const Tag spanTag = [self loomTagAtPoint:point];
+    if (spanTag != 0 && spanTag != (Tag)self.tag) {
+      if (auto spanEmitter = LoomEventManager::touchEmitter(_eventEmitter->getEventTarget()->getSurfaceId(), spanTag)) {
+        return spanEmitter;
+      }
+    }
+  }
+#endif
   if (!eventEmitter) {
     return _eventEmitter;
   }
