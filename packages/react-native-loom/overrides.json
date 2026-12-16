@@ -36,6 +36,7 @@
       "area": "animation",
       "layer": "core",
       "baseHash": "c0d629c5392fbf97e431421f8604fa566d4bfe5111217fb17398322d34bb6e22"
+    },
     {
       "type": "patch",
       "file": "Libraries/AppDelegate/RCTAppSetupUtils.mm",
@@ -49,7 +50,6 @@
       "area": "misc",
       "baseHash": "df0748b3f0525c9a4cb6b5373be73390c813d09b14ab154bd13bbb115db64d1b",
       "layer": "core"
-    },
     },
     {
       "type": "patch",
@@ -2530,6 +2530,13 @@
       "type": "platform",
       "file": "ReactCommon/react/renderer/runtimescheduler/LoomMainThreadCalls.h",
       "area": "threading",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/react/renderer/componentregistry/ComponentDescriptorRegistry.cpp",
+      "area": "threading",
+      "baseHash": "2f82c858fd52e637721040399da651b0ce770921fdad852f7bc8d0966ef835da",
       "layer": "core"
     }
   ]
