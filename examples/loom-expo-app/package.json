@@ -6,7 +6,7 @@
     "expo": "~59.0.0",
     "expo-status-bar": "~59.0.0",
     "react": "19.3.0",
-    "react-native": "0.89.0",
+    "react-native": "0.89.1",
     "react-native-loom": "file:../../packages/react-native-loom",
     "react-native-safe-area-context": "~5.11.1"
   },
