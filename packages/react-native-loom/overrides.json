@@ -36,6 +36,20 @@
       "area": "animation",
       "layer": "core",
       "baseHash": "c0d629c5392fbf97e431421f8604fa566d4bfe5111217fb17398322d34bb6e22"
+    {
+      "type": "patch",
+      "file": "Libraries/AppDelegate/RCTAppSetupUtils.mm",
+      "area": "misc",
+      "baseHash": "f5c9922509c74b04b32203c2e3a97e304da21c1088c2f14cf546f52107770e94",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "Libraries/Blob/RCTBlobManager.mm",
+      "area": "misc",
+      "baseHash": "df0748b3f0525c9a4cb6b5373be73390c813d09b14ab154bd13bbb115db64d1b",
+      "layer": "core"
+    },
     },
     {
       "type": "patch",
