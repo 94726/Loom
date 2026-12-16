@@ -34,7 +34,24 @@ A view inside it has focus.
 
 ### `':hovered'`
 
-A pointer is over it (the iPad pointer on iOS; Android does not set it).
+A pointer is over it (a mouse, trackpad or stylus; the iPad pointer on iOS).
+
+### Nested text
+
+A `Text` inside another `Text` takes `':pressed'` and `':hovered'` while the finger or pointer is on its own words, as well as the paragraph around it and any `Text` it is nested in. The span's style swaps without a React render, and the line is laid out again with it.
+
+```tsx
+<Text>
+  Read the{' '}
+  <Text
+    onPress={open}
+    style={{color: '#1C7ED6', ':pressed': {backgroundColor: '#1C7ED6', color: 'white'}, ':hovered': {textDecorationLine: 'underline'}}}>
+    terms
+  </Text>
+</Text>
+```
+
+A span cannot take focus, so `':focused'` and `':focusWithin'` apply to the views that can.
 
 ### `':disabled'`
 

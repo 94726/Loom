@@ -427,6 +427,27 @@ static BOOL RCTAttributedStringHasAttachments(const AttributedString &attributed
   return std::static_pointer_cast<const TouchEventEmitter>(eventEmitter);
 }
 
+#if LOOM_RENDERER
+- (Tag)loomTagAtPoint:(CGPoint)point
+{
+  const auto &state = _textView.state;
+  if (!state) {
+    return 0;
+  }
+  const auto &stateData = state->getData();
+  auto textLayoutManager = stateData.layoutManager.lock();
+  if (!textLayoutManager) {
+    return 0;
+  }
+  RCTTextLayoutManager *nativeTextLayoutManager =
+      (RCTTextLayoutManager *)unwrapManagedObject(textLayoutManager->getNativeTextLayoutManager());
+  return [nativeTextLayoutManager getTagWithAttributeString:stateData.attributedString
+                                        paragraphAttributes:_paragraphAttributes
+                                                      frame:_textLayoutFrame
+                                                    atPoint:point];
+}
+#endif
+
 #pragma mark - Context Menu
 
 #if !TARGET_OS_TV

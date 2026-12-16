@@ -24,6 +24,7 @@ export const sidebar = {
         {text: 'Instant updates', link: '/docs/rendering/instant-updates'},
         {text: 'Large updates', link: '/docs/rendering/large-updates'},
         {text: 'Asynchronous text', link: '/docs/rendering/async-text'},
+        {text: 'Nested text decoration', link: '/docs/rendering/nested-text'},
       ],
     },
     {
