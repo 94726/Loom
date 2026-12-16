@@ -32,6 +32,6 @@ Strokes the background of the span. `borderTopWidth`, `borderRightWidth`, `borde
 
 ### `paddingHorizontal`
 
-Space between the border and the text on the left and right of the span. `paddingLeft` and `paddingRight` set each side. The line is measured with the space, so the border is not clipped at the end of the paragraph.
+Space between the border and the text on the left and right of a span that draws a border or rounded corners. `paddingLeft` and `paddingRight` set each side. The line is measured with the space, so the border is not clipped at the end of the paragraph.
 
 The span's `':pressed'` and `':hovered'` styles can set any of them; see [Interaction states](/docs/motion/interaction-states).

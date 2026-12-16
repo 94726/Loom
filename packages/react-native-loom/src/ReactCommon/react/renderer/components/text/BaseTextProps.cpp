@@ -496,6 +496,24 @@ void BaseTextProps::setProp(
         defaults, value, textAttributes, paddingLeft, "paddingLeft");
     REBUILD_FIELD_SWITCH_CASE(
         defaults, value, textAttributes, paddingRight, "paddingRight");
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("paddingHorizontal"): {
+      // paddingLeft/paddingRight win over paddingHorizontal whatever the order they arrive in.
+      std::optional<Float> horizontal;
+      if (value.hasValue()) {
+        try {
+          fromRawValue(context, value, horizontal);
+        } catch (const std::exception& e) {
+          horizontal = std::nullopt;
+        }
+      }
+      if (!textAttributes.paddingLeft.has_value()) {
+        textAttributes.paddingLeft = horizontal;
+      }
+      if (!textAttributes.paddingRight.has_value()) {
+        textAttributes.paddingRight = horizontal;
+      }
+      return;
+    }
   }
 }
 
