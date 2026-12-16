@@ -148,6 +148,7 @@ export const sidebar = {
         {text: 'Settings', link: '/reference/settings'},
         {text: 'Advanced and tuning', link: '/reference/configuration'},
         {text: 'Babel and Metro', link: '/reference/build-tools'},
+        {text: 'Re.Pack and Rspack', link: '/reference/rspack'},
         {text: 'CLI', link: '/reference/cli'},
         {text: 'Expo plugin', link: '/reference/expo-plugin'},
       ],
