@@ -21,7 +21,8 @@ It first checks that the installed `react-native` minor matches this Loom releas
 JavaScript should run. Each edit looks for one anchor in its file (the `react {}` block, the
 `module.exports` statement, `</application>`, and so on) and changes only that, so files that differ
 from React Native's template work too. A step whose anchor is missing changes nothing and prints the
-edit to make by hand with a docs link. Every step is idempotent. It exits with 0 when everything is set
+edit to make by hand with a docs link. The JS renderer setting goes in the `Info.plist` of the Xcode
+project's app target. Every step is idempotent. It exits with 0 when everything is set
 up, and 2 when a step needs a manual edit.
 
 Options:
