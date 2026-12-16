@@ -2587,6 +2587,13 @@
       "area": "views",
       "baseHash": "eac84c6d18c9a2cbc4b79858e04ab1d72162974b9677468ba8d5e0727a60f8d5",
       "layer": "android"
+    },
+    {
+      "type": "patch",
+      "file": "React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm",
+      "area": "misc",
+      "baseHash": "641599e03d998143f88db8eaec7c573f218f32a77af86a2151dd7df50806ac9a",
+      "layer": "ios"
     }
   ]
 }
