@@ -25,6 +25,8 @@ Loom's classes keep what Loom's native code and startup settings read.
 
 ## iOS Podfile
 
+An app built with Swift Package Manager has no Podfile: see [Swift Package Manager](/docs/start/swift-package-manager).
+
 In `ios/Podfile`, load Loom and use its React Native path:
 
 ```ruby

@@ -8,6 +8,7 @@ export const sidebar = {
         {text: 'What Loom can do', link: '/docs/start/capabilities'},
         {text: 'Getting started', link: '/docs/start/getting-started'},
         {text: 'Manual setup', link: '/docs/start/manual-setup'},
+        {text: 'Swift Package Manager', link: '/docs/start/swift-package-manager'},
         {text: 'Choosing a mode', link: '/docs/start/modes'},
         {text: 'Keeping JavaScript fast', link: '/docs/start/keeping-js-fast'},
         {text: 'Upgrading React Native', link: '/docs/start/upgrading'},
