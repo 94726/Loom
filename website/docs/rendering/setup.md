@@ -28,7 +28,7 @@ With Expo, set it in the config plugin, which writes that option when it adds `w
 <!--/expo-->
 
 `npx loom setup --js-renderer fabric` sets it in a bare app. The `setup` command<!--expo--> and the plugin<!--/expo--> add `withLoom` once: to change the renderer later, edit the `withLoom` line. A
-`LOOM_JS_RENDERER` environment variable sets it for one bundle without editing the file.
+`LOOM_JS_RENDERER` environment variable sets it for one bundle without editing the file. When every native project sets `loom.renderer` to `false`, the bundle uses React's renderer without any of this.
 
 ## Checking which one runs
 
