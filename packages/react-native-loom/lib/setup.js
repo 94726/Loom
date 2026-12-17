@@ -118,10 +118,11 @@ function podfile(text) {
     "  require File.join(Loom.react_native_path(__dir__), 'scripts/react_native_pods')",
     'and pass :path => Loom.react_native_path(__dir__) to use_react_native!.',
   ].join('\n');
-  // The top-level require whose statement mentions react_native_pods; it ends where its brackets close.
+  // The top-level statement that loads react_native_pods (require, require_relative, or a helper such as
+  // node_require(...)); it ends where its brackets close.
   let start = -1;
   let end = -1;
-  for (const m of text.matchAll(/^require\b/gm)) {
+  for (const m of text.matchAll(/^[a-z_]\w*\b/gm)) {
     let i = m.index;
     let depth = 0;
     for (; i < text.length; i++) {
@@ -160,15 +161,20 @@ function podfile(text) {
     calls.lastIndex = call.index + newArgs.length;
   }
   if (!found) return skipped('no use_react_native!( call', manual);
-  // react_native_post_install takes the same path as its second argument.
+  // react_native_post_install takes the same path as its second argument, defaulting to the stock tree.
   // Whatever the Podfile passes (config[:reactNativePath], a constant, a path expression) would be the stock tree.
-  out = out.replace(/(react_native_post_install\(\s*installer,\s*)(?!Loom\.react_native_path)((?:[^,()\n]|\([^()]*\))+)/g, '$1Loom.react_native_path(__dir__)');
+  out = out.replace(/(react_native_post_install\(\s*installer)(?![\s,]*Loom\.react_native_path)(\s*,\s*|\s*(?=\)))((?:[^,()\n]|\([^()]*\))*)/g, (all, head, sep, arg) =>
+    arg === '' || /^:|^\w+:(?!:)/.test(arg)
+      ? `${head}, Loom.react_native_path(__dir__)${arg === '' ? '' : sep}${arg}`
+      : `${head}${sep}Loom.react_native_path(__dir__)`,
+  );
   return {...done(), contents: out};
 }
 
-function metroConfig(text, jsRenderer = 'loom') {
+function metroConfig(text, jsRenderer = 'loom', bundler = 'metro') {
   if (text.includes(MARK)) return already();
-  const manual = `In metro.config.js, wrap the exported config:\n  const {withLoom} = require('${MARK}/integration/metro');\n  module.exports = withLoom(<your config>, __dirname);`;
+  const file = bundler === 'metro' ? 'metro.config.js' : 'rspack.config.js';
+  const manual = `In ${file}, wrap the exported config:\n  const {withLoom} = require('${MARK}/integration/${bundler}');\n  module.exports = withLoom(<your config>, __dirname);`;
   const m = /^module\.exports\s*=\s*/m.exec(text) || /^export\s+default\s+/m.exec(text);
   if (!m) return skipped('no module.exports = or export default statement', manual);
   const esm = m[0].startsWith('export');
@@ -179,10 +185,10 @@ function metroConfig(text, jsRenderer = 'loom') {
   if (!expr) return skipped('module.exports has no value', manual);
   const option = jsRenderer === 'fabric' ? ", {jsRenderer: 'fabric'}" : '';
   const out = esm
-    ? `import {withLoom} from '${MARK}/integration/metro'; // ${MARK}\n${text.slice(0, m.index)}` +
+    ? `import {withLoom} from '${MARK}/integration/${bundler}${bundler === 'rspack' ? '.js' : ''}'; // ${MARK}\n${text.slice(0, m.index)}` +
       `export default withLoom(${expr}, import.meta.dirname${option});` +
       text.slice(end).replace(/^;/, '')
-    : `${text.slice(0, m.index)}const {withLoom} = require('${MARK}/integration/metro'); // ${MARK}\n` +
+    : `${text.slice(0, m.index)}const {withLoom} = require('${MARK}/integration/${bundler}'); // ${MARK}\n` +
     `module.exports = withLoom(${expr}, __dirname${option});` +
     text.slice(end).replace(/^;/, '');
   return {...done(), contents: out};
@@ -190,15 +196,32 @@ function metroConfig(text, jsRenderer = 'loom') {
 
 function rnConfig(text) {
   const value = `require('react-native-loom/integration/reactNativePath')(__dirname)`;
-  if (text == null) return {...done('created'), contents: `module.exports = {reactNativePath: ${value}}; // ${MARK}\n`};
-  if (text.includes('integration/reactNativePath')) return already();
-  const manual = `In react-native.config.js, set reactNativePath: ${value}`;
+  const deps = `require('react-native-loom/integration/spm').dependencies(__dirname)`;
+  if (text == null) return {...done('created'), contents: `module.exports = {reactNativePath: ${value}, dependencies: ${deps}}; // ${MARK}\n`};
+  const hasPath = text.includes('integration/reactNativePath');
+  const hasDeps = text.includes('integration/spm');
+  if (hasPath && hasDeps) return already();
+  const manual = `In react-native.config.js, set reactNativePath: ${value} and dependencies: ${deps}`;
+  // Swift Package Manager apps: libraries Loom builds differently reach autolinking through `dependencies`.
+  if (hasPath) {
+    if (/\bdependencies\s*:/.test(text)) return skipped('react-native.config.js already has dependencies', `Merge ${deps} into its dependencies.`);
+    const own = /reactNativePath\s*:\s*require\('react-native-loom\/integration\/reactNativePath'\)\(__dirname\)/.exec(text);
+    if (!own) return skipped('reactNativePath is not the Loom one', manual);
+    return {...done(), contents: text.replace(own[0], `${own[0]}, dependencies: ${deps}`)};
+  }
   const existing = /reactNativePath\s*:\s*[^,\n}]+/.exec(text);
+  const entries = `reactNativePath: ${value}, dependencies: ${deps}`;
+  if (existing && !/\bdependencies\s*:/.test(text)) return {...done(), contents: text.replace(existing[0], entries)};
   if (existing) return {...done(), contents: text.replace(existing[0], `reactNativePath: ${value}`)};
-  const m = /module\.exports\s*=\s*\{/.exec(text);
+  // module.exports = {...}, or module.exports = config with `const config = {...}` above it.
+  const named = /module\.exports\s*=\s*([A-Za-z_$][\w$]*)\s*;?/.exec(text);
+  const m = named
+    ? new RegExp(`(?:const|let|var)\\s+${named[1]}\\s*=\\s*\\{`).exec(text)
+    : /module\.exports\s*=\s*\{/.exec(text);
   if (!m) return skipped('module.exports is not an object literal', manual);
   const at = m.index + m[0].length;
-  return {...done(), contents: `${text.slice(0, at)}\n  reactNativePath: ${value}, // ${MARK}${text.slice(at)}`};
+  const withDeps = /\bdependencies\s*:/.test(text) ? '' : `\n  dependencies: ${deps}, // ${MARK}`;
+  return {...done(), contents: `${text.slice(0, at)}\n  reactNativePath: ${value}, // ${MARK}${withDeps}${text.slice(at)}`};
 }
 
 function babelConfig(text) {
@@ -358,10 +381,43 @@ function firstExisting(root, names) {
   return null;
 }
 
-/** The app's Info.plist: the one next to AppDelegate, else the only one outside tests. */
+/** The INFOPLIST_FILE values of the application targets in an Xcode project's project.pbxproj text. */
+function appInfoPlists(pbxproj) {
+  const objects = new Map();
+  for (const m of pbxproj.matchAll(/^\t\t([0-9A-F]{24}) \/\*[^*]*\*\/ = \{/gm)) {
+    // Objects sit at two tabs; nested dictionaries are indented deeper.
+    const end = pbxproj.indexOf('\n\t\t};', m.index);
+    objects.set(m[1], pbxproj.slice(m.index, end < 0 ? pbxproj.length : end));
+  }
+  const plists = new Set();
+  for (const body of objects.values()) {
+    if (!/isa = PBXNativeTarget;/.test(body) || !/productType = "com\.apple\.product-type\.application";/.test(body)) continue;
+    const list = objects.get((/buildConfigurationList = ([0-9A-F]{24})/.exec(body) || [])[1]) || '';
+    const configs = /buildConfigurations = \(([^)]*)\)/.exec(list);
+    for (const id of configs ? configs[1].match(/[0-9A-F]{24}/g) || [] : []) {
+      const file = /\bINFOPLIST_FILE = ("(?:[^"\\]|\\.)*"|[^;\n]+);/.exec(objects.get(id) || '');
+      if (file) plists.add(file[1].replace(/^"|"$/g, '').replace(/^\$\((?:SRCROOT|PROJECT_DIR)\)\//, ''));
+    }
+  }
+  return [...plists];
+}
+
+/**
+ * The app's Info.plist: the application target's INFOPLIST_FILE in ios/*.xcodeproj, else the one next to
+ * AppDelegate, else the only one outside tests.
+ */
 function findInfoPlist(root) {
   const ios = path.join(root, 'ios');
   if (!fs.existsSync(ios)) return null;
+  const fromProjects = new Set();
+  for (const dir of fs.readdirSync(ios)) {
+    const pbxproj = path.join(ios, dir, 'project.pbxproj');
+    if (!dir.endsWith('.xcodeproj') || dir === 'Pods.xcodeproj' || !fs.existsSync(pbxproj)) continue;
+    for (const plist of appInfoPlists(fs.readFileSync(pbxproj, 'utf8'))) {
+      if (fs.existsSync(path.join(ios, plist))) fromProjects.add(path.join('ios', plist));
+    }
+  }
+  if (fromProjects.size === 1) return [...fromProjects][0];
   const candidates = [];
   for (const dir of fs.readdirSync(ios)) {
     const plist = path.join(ios, dir, 'Info.plist');
@@ -436,6 +492,7 @@ function plan(root, options) {
   const settingsFile = firstExisting(root, ['android/settings.gradle', 'android/settings.gradle.kts']);
   const appGradle = firstExisting(root, ['android/app/build.gradle', 'android/app/build.gradle.kts']);
   const metro = firstExisting(root, ['metro.config.js', 'metro.config.cjs', 'metro.config.mjs']);
+  const rspack = firstExisting(root, ['rspack.config.mjs', 'rspack.config.js', 'rspack.config.cjs', 'rspack.config.ts']);
   const babel = firstExisting(root, ['babel.config.js', 'babel.config.cjs']);
   const rnc = firstExisting(root, ['react-native.config.js', 'react-native.config.cjs']) || 'react-native.config.js';
   const manifest = 'android/app/src/main/AndroidManifest.xml';
@@ -453,16 +510,20 @@ function plan(root, options) {
     steps.push({name: 'Android: JS renderer setting', file: manifest, docs: '/docs/rendering/setup', run: t => androidManifest(t, settings)});
   }
   if (hasIos) {
-    steps.push({name: 'iOS: Podfile', file: 'ios/Podfile', docs: '#install', run: podfile});
+    // A Swift Package Manager app has no Pods: `loom spm` links Loom's core, and the switches live in Podfile.properties.json too.
+    if (!require('./spm').isSpmApp(root)) steps.push({name: 'iOS: Podfile', file: 'ios/Podfile', docs: '#install', run: podfile});
     steps.push({name: 'iOS: Podfile.properties.json', file: 'ios/Podfile.properties.json', docs: '/reference/configuration', create: true, run: t => podfileProperties(t, switches)});
     if (plist) steps.push({name: 'iOS: JS renderer setting', file: plist, docs: '/docs/rendering/setup', run: t => infoPlist(t, settings)});
     else missing('iOS: JS renderer setting', 'ios/<App>/Info.plist', '/docs/rendering/setup', infoPlist('<plist><dict></dict></plist>', settings).contents);
   }
+  if (rspack) steps.push({name: 'Rspack', file: rspack, docs: '/reference/rspack', run: t => metroConfig(t, options.jsRenderer, 'rspack')});
   if (metro) steps.push({name: 'Metro', file: metro, docs: '#install', run: t => metroConfig(t, options.jsRenderer)});
-  else missing('Metro', 'metro.config.js', '#install', `module.exports = withLoom(<your config>, __dirname);`);
+  else if (!rspack) missing('Metro', 'metro.config.js', '#install', `module.exports = withLoom(<your config>, __dirname);`);
   steps.push({name: 'React Native CLI', file: rnc, docs: '#install', create: true, run: rnConfig});
   const tsconfigFile = firstExisting(root, ['tsconfig.json']);
   if (tsconfigFile) steps.push({name: 'TypeScript', file: tsconfigFile, docs: '/reference/build-tools#prop-types', run: t => tsconfig(t, root, tsconfigFile)});
+  // Rspack runs the plugin in its own loader; a second run through the app's Babel config would fold twice.
+  if (rspack && !metro) return steps;
   if (babel) steps.push({name: 'Babel plugin', file: babel, docs: '/docs/state/compiler', run: babelConfig});
   else missing('Babel plugin', 'babel.config.js', '/docs/state/compiler', `plugins: ['${MARK}/babel']`);
   return steps;
@@ -565,7 +626,11 @@ async function setup(args, log = console.log) {
     }
   }
 
-  if (fs.existsSync(path.join(root, 'ios', 'Podfile')) && process.platform === 'darwin' && !dryRun && !args['skip-pods']) {
+  if (require('./spm').isSpmApp(root) && process.platform === 'darwin' && !dryRun && !args['skip-pods']) {
+    log('\n$ loom spm');
+    const code = await require('./spm').spm({}, log);
+    if (code !== 0) manual.push({step: {name: 'iOS: Swift Package Manager', docs: '/docs/start/swift-package-manager'}, r: {detail: '`loom spm` failed', manual: 'npx loom spm'}});
+  } else if (fs.existsSync(path.join(root, 'ios', 'Podfile')) && process.platform === 'darwin' && !dryRun && !args['skip-pods'] && !require('./spm').isSpmApp(root)) {
     const run = args.yes ? true : await ask('\nRun pod install now? [Y/n] ', [{keys: ['y', 'yes'], value: true}, {keys: ['n', 'no'], value: false}], true);
     if (run) {
       const bundler = fs.existsSync(path.join(root, 'Gemfile'));

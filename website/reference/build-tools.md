@@ -78,6 +78,10 @@ DevTools when `@rozenite/metro` is installed (`LOOM_DEVTOOLS=0` turns that off).
 module.exports = withLoom(mergeConfig(getDefaultConfig(__dirname), {}), __dirname);
 ```
 
+`config` can also be what another wrapper returns in place of a config object: a function of Metro's default config,
+sync or async, or a promise of one. `withLoom` then returns the same kind of value, and applies to the config it
+resolves to.
+
 It also bundles only the parts of React Native it uses, and reads the
 modules react-native-worklets generates while bundling, so a clean bundle needs no pre-generated files.
 

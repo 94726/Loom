@@ -30,7 +30,7 @@ npx loom setup
 
 `init` picks the latest React Native. To pick another minor, add `--version <minor>` and install the Loom release with the same minor ([versions](#loom-and-react-native-versions)). A new app does not have its CocoaPods installed yet: `bundle install` installs the version its `Gemfile` asks for, and `setup` then runs `pod install` through it. Without that step `setup` reports the `pod install` as one to run by hand.
 
-`setup` changes the Gradle, Podfile, `Info.plist`, Metro, Babel, `tsconfig.json` and `react-native.config.js` files. Optional features are installed the same way, from [Optional features](#optional-features). Then build:
+`setup` changes the Gradle, Podfile, `Info.plist`, Metro (or [Re.Pack's Rspack config](/reference/rspack)), Babel, `tsconfig.json` and `react-native.config.js` files. Optional features are installed the same way, from [Optional features](#optional-features). Then build:
 
 ```sh
 npx react-native run-android   # or run-ios

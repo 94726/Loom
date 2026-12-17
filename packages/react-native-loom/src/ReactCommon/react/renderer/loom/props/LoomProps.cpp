@@ -59,6 +59,7 @@ uint32_t computeFlags(LoomPropKey id, std::string_view key) {
     flags |= kLoomKeyAnimPaint;
   } else if (
       startsWith(key, "font") || key == "lineHeight" || key == "letterSpacing" ||
+      key == "lineSpacing" ||
       key == "textAlign" || key == "textAlignVertical" || key == "textTransform" ||
       key == "textDecorationLine" || key == "textShadowColor" ||
       key == "textShadowOffset" || key == "textShadowRadius" ||
@@ -181,7 +182,7 @@ class KeyRegistry {
     static constexpr std::array<const char*, LoomKey::FixedCount> kNames = {{
         "",
 #define LOOM_PROP_KEY(id, name) name,
-#include "LoomPropKeys.def"
+#include "LoomPropKeyTable.h"
 #undef LOOM_PROP_KEY
     }};
     for (size_t id = 1; id < kNames.size(); ++id) {

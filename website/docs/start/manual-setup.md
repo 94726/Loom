@@ -25,6 +25,8 @@ Loom's classes keep what Loom's native code and startup settings read.
 
 ## iOS Podfile
 
+An app built with Swift Package Manager has no Podfile: see [Swift Package Manager](/docs/start/swift-package-manager).
+
 In `ios/Podfile`, load Loom and use its React Native path:
 
 ```ruby
@@ -35,6 +37,12 @@ use_react_native!(
   :path => Loom.react_native_path(__dir__),
   # ...your existing options...
 )
+```
+
+These two lines replace whatever loaded `react_native_pods` before (`require`, `require_relative`, or a helper such as `node_require`). Pass the same path to `react_native_post_install`, which otherwise uses React Native's own tree:
+
+```ruby
+react_native_post_install(installer, Loom.react_native_path(__dir__), :mac_catalyst_enabled => false)
 ```
 
 then run `bundle exec pod install` in `ios/`.

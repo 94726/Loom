@@ -896,14 +896,11 @@ static BOOL RCTEdgeInsetsEqualWithThreshold(UIEdgeInsets lhs, UIEdgeInsets rhs, 
   _loomDecoration = nil;
 #endif
 
-  // If view was managed by animated, its props need to align with UIView's properties.
+  // Realign unconditionally: libraries mutate `layer.transform` and `layer.opacity` on the UI thread without
+  // registering the keys, so a recycled view would keep a stale transform or opacity.
   const auto &props = static_cast<const ViewProps &>(*_props);
-  if ([_propKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN containsObject:@"transform"]) {
-    self.layer.transform = RCTCATransform3DFromTransformMatrix(props.transform);
-  }
-  if ([_propKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN containsObject:@"opacity"]) {
-    self.layer.opacity = (float)props.opacity;
-  }
+  self.layer.transform = RCTCATransform3DFromTransformMatrix(props.transform);
+  self.layer.opacity = (float)props.opacity;
 
   // Clean up box shadow layers to prevent cross-component contamination
   if (_boxShadowLayers != nullptr) {
@@ -924,6 +921,8 @@ static BOOL RCTEdgeInsetsEqualWithThreshold(UIEdgeInsets lhs, UIEdgeInsets rhs, 
   [_filterLayer removeFromSuperlayer];
   _filterLayer = nil;
   [self clearExistingBackgroundImageLayers];
+
+  self.layer.mask = nil;
 
   [self _setLastSentSafeAreaInsets:nil];
   _propKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN = nil;
@@ -1101,9 +1100,17 @@ static void RCTAddContourEffectToLayer(
   } else {
     CGSize imageSize = image.size;
     UIEdgeInsets imageCapInsets = image.capInsets;
+    // The stretchable middle is whatever lies between the cap insets. The image
+    // may be larger than capInsets + 1 (its size is ceil'd to whole points), so
+    // deriving the middle from the caps rather than assuming a 1pt band keeps
+    // the bottom/right caps at their true size. A phantom cap here makes the
+    // caps overflow sub-pixel-sized layers (e.g. hairline borders), and the
+    // squeezed mesh + nearest-neighbor filtering drops the stroke entirely.
     CGRect contentsCenter = CGRect{
         CGPoint{imageCapInsets.left / imageSize.width, imageCapInsets.top / imageSize.height},
-        CGSize{(CGFloat)1.0 / imageSize.width, (CGFloat)1.0 / imageSize.height}};
+        CGSize{
+            (imageSize.width - imageCapInsets.left - imageCapInsets.right) / imageSize.width,
+            (imageSize.height - imageCapInsets.top - imageCapInsets.bottom) / imageSize.height}};
     layer.contents = (id)image.CGImage;
     layer.contentsScale = image.scale;
 

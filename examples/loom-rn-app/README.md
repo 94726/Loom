@@ -13,7 +13,7 @@ A new React Native app connected to Loom the way [Getting started](../../website
 **1. Create the app** on a React Native minor that has a Loom line, and add that line:
 
 ```sh
-npx @react-native-community/cli@latest init MyApp --version 0.89.0 --pm yarn
+npx @react-native-community/cli@latest init MyApp --version 0.89.1 --pm yarn
 cd MyApp
 yarn add react-native-loom@0.89
 ```
@@ -61,7 +61,7 @@ Expo apps, Jest, optional features (lists, paint, transitions, startup snapshots
 The same steps, with three differences for this repository:
 
 ```sh
-npx @react-native-community/cli@latest init LoomRnApp --directory loom-rn-app --package-name com.loomrnapp --version 0.89.0 --pm yarn
+npx @react-native-community/cli@latest init LoomRnApp --directory loom-rn-app --package-name com.loomrnapp --version 0.89.1 --pm yarn
 cd loom-rn-app
 yarn add react-native-loom@file:../../packages/react-native-loom
 npx loom setup --skip-pods
