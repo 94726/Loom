@@ -26,6 +26,10 @@ Where JavaScript runs, `main` or `background` (the default), as in [Choosing a m
 
 Links the Release core that keeps DevTools and tracing, in the Release configuration.
 
+### `loom.compileFromSource`
+
+`true` builds Loom's core from source instead of downloading the published one. The step in the scheme builds it with the `Package.swift` that Loom adds to React Native's tree, for the device and the simulator, in Debug and Release, and caches the result by version under `~/Library/Caches/ReactNative/loom-spm`, so other apps on the machine reuse it. The first build takes several minutes. A Release core built this way keeps DevTools and tracing. Without the setting, a version with no published core is built from source the same way. Set it in `ios/Podfile.properties.json` or as `LOOM_COMPILE_FROM_SOURCE`.
+
 ### `LOOM_SPM_FROM`
 
 A folder with locally built core tarballs, instead of downloading Loom's published ones. It takes the published names or the `ReactCoreDebug.xcframework.tar.gz` and `ReactCoreRelease.xcframework.tar.gz` that the prebuild writes.
@@ -51,8 +55,6 @@ For a supported Reanimated, `loom setup` adds a `dependencies` entry to `react-n
 Set `"useCocoaPods": false` under `ios` in the app config and add `react-native-loom` to `plugins`. `npx expo prebuild` then sets up the Swift Package Manager project with Loom's step in the scheme, and building links Loom's core.
 
 ## Not available with SPM
-
-`loom.compileFromSource` builds the core from source through CocoaPods. With SPM the core is always the prebuilt one.
 
 ### Re.Pack
 
