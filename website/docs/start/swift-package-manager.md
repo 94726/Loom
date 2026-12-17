@@ -55,3 +55,7 @@ For a supported Reanimated, `loom setup` adds a `dependencies` entry to `react-n
 ## Not available with SPM
 
 `loom.compileFromSource` builds the core from source through CocoaPods. With SPM the core is always the prebuilt one.
+
+### Re.Pack
+
+Re.Pack's iOS module mixes Swift and Objective-C++ in one target, which React Native's Swift Package Manager support cannot compile, so an app that uses Re.Pack stays on CocoaPods. Bundling with Rspack works the same in either.
