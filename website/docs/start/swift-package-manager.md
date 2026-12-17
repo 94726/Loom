@@ -32,6 +32,14 @@ Links the Release core that keeps DevTools and tracing, in the Release configura
 
 A folder with locally built core tarballs, instead of downloading Loom's published ones. It takes the published names or the `ReactCoreDebug.xcframework.tar.gz` and `ReactCoreRelease.xcframework.tar.gz` that the prebuild writes.
 
+### `LOOM_SPM_FROM`
+
+The same as `--from`, as an environment variable, so `loom setup` can use local cores too.
+
+### `loom.renderer`
+
+`false` links React Native's own core and leaves out Loom's library changes. Switch the JS side with `npx loom setup --js-renderer fabric`.
+
 ### `LOOM_MAVEN_REPOSITORY`
 
 A Maven repository to download Loom's core from instead of Maven Central, for a mirror.
