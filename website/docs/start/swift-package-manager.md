@@ -20,7 +20,7 @@ An app that is already on Loom with CocoaPods moves over the same way: run `npx 
 
 ### `loom.js`
 
-Where JavaScript runs, `main` or `background` (the default), as in [Choosing a mode](/docs/start/modes). Set it in `ios/Podfile.properties.json` or as `LOOM_JS`. With SPM it reaches the runtime through a small generated module, `LoomRuntimeConfig`, that `setup` declares under `swiftpmConfig.modules` in `package.json`. Build again after changing it.
+Where JavaScript runs, `main` or `background` (the default), as in [Choosing a mode](/docs/start/modes). Set it in `ios/Podfile.properties.json` or as `LOOM_JS`. With SPM it reaches the runtime through a small generated module, `ios/LoomRuntimeConfig`, that `setup` declares under `swiftpmConfig.modules` in `package.json`. Commit it with the app. Everything else Loom generates for the package graph is under `ios/build`, so reinstalling `node_modules` needs no extra step. Build again after changing it.
 
 ### `loom.releaseProfiling`
 
