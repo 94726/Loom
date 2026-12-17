@@ -40,6 +40,10 @@ A Maven repository to download Loom's core from instead of Maven Central, for a 
 
 A library with a `Package.swift` of its own builds as it does without Loom. For one that has only a podspec, run `npx react-native spm scaffold`, as for any SPM app. Libraries compile against the headers in Loom's core, which keep React Native's public C++ and Objective-C surface.
 
+### Reanimated
+
+For a supported Reanimated, `loom setup` adds a `dependencies` entry to `react-native.config.js`. Autolinking then links a mirrored copy of Reanimated's package, built from `node_modules` with Loom's layout-animations adapter and the feature flags Loom needs, so `node_modules` stays untouched. The rest of the setup is the same as for CocoaPods, including [Worklets Bundle Mode](/docs/motion/reanimated#worklets-bundle-mode-is-required).
+
 ## Not available with SPM
 
 `loom.compileFromSource` builds the core from source through CocoaPods. With SPM the core is always the prebuilt one.
