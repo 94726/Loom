@@ -1274,6 +1274,7 @@ constexpr static MapBuffer::Key TA_KEY_BORDER_BOTTOM_WIDTH = 42;
 constexpr static MapBuffer::Key TA_KEY_BORDER_LEFT_WIDTH = 43;
 constexpr static MapBuffer::Key TA_KEY_PADDING_LEFT = 44;
 constexpr static MapBuffer::Key TA_KEY_PADDING_RIGHT = 45;
+constexpr static MapBuffer::Key TA_KEY_LINE_SPACING = 46;
 
 // Keys within each text effect entry MapBuffer
 constexpr static MapBuffer::Key TE_KEY_NAME = 0;
@@ -1442,6 +1443,9 @@ inline MapBuffer toMapBuffer(const TextAttributes &textAttributes)
   }
   if (!std::isnan(textAttributes.lineHeight)) {
     builder.putDouble(TA_KEY_LINE_HEIGHT, textAttributes.lineHeight);
+  }
+  if (!std::isnan(textAttributes.lineSpacing)) {
+    builder.putDouble(TA_KEY_LINE_SPACING, textAttributes.lineSpacing);
   }
   if (textAttributes.alignment.has_value()) {
     builder.putString(TA_KEY_ALIGNMENT, toString(*textAttributes.alignment));
