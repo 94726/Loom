@@ -29,6 +29,7 @@ const {
   writeCreate,
   writeCreateText,
   sameProps,
+  blockedStyleKeysOf,
   hasOps,
   switchRoot,
   commit,
@@ -731,13 +732,8 @@ function commitTextUpdate(text, oldText, newText) {
 
 /** Matches ReactFabric's `cloneHiddenInstance`: a component that disables `style.display` cannot be hidden via `display: 'none'`. */
 function isDisplayDisabled(node) {
-  const validStyle =
-    node.type != null && node.type.viewConfig != null && node.type.viewConfig.validAttributes != null
-      ? node.type.viewConfig.validAttributes.style
-      : node.type != null && node.type.valid != null
-        ? node.type.valid.style
-        : null;
-  return validStyle != null && typeof validStyle === 'object' && (validStyle.display === null || validStyle.display === false);
+  const blocked = blockedStyleKeysOf != null ? blockedStyleKeysOf(node.type) : null;
+  return blocked !== null && blocked.has('display');
 }
 
 /** Hidden state is separate from props. An unplaced node is hidden when it is written. */

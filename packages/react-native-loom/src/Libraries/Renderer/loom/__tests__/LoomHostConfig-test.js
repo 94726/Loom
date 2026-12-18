@@ -26,6 +26,22 @@ jest.mock('../LoomBuffer', () => ({
   writeCreate: jest.fn(),
   writeCreateText: jest.fn(),
   sameProps: () => true,
+  blockedStyleKeysOf: type => {
+    const validStyle = type?.viewConfig?.validAttributes?.style ?? type?.valid?.style ?? null;
+    if (validStyle == null || typeof validStyle !== 'object') {
+      return null;
+    }
+    let blocked = null;
+    for (const key in validStyle) {
+      if (validStyle[key] === null || validStyle[key] === false) {
+        if (blocked === null) {
+          blocked = new Set();
+        }
+        blocked.add(key);
+      }
+    }
+    return blocked;
+  },
   hasOps: () => false, switchRoot: () => {}, currentRoot: () => 0,
   commit: jest.fn(),
   takeProfile: () => null,
