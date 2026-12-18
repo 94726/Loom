@@ -390,6 +390,9 @@ void LoomRenderer::syncHostedContent() {
           content = hostedShadowOf(*child);
         }
       }
+      if (content == nullptr && child->customPlaced && !host->customLayout) {
+        child->customPlaced = false;
+      }
       hostedChildrenScratch_.push_back(LoomCompatNode::HostedChild{
           childTag,
           points(*child, LoomKey::MinWidth),
@@ -412,6 +415,7 @@ void LoomRenderer::layoutHostedContent() {
   }
   LayoutContext context;
   context.pointScaleFactor = pointScaleFactor_ > 0 ? pointScaleFactor_ : 1.0f;
+  std::vector<LoomCompatNode::HostedChildFrame> childFrames;
   for (const Tag hostTag : compatLeafHosts_) {
     const auto* host = find(hostTag);
     if (host == nullptr || host->yogaNode == nullptr || host->displayNone ||
@@ -424,27 +428,30 @@ void LoomRenderer::layoutHostedContent() {
     LayoutConstraints constraints;
     constraints.minimumSize = size;
     constraints.maximumSize = size;
+    childFrames.clear();
+    bool didLayout = false;
     LoomWorker::library([&] {
       host->compatNode()->measure(context, constraints);
-      host->compatNode()->layout(context, size);
+      didLayout = host->compatNode()->layout(context, size, childFrames);
     });
-    // Leaf library children passed directly as `child.content` bypass `LoomHostedChildShadowNode`,
-    // so `layoutHostedChild` was not invoked during `measure`. Lay out their Loom Yoga nodes here
-    // so their mounted UI frames match their styled/measured size instead of staying 0x0.
-    const LayoutConstraints childConstraints{
-        .minimumSize = {0.0f, 0.0f},
-        .maximumSize = {
-            size.width > 0.0f ? size.width : std::numeric_limits<Float>::infinity(),
-            size.height > 0.0f ? size.height : std::numeric_limits<Float>::infinity()}};
-    for (const Tag childTag : host->children) {
-      const auto* child = find(childTag);
-      if (child == nullptr || child->virtualNode || child->yogaNode == nullptr ||
-          !child->children.empty()) {
+    if (!didLayout) {
+      continue;
+    }
+    for (const auto& entry : childFrames) {
+      auto* child = find(entry.tag);
+      if (child == nullptr || child->virtualNode || child->yogaNode == nullptr) {
         continue;
       }
-      if (child->compatNode() != nullptr ||
-          (child->cold != nullptr && child->cold->hostedShadow != nullptr)) {
-        layoutHostedChild(childTag, childConstraints);
+      const std::array<float, 4> placed{
+          static_cast<float>(entry.frame.origin.x),
+          static_cast<float>(entry.frame.origin.y),
+          static_cast<float>(entry.frame.size.width),
+          static_cast<float>(entry.frame.size.height)};
+      auto& cold = child->ensureCold();
+      if (!child->customPlaced || cold.placedFrame != placed) {
+        cold.placedFrame = placed;
+        child->customPlaced = true;
+        child->visitedStamp = commitStamp_;
       }
     }
   }

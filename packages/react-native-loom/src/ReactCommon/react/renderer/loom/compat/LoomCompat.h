@@ -183,13 +183,23 @@ class LoomCompatNode {
    */
   bool setHostedChildren(const std::vector<HostedChild>& children, const HostedLayout& layout);
 
+  /** A childless library child's frame laid out by its `LeafYogaNode` host. */
+  struct HostedChildFrame {
+    Tag tag;
+    Rect frame;
+  };
+
   /**
    * Runs the ShadowNode's `layout` at `size`, as Fabric does after Yoga laid it out: a component
    * that derives its state from its children and frame (a text view) publishes it there. Runs only
    * when its props, children or size changed since the last run, so the state it sets does not
-   * lay it out again.
+   * lay it out again. Returns true when layout ran, appending the laid-out frames of any direct
+   * library children (`HostedChild::content`) to `childFrames`.
    */
-  void layout(const LayoutContext& layoutContext, Size size);
+  bool layout(
+      const LayoutContext& layoutContext,
+      Size size,
+      std::vector<HostedChildFrame>& childFrames);
 
   /** Loom props generation this ShadowNode was last cloned from. */
   uint64_t propsGeneration{0};

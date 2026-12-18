@@ -382,15 +382,18 @@ bool LoomCompatNode::setHostedChildren(
   return true;
 }
 
-void LoomCompatNode::layout(const LayoutContext& layoutContext, Size size) {
+bool LoomCompatNode::layout(
+    const LayoutContext& layoutContext,
+    Size size,
+    std::vector<HostedChildFrame>& childFrames) {
   if (layoutStamp_ == laidOutStamp_ && size == laidOutSize_) {
-    return;
+    return false;
   }
   laidOutStamp_ = layoutStamp_;
   laidOutSize_ = size;
   auto* layoutable = dynamic_cast<YogaLayoutableShadowNode*>(const_cast<ShadowNode*>(node_.get()));
   if (layoutable == nullptr) {
-    return;
+    return false;
   }
   LayoutMetrics metrics;
   metrics.pointScaleFactor = layoutContext.pointScaleFactor;
@@ -402,6 +405,21 @@ void LoomCompatNode::layout(const LayoutContext& layoutContext, Size size) {
     yg->setDirty(false);
   }
   layoutable->layout(layoutContext);
+  const auto& shadowChildren = node_->getChildren();
+  const size_t count = std::min(hostedChildren_.size(), shadowChildren.size());
+  for (size_t i = 0; i < count; ++i) {
+    if (hostedChildren_[i].content == nullptr) {
+      continue;
+    }
+    const auto* childLayoutable =
+        dynamic_cast<const LayoutableShadowNode*>(shadowChildren[i].get());
+    if (childLayoutable == nullptr) {
+      continue;
+    }
+    childFrames.push_back(HostedChildFrame{
+        hostedChildren_[i].tag, childLayoutable->getLayoutMetrics().frame});
+  }
+  return true;
 }
 
 YGNodeConstRef LoomCompatNode::yogaNode() const {
