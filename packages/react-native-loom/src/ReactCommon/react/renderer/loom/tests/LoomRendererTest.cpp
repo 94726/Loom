@@ -6995,4 +6995,113 @@ TEST(LoomRendererTest, SingleLineTextInputMeasuresWithUnboundedWidth) {
   EXPECT_EQ(log.frames[6].height, 60.0f) << "multiline AndroidTextInput must still wrap";
 }
 
+namespace {
+
+inline constexpr char kHostedLeafChildName[] = "LoomTestHostedLeafChild";
+class HostedLeafChildShadowNode final
+    : public ConcreteViewShadowNode<kHostedLeafChildName, ViewProps, ViewEventEmitter> {
+ public:
+  using ConcreteViewShadowNode::ConcreteViewShadowNode;
+};
+using HostedLeafChildDescriptor = ConcreteComponentDescriptor<HostedLeafChildShadowNode>;
+
+inline constexpr char kLayoutingLeafHostName[] = "LoomTestLayoutingLeafHost";
+class LayoutingLeafHostShadowNode final
+    : public ConcreteViewShadowNode<kLayoutingLeafHostName, ViewProps, ViewEventEmitter> {
+ public:
+  using ConcreteViewShadowNode::ConcreteViewShadowNode;
+
+  static inline std::atomic<int> layoutCalls{0};
+
+  static ShadowNodeTraits BaseTraits() {
+    auto traits = ConcreteViewShadowNode::BaseTraits();
+    traits.set(ShadowNodeTraits::Trait::LeafYogaNode);
+    traits.set(ShadowNodeTraits::Trait::MeasurableYogaNode);
+    return traits;
+  }
+
+  Size measureContent(const LayoutContext& context, const LayoutConstraints&) const override {
+    if (getChildren().empty()) {
+      return {};
+    }
+    const auto& content = dynamic_cast<const LayoutableShadowNode&>(*getChildren().front());
+    return content.measure(context, LayoutConstraints{});
+  }
+
+  void layout(LayoutContext context) override {
+    ConcreteViewShadowNode::layout(context);
+    layoutCalls.fetch_add(1, std::memory_order_relaxed);
+    if (getChildren().empty()) {
+      return;
+    }
+    auto content = getChildren().front();
+    auto cloned = content->clone({});
+    static_cast<LayoutableShadowNode&>(*cloned).layoutTree(context, LayoutConstraints{});
+    replaceChild(*content, cloned, 0);
+  }
+};
+using LayoutingLeafHostDescriptor = ConcreteComponentDescriptor<LayoutingLeafHostShadowNode>;
+
+} // namespace
+
+TEST(LoomRendererTest, LeafHostPublishesLaidOutLeafLibraryChildFrameOnlyWhenChanged) {
+  LayoutingLeafHostShadowNode::layoutCalls.store(0, std::memory_order_relaxed);
+  auto contextContainer = std::make_shared<ContextContainer>();
+  ComponentDescriptorProviderRegistry providerRegistry{};
+  providerRegistry.add(concreteComponentDescriptorProvider<LayoutingLeafHostDescriptor>());
+  providerRegistry.add(concreteComponentDescriptorProvider<HostedLeafChildDescriptor>());
+  auto registry = providerRegistry.createComponentDescriptorRegistry(ComponentDescriptorParameters{
+      .eventDispatcher = EventDispatcher::Shared{},
+      .contextContainer = contextContainer,
+      .flavor = nullptr});
+  contextContainer->insert(
+      "ComponentDescriptorRegistry_DO_NOT_USE_PRETTY_PLEASE",
+      std::weak_ptr<const ComponentDescriptorRegistry>(registry));
+  auto compat = std::make_shared<LoomCompat>(contextContainer);
+
+  int childLayoutOps = 0;
+  DirectLayoutOperation lastChildFrame{};
+  auto operations = testOperations();
+  operations.applyBatch = [&](SurfaceId, LoomMountBatch batch) {
+    for (const auto& op : batch.operations) {
+      if (const auto* layout = std::get_if<DirectLayoutOperation>(&op)) {
+        if (layout->tag == 4) {
+          ++childLayoutOps;
+          lastChildFrame = *layout;
+        }
+      }
+    }
+  };
+
+  LoomRenderer renderer(1, std::move(operations));
+  renderer.setCompat(compat);
+  makeRoot(renderer, 400, 400);
+  renderer.createNode(2, "View", folly::dynamic::object("flexDirection", "row")("collapsable", false));
+  renderer.createNode(3, kLayoutingLeafHostName, folly::dynamic::object("alignSelf", "flex-start"));
+  renderer.createNode(4, kHostedLeafChildName, folly::dynamic::object("width", 20.0)("height", 16.0));
+  renderer.createNode(5, "View", folly::dynamic::object("width", 50.0)("height", 10.0)("collapsable", false));
+  renderer.setChildren(3, {4});
+  renderer.setChildren(2, {3, 5});
+  renderer.completeRoot(1, {2});
+
+  EXPECT_EQ(LayoutingLeafHostShadowNode::layoutCalls.load(), 1);
+  EXPECT_EQ(childLayoutOps, 1);
+  EXPECT_FLOAT_EQ(lastChildFrame.width, 20.0f);
+  EXPECT_FLOAT_EQ(lastChildFrame.height, 16.0f);
+
+  // Unrelated sibling update must not re-run host layout or re-emit child layout.
+  renderer.cloneNodeWithNewProps(5, folly::dynamic::object("opacity", 0.5));
+  renderer.completeRoot(1, {2});
+  EXPECT_EQ(LayoutingLeafHostShadowNode::layoutCalls.load(), 1);
+  EXPECT_EQ(childLayoutOps, 1);
+
+  // Changing the leaf library child's size re-runs layout and publishes the new frame.
+  renderer.cloneNodeWithNewProps(4, folly::dynamic::object("width", 32.0)("height", 24.0));
+  renderer.completeRoot(1, {2});
+  EXPECT_EQ(LayoutingLeafHostShadowNode::layoutCalls.load(), 2);
+  EXPECT_EQ(childLayoutOps, 2);
+  EXPECT_FLOAT_EQ(lastChildFrame.width, 32.0f);
+  EXPECT_FLOAT_EQ(lastChildFrame.height, 24.0f);
+}
+
 } // namespace facebook::react
