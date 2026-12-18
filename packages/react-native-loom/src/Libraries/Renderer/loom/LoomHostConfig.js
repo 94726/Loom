@@ -729,6 +729,17 @@ function commitTextUpdate(text, oldText, newText) {
   Snapshot.refresh(text);
 }
 
+/** Matches ReactFabric's `cloneHiddenInstance`: a component that disables `style.display` cannot be hidden via `display: 'none'`. */
+function isDisplayDisabled(node) {
+  const validStyle =
+    node.type != null && node.type.viewConfig != null && node.type.viewConfig.validAttributes != null
+      ? node.type.viewConfig.validAttributes.style
+      : node.type != null && node.type.valid != null
+        ? node.type.valid.style
+        : null;
+  return validStyle != null && typeof validStyle === 'object' && (validStyle.display === null || validStyle.display === false);
+}
+
 /** Hidden state is separate from props. An unplaced node is hidden when it is written. */
 function hide(node) {
   if (node.isSlot === true) {
@@ -736,6 +747,9 @@ function hide(node) {
     return;
   }
   setSubtreeHidden(node, true);
+  if (isDisplayDisabled(node)) {
+    return;
+  }
   if (node.placed) {
     writeOp(OP_HIDE, node.nativeTag);
   } else {
@@ -748,10 +762,12 @@ function unhide(node) {
     node.children.forEach(unhide);
     return;
   }
-  if (node.placed) {
-    writeOp(OP_UNHIDE, node.nativeTag);
-  } else {
-    node.hidden = false;
+  if (!isDisplayDisabled(node)) {
+    if (node.placed) {
+      writeOp(OP_UNHIDE, node.nativeTag);
+    } else {
+      node.hidden = false;
+    }
   }
   setSubtreeHidden(node, false);
 }

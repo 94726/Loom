@@ -129,3 +129,43 @@ describe('LoomHostConfig against react-reconciler 0.34', () => {
     }).not.toThrow();
   });
 });
+
+describe('LoomHostConfig hideInstance / unhideInstance', () => {
+  it('skips OP_HIDE and OP_UNHIDE when validAttributes.style.display is disabled', () => {
+    const Buffer = require('../LoomBuffer');
+    Buffer.writeOp.mockClear();
+
+    const screenNode = {
+      nativeTag: 101,
+      placed: true,
+      hidden: false,
+      children: [],
+      type: {viewConfig: {validAttributes: {style: {display: null, opacity: true}}}},
+    };
+    const disabledFalseNode = {
+      nativeTag: 102,
+      placed: true,
+      hidden: false,
+      children: [],
+      type: {viewConfig: {validAttributes: {style: {display: false}}}},
+    };
+    const normalNode = {
+      nativeTag: 103,
+      placed: true,
+      hidden: false,
+      children: [],
+      type: {viewConfig: {validAttributes: {style: {display: true}}}},
+    };
+
+    hostConfig.hideInstance(screenNode);
+    hostConfig.unhideInstance(screenNode);
+    hostConfig.hideInstance(disabledFalseNode);
+    hostConfig.unhideInstance(disabledFalseNode);
+    expect(Buffer.writeOp).not.toHaveBeenCalled();
+
+    hostConfig.hideInstance(normalNode);
+    hostConfig.unhideInstance(normalNode);
+    expect(Buffer.writeOp).toHaveBeenCalledWith(Buffer.OP_HIDE, 103);
+    expect(Buffer.writeOp).toHaveBeenCalledWith(Buffer.OP_UNHIDE, 103);
+  });
+});
