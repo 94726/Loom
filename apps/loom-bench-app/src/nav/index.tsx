@@ -30,6 +30,7 @@ import {Search} from '../screens/search';
 import {Notes, Editor, Reader} from '../screens/notes';
 import {InlineViews} from '../screens/inline';
 import {NestedText} from '../screens/nestedText';
+import {IssueChecks} from '../screens/issueChecks';
 import {TextOverflow} from '../screens/textOverflow';
 import {LineSpacing} from '../screens/lineSpacing';
 import {SignalsScreen} from '../screens/signals';
@@ -177,6 +178,7 @@ const NotesStack = makeStack([['notes', () => Notes], ['editor', () => Editor], 
 const PROFILE_SCREENS: [string, () => React.ComponentType<any>][] = [
   ['inline', () => InlineViews],
   ['nested-text', () => NestedText],
+  ['issue-checks', () => IssueChecks],
   ['text-overflow', () => TextOverflow],
   ['line-spacing', () => LineSpacing],
   ['signals', () => SignalsScreen],
