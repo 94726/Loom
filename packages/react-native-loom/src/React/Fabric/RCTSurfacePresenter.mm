@@ -263,6 +263,8 @@ static void LoomLog(LoomLogLevel level, const char *tag, const char *message)
   os_log(OS_LOG_DEFAULT, "%{public}s: %{public}s", tag, message);
 }
 
+static void LoomFlushEventsNow();
+
 static LoomPlatformTraits LoomIOSTraits()
 {
   LoomPlatformTraits traits;
@@ -291,6 +293,7 @@ static LoomPlatformTraits LoomIOSTraits()
     [CATransaction flush];
     AppleEventBeat::setDisplayInduceDeferred(false);
   };
+  traits.flushEvents = [] { LoomFlushEventsNow(); };
   traits.isUIThread = [] { return pthread_main_np() != 0; };
   // std::thread's 512 KB default is too small for Yoga plus the worker's recursive tree
   // walks; the stack is at least as large as the JS thread's, which React Native doubles
@@ -669,6 +672,10 @@ struct LoomEventBeatHandle {
   const LoomAppleEventBeat *beat{nullptr};
 };
 
+/** The event beat of the scheduler JavaScript commits through: the latest one made. */
+std::mutex loomCurrentEventBeatMutex;
+std::weak_ptr<LoomEventBeatHandle> loomCurrentEventBeat;
+
 bool loomUrgentInput(const facebook::react::RawEvent &event)
 {
   using Category = facebook::react::RawEvent::Category;
@@ -686,6 +693,19 @@ bool loomUrgentInput(const facebook::react::RawEvent &event)
   }
 }
 } // namespace
+
+static void LoomFlushEventsNow()
+{
+  std::shared_ptr<LoomEventBeatHandle> handle;
+  {
+    std::lock_guard lock(loomCurrentEventBeatMutex);
+    handle = loomCurrentEventBeat.lock();
+  }
+  auto owner = handle && handle->ownerBox ? handle->ownerBox->owner.lock() : nullptr;
+  if (owner != nullptr && handle->beat != nullptr) {
+    handle->beat->flushNow(false);
+  }
+}
 
 /**
  * Input answered in the frame it arrives in, on iOS. Two parts:
@@ -2866,6 +2886,10 @@ static void RCTLoomNoteFirstMount()
     auto beat = std::make_unique<LoomAppleEventBeat>(
         std::move(ownerBox), std::move(runLoopObserver), *runtimeScheduler, std::move(windowLayerResolver));
     loomEventBeat->beat = beat.get();
+    {
+      std::lock_guard lock(loomCurrentEventBeatMutex);
+      loomCurrentEventBeat = loomEventBeat;
+    }
     return beat;
 #else
     return std::make_unique<AppleEventBeat>(
