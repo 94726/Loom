@@ -35,6 +35,13 @@ platform for its frames. With the backend on, only the backend applies them, so 
 the backend whenever the loop asks for a frame, whether JavaScript or a pseudo selector started
 the transition.
 
+A transition starts in the render that changes the style, before React commits it. On Fabric,
+Reanimated's commit hook merges the values the view must show into that commit. Loom applies
+React's commits itself, so the adapter hands those values to Loom
+(`loomStageCommitAnimationProps`), and the surface's next commit puts them over React's values for
+the views it updates, whichever path the commit takes. Otherwise the commit's frame would show
+React's new value before the transition's first frame.
+
 `measure`, `scrollTo` and reading a view's layout from a worklet read Loom's tree through the
 same `UIManager` calls Reanimated makes on Fabric.
 
