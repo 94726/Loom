@@ -396,6 +396,11 @@ void LoomCompatNode::layout(const LayoutContext& layoutContext, Size size) {
   metrics.pointScaleFactor = layoutContext.pointScaleFactor;
   metrics.frame.size = size;
   layoutable->setLayoutMetrics(metrics);
+  if (auto* yg = const_cast<yoga::Node*>(
+          static_cast<const yoga::Node*>(LoomCompatAccess::yogaNode(*layoutable)));
+      yg != nullptr) {
+    yg->setDirty(false);
+  }
   layoutable->layout(layoutContext);
 }
 

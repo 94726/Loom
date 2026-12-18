@@ -428,6 +428,25 @@ void LoomRenderer::layoutHostedContent() {
       host->compatNode()->measure(context, constraints);
       host->compatNode()->layout(context, size);
     });
+    // Leaf library children passed directly as `child.content` bypass `LoomHostedChildShadowNode`,
+    // so `layoutHostedChild` was not invoked during `measure`. Lay out their Loom Yoga nodes here
+    // so their mounted UI frames match their styled/measured size instead of staying 0x0.
+    const LayoutConstraints childConstraints{
+        .minimumSize = {0.0f, 0.0f},
+        .maximumSize = {
+            size.width > 0.0f ? size.width : std::numeric_limits<Float>::infinity(),
+            size.height > 0.0f ? size.height : std::numeric_limits<Float>::infinity()}};
+    for (const Tag childTag : host->children) {
+      const auto* child = find(childTag);
+      if (child == nullptr || child->virtualNode || child->yogaNode == nullptr ||
+          !child->children.empty()) {
+        continue;
+      }
+      if (child->compatNode() != nullptr ||
+          (child->cold != nullptr && child->cold->hostedShadow != nullptr)) {
+        layoutHostedChild(childTag, childConstraints);
+      }
+    }
   }
 }
 
