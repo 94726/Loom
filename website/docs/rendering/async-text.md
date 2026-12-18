@@ -54,11 +54,13 @@ On Android (10 and later) a paragraph's text is recorded into a `RenderNode` on 
 from the layout Loom already prepared off the main thread; the view then draws that recording with
 one call instead of recording every glyph run on the main thread.
 
-| A paragraph…                                                       | Drawn                                 |
-| ------------------------------------------------------------------ | ------------------------------------- |
-| changes its text but keeps its size                                | in the background, a frame later      |
-| appears for the first time                                         | in the background, a frame later      |
-| changes size                                                       | waits for its recording, same frame   |
-| is selectable, has clickable spans, or spans that draw themselves  | on the main thread                    |
+| A paragraph…                                                       | Drawn                                        |
+| ------------------------------------------------------------------ | -------------------------------------------- |
+| appears, changes its text, or changes size                         | in the background, shown in the same frame   |
+| is selectable, has clickable spans, or spans that draw themselves  | on the main thread                           |
+
+The recording starts when the view gets its text, well before it draws. A frame that comes before
+it ends waits only for what is left of it, so every frame shows the text the view was given, as
+React Native draws it.
 
 It has no release switch: `adb shell setprop debug.loom.async_text 0` turns it off in a debug build (read at launch).
