@@ -1401,6 +1401,11 @@ void LoomRenderer::refreshRoleFlags(Node& node) {
     }
   }
   node.roleElevated = numberProp(node.props, LoomKey::Elevation).value_or(0) != 0;
+  {
+    const auto* blend = node.props.get(LoomKey::MixBlendMode);
+    node.roleBlends = blend != nullptr && blend->isString() && !blend->getString().empty() &&
+        blend->getString() != "normal";
+  }
   node.roleStackingValid = false;
   node.roleSendsPropDiffs = node.collectPropsDelta;
   if (useShape) {
