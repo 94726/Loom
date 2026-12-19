@@ -10,6 +10,13 @@
   "overrides": [
     {
       "type": "patch",
+      "file": "React/CoreModules/RCTTiming.mm",
+      "area": "startup",
+      "layer": "ios",
+      "baseHash": "c07647a77cb8d94f1f165db6648ed2099d3d09c04020ddf69f7d4f79540b01e6"
+    },
+    {
+      "type": "patch",
       "file": "index.js",
       "area": "js-renderer",
       "layer": "core",
