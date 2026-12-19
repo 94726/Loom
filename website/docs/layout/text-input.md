@@ -19,9 +19,31 @@ A derived value, such as a character count or a validation message, belongs in a
 same way. Writing the signal from anywhere (a button, a reset, a response) reaches the field without a
 render too. See [Forms](/docs/state/patterns#forms).
 
-Only a `TextInput` and a `Switch` imported from `react-native` take the signal for `value`. Every other
-prop, such as `placeholder`, and a `TextInput` from another module, are read while the component renders, so
-the component renders again when they change ([What binds](/docs/state/reading)).
+Only a `TextInput` and a `Switch` imported from `react-native` take the signal for `value`, and a
+`TextInput` for `selection` (below). Every other prop, such as `placeholder`, and a `TextInput` from another
+module, are read while the component renders, so the component renders again when they change
+([What binds](/docs/state/reading)).
+
+## Following a signal for the selection
+
+`selection` takes a signal too. A cursor move the field reports, and a write to the signal, reach native
+with no render:
+
+```tsx
+const selection = useLoomSignal({start: 0, end: 0});
+
+<TextInput
+  value={text.value}
+  onChangeText={t => (text.value = t)}
+  selection={selection.value}
+  onSelectionChange={e => (selection.value = e.nativeEvent.selection)}
+/>;
+```
+
+The selection stays controlled: a move that `onSelectionChange` does not write to the signal is turned back
+to the signal's selection, as with a `selection` prop from React state. Writing the signal from anywhere,
+such as a mention picker that moves the cursor past the inserted name, moves the native cursor without
+changing the text.
 
 ## Filtering what's typed
 

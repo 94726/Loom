@@ -25,8 +25,8 @@ read any Loom state (for example `option.value` on a plain object), it is passed
 
 ::: warning What binds
 Only `View` and `Text` from React Native (and `LoomShell`) bind this way, because their props reach a
-native view unchanged. `TextInput` and `Switch` are the exception for `value`: they take the signal
-itself, and a write reaches the native control without a render. A read passed to any other component
+native view unchanged. `TextInput` and `Switch` are the exception for `value`, and `TextInput` for
+`selection`: they take the signal itself, and a write reaches the native control without a render. A read passed to any other component
 is a read in the component's body, described next.
 :::
 
