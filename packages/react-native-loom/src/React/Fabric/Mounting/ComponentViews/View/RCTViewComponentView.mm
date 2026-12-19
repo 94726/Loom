@@ -729,7 +729,9 @@ static BOOL RCTLayerTransformCollapsesAxis(CALayer *layer)
     _needsInvalidateLayer = YES;
   }
 
-  _borderLayer.frame = self.layer.bounds;
+  if (_borderLayer != nil) {
+    _borderLayer.frame = self.layer.bounds;
+  }
 
   if (_contentView) {
     _contentView.frame = RCTCGRectFromRect(_layoutMetrics.getContentFrame());
@@ -882,7 +884,9 @@ static BOOL RCTEdgeInsetsEqualWithThreshold(UIEdgeInsets lhs, UIEdgeInsets rhs, 
     [self loomDecorationSync];
   }
 #endif
-  _useCustomContainerView = [self styleWouldClipOverflowInk];
+  if ((updateMask & RNComponentViewUpdateMaskProps) != 0 || _useCustomContainerView) {
+    _useCustomContainerView = [self styleWouldClipOverflowInk];
+  }
   if (!_needsInvalidateLayer) {
     return;
   }
