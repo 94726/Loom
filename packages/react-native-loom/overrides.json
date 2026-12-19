@@ -1440,6 +1440,12 @@
     },
     {
       "type": "test",
+      "file": "ReactAndroid/src/test/java/com/facebook/react/uimanager/ViewPoolContaminationTest.kt",
+      "area": "misc",
+      "layer": "android"
+    },
+    {
+      "type": "test",
       "file": "ReactAndroid/src/test/java/com/facebook/react/views/text/PreparedLayoutTextViewTest.kt",
       "area": "text",
       "layer": "android"
@@ -1734,6 +1740,13 @@
       "area": "fabric-compat",
       "layer": "core",
       "baseHash": "6272eedc86231f7a4d398ba0abedd64f9cdae4ac2275f65b55995e155b8fbaad"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/react/renderer/core/ConcreteState.h",
+      "area": "compat",
+      "baseHash": "609c7fb17062623491d4ad55084b215caf8a4beb9815d0b9bdfa03056ba330dd",
+      "layer": "core"
     },
     {
       "type": "patch",
