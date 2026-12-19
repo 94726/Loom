@@ -10,13 +10,6 @@
   "overrides": [
     {
       "type": "patch",
-      "file": "React/CoreModules/RCTTiming.mm",
-      "area": "startup",
-      "layer": "ios",
-      "baseHash": "c07647a77cb8d94f1f165db6648ed2099d3d09c04020ddf69f7d4f79540b01e6"
-    },
-    {
-      "type": "patch",
       "file": "index.js",
       "area": "js-renderer",
       "layer": "core",
@@ -400,9 +393,8 @@
     {
       "type": "platform",
       "file": "Libraries/Renderer/loom/LoomLayoutAnimation.js",
-      "area": "transitions",
-      "layer": "core",
-      "standIn": true
+      "area": "animation",
+      "layer": "core"
     },
     {
       "type": "platform",
@@ -633,11 +625,24 @@
       "baseHash": "a8f6a4ca58c67f8f295d195f80b176ec2ac35c4419b1bb35c1b2825b3c916fc6"
     },
     {
+      "type": "platform",
+      "file": "Package.swift",
+      "area": "build",
+      "layer": "ios"
+    },
+    {
       "type": "patch",
       "file": "React/Base/RCTBridgeModule.h",
       "area": "fabric-compat",
       "layer": "ios",
       "baseHash": "39282de9df5a305f11e4e4d17337a89d0d2632729b7b815cd78bf5976c7bb5ab"
+    },
+    {
+      "type": "patch",
+      "file": "React/CoreModules/RCTTiming.mm",
+      "area": "startup",
+      "layer": "ios",
+      "baseHash": "c07647a77cb8d94f1f165db6648ed2099d3d09c04020ddf69f7d4f79540b01e6"
     },
     {
       "type": "patch",
@@ -1443,12 +1448,6 @@
       "type": "test",
       "file": "ReactAndroid/src/test/java/com/facebook/react/views/text/TextLayoutManagerAbsoluteLayoutWithFractionalPixelTest.kt",
       "area": "text",
-      "layer": "android"
-    },
-    {
-      "type": "test",
-      "file": "ReactAndroid/src/test/java/com/facebook/react/views/view/paint/LoomPaintRendererTest.kt",
-      "area": "views",
       "layer": "android"
     },
     {
@@ -2314,6 +2313,24 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/transitions/LoomLayoutAnimationLibrary.cpp",
+      "area": "animation",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/transitions/LoomTransitions.cpp",
+      "area": "animation",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/transitions/LoomTransitions.h",
+      "area": "animation",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/worker/LoomComputeGate.h",
       "area": "renderer-core",
       "layer": "core"
@@ -2640,81 +2657,6 @@
     },
     {
       "type": "platform",
-      "file": "scripts/ios-prebuild/headers-config.js",
-      "area": "build",
-      "layer": "ios"
-    },
-    {
-      "type": "patch",
-      "file": "scripts/react_native_pods.rb",
-      "area": "build",
-      "layer": "ios",
-      "baseHash": "a97bab0581dd9cc96a963cb29c12dc5498a07464645c65f98d77978282cb7738"
-    },
-    {
-      "type": "patch",
-      "file": "scripts/react-native-xcode.sh",
-      "area": "build",
-      "baseHash": "407d76c81725cbb2c5ff2db6eb892107e6f75105cde5826bae8dda0dc7552560",
-      "layer": "ios"
-    },
-    {
-      "type": "patch",
-      "file": "src/private/animated/createAnimatedPropsHook.js",
-      "area": "animation",
-      "layer": "core",
-      "baseHash": "362124987a97ba4857bc2d40bdaa706d166f2fd343aff2d07cfa9cdc6fa755ba"
-    },
-    {
-      "type": "patch",
-      "file": "src/private/featureflags/ReactNativeFeatureFlags.js",
-      "area": "animation",
-      "layer": "core",
-      "baseHash": "56ca96bbfde9c5878c904ef910d4136da0e543804c40b1deed7dbc149b32679e"
-    },
-    {
-      "type": "patch",
-      "file": "src/private/renderer/events/ReactNativeResponder.js",
-      "area": "events",
-      "baseHash": "8bd8ee4e4a105711af896f261760e8b3a3c2ce438416dd32fe8e3366b0e54e52",
-      "layer": "core"
-    },
-    {
-      "type": "patch",
-      "file": "src/private/setup/setUpDefaultReactNativeEnvironment.js",
-      "area": "runtime",
-      "layer": "core",
-      "baseHash": "1f81b0d06f335bc7a336ea3863300fce4d5b348643d98c9e49c6c6d03b3b948f"
-    },
-    {
-      "type": "patch",
-      "file": "src/private/webapis/dom/events/EventTarget.js",
-      "area": "events",
-      "baseHash": "7474f4be18a11e6de545b28846c75cd143b5b341bc5eb5cc1f9e49407aa9cd46",
-      "layer": "core"
-    },
-    {
-      "type": "patch",
-      "file": "src/private/webapis/dom/nodes/ReactNativeElement.js",
-      "area": "events",
-      "baseHash": "eb58839c803793ce665a3698c0034a041ad04c11fa59a9693284b76eb6f857f3",
-      "layer": "core"
-    },
-    {
-      "type": "patch",
-      "file": "types_generated/Libraries/StyleSheet/private/_StyleSheetTypesOverrides.d.ts",
-      "area": "types",
-      "baseHash": "cadc9a5ae7a88836de871811abe97f5b47902b18a35272443eaf52d058b5ca96",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "Package.swift",
-      "area": "build",
-      "layer": "ios"
-    },
-    {
-      "type": "platform",
       "file": "scripts/ios-prebuild.js",
       "area": "build",
       "layer": "ios"
@@ -2740,6 +2682,12 @@
     {
       "type": "platform",
       "file": "scripts/ios-prebuild/headers-compose.js",
+      "area": "build",
+      "layer": "ios"
+    },
+    {
+      "type": "platform",
+      "file": "scripts/ios-prebuild/headers-config.js",
       "area": "build",
       "layer": "ios"
     },
@@ -2820,6 +2768,69 @@
       "file": "scripts/ios-prebuild/xcframework.js",
       "area": "build",
       "layer": "ios"
+    },
+    {
+      "type": "patch",
+      "file": "scripts/react_native_pods.rb",
+      "area": "build",
+      "layer": "ios",
+      "baseHash": "a97bab0581dd9cc96a963cb29c12dc5498a07464645c65f98d77978282cb7738"
+    },
+    {
+      "type": "patch",
+      "file": "scripts/react-native-xcode.sh",
+      "area": "build",
+      "baseHash": "407d76c81725cbb2c5ff2db6eb892107e6f75105cde5826bae8dda0dc7552560",
+      "layer": "ios"
+    },
+    {
+      "type": "patch",
+      "file": "src/private/animated/createAnimatedPropsHook.js",
+      "area": "animation",
+      "layer": "core",
+      "baseHash": "362124987a97ba4857bc2d40bdaa706d166f2fd343aff2d07cfa9cdc6fa755ba"
+    },
+    {
+      "type": "patch",
+      "file": "src/private/featureflags/ReactNativeFeatureFlags.js",
+      "area": "animation",
+      "layer": "core",
+      "baseHash": "56ca96bbfde9c5878c904ef910d4136da0e543804c40b1deed7dbc149b32679e"
+    },
+    {
+      "type": "patch",
+      "file": "src/private/renderer/events/ReactNativeResponder.js",
+      "area": "events",
+      "baseHash": "8bd8ee4e4a105711af896f261760e8b3a3c2ce438416dd32fe8e3366b0e54e52",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "src/private/setup/setUpDefaultReactNativeEnvironment.js",
+      "area": "runtime",
+      "layer": "core",
+      "baseHash": "1f81b0d06f335bc7a336ea3863300fce4d5b348643d98c9e49c6c6d03b3b948f"
+    },
+    {
+      "type": "patch",
+      "file": "src/private/webapis/dom/events/EventTarget.js",
+      "area": "events",
+      "baseHash": "7474f4be18a11e6de545b28846c75cd143b5b341bc5eb5cc1f9e49407aa9cd46",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "src/private/webapis/dom/nodes/ReactNativeElement.js",
+      "area": "events",
+      "baseHash": "eb58839c803793ce665a3698c0034a041ad04c11fa59a9693284b76eb6f857f3",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "types_generated/Libraries/StyleSheet/private/_StyleSheetTypesOverrides.d.ts",
+      "area": "types",
+      "baseHash": "cadc9a5ae7a88836de871811abe97f5b47902b18a35272443eaf52d058b5ca96",
+      "layer": "core"
     }
   ]
 }

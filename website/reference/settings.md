@@ -67,8 +67,8 @@ Install each one from its own guide, which says what to run next. A feature whos
 
 ### `@react-native-loom/transitions`
 
-The `transition` style, `LayoutAnimation` and `<ViewTransition>`, animated natively. Without it a view's style changes
-apply at once, `LayoutAnimation.configureNext` does nothing and `<ViewTransition>` boundaries do not animate.
+The `transition` style and `<ViewTransition>`, animated natively. Without it a view's style changes apply at once and
+`<ViewTransition>` boundaries do not animate. `LayoutAnimation` is part of Loom and needs no package.
 
 ### `@react-native-loom/startup`
 

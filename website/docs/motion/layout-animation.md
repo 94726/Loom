@@ -4,9 +4,9 @@ aside: false
 
 # LayoutAnimation
 
-React Native's `LayoutAnimation.configureNext(config, onAnimationDidEnd)` works on Loom, on iOS and on
-Android, once [`@react-native-loom/transitions`](/docs/motion/style-transitions#install) is installed. Call it before the state change; the next commit animates, natively, with no JavaScript per
-frame.
+React Native's `LayoutAnimation.configureNext(config, onAnimationDidEnd)` is part of Loom, on iOS and on
+Android, with nothing to install. React Native's own `KeyboardAvoidingView` uses it. Call it before the state
+change; the next commit animates, natively, with no JavaScript per frame.
 
 ```tsx
 import {LayoutAnimation} from 'react-native';
