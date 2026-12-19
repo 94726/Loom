@@ -1570,7 +1570,9 @@ static void RCTLoomNoteFirstMount()
         "surface=" + std::to_string(surfaceId) + " queued=" + std::to_string(queued.size()));
     return;
   }
-  RCTLoomNoteFirstMount();
+  if (!batch.operations.empty()) {
+    RCTLoomNoteFirstMount();
+  }
   RCTScheduler *scheduler = [self scheduler];
   if (!scheduler) {
     return;
