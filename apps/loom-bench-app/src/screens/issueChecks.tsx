@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import {Pressable, ScrollView, Text, TextInput, View} from 'react-native';
 import {useReanimatedKeyboardAnimation} from 'react-native-keyboard-controller';
 import Animated, {useAnimatedStyle} from 'react-native-reanimated';
@@ -23,6 +23,7 @@ export function IssueChecks() {
   const [lines, setLines] = useState<number | null>(null);
   const [titleShown, setTitleShown] = useState(false);
   const [count, setCount] = useState(0);
+  const field = useRef<TextInput>(null);
   const {height} = useReanimatedKeyboardAnimation();
   const spacer = useAnimatedStyle(() => ({height: -height.value}));
   useScreenReady('issue-checks', true);
@@ -64,11 +65,14 @@ export function IssueChecks() {
           </Pressable>
           {titleShown && <LayoutEffectTitle />}
 
-          <TextInput testID="field" placeholder="Tap to type" style={{padding: 12, borderWidth: 1, color: colors.text}} />
+          <TextInput ref={field} testID="field" placeholder="Tap to type" style={{padding: 12, borderWidth: 1, color: colors.text}} />
         </ScrollView>
-        <View testID="done" style={{margin: 16, padding: 16, alignItems: 'center', backgroundColor: '#3478f6'}}>
+        <Pressable
+          testID="done"
+          onPress={() => field.current?.blur()}
+          style={{margin: 16, padding: 16, alignItems: 'center', backgroundColor: '#3478f6'}}>
           <Text style={{color: 'white'}}>Done</Text>
-        </View>
+        </Pressable>
         <Animated.View style={spacer} />
       </View>
     </Screen>
