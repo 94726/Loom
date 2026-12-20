@@ -191,6 +191,41 @@ final class LoomBenchUITests: XCTestCase {
     app.terminate()
   }
 
+  /// A reorder drag under right-to-left: the first row sits at the right edge, so dragging it toward the left passes the
+  /// rows after it. The screen forces RTL on its first launch, so it is launched twice.
+  func testLoomListReorderRtl() throws {
+    let env = ProcessInfo.processInfo.environment
+    let bundle = env["BENCH_BUNDLE"] ?? "com.loombenchapp.bench.js"
+    func launch() -> XCUIApplication {
+      let app = XCUIApplication(bundleIdentifier: bundle)
+      app.launchArguments = ["-BenchScreen", "rtlx", "-LoomJsRenderer", "loom"]
+      app.launch()
+      return app
+    }
+    func any(_ app: XCUIApplication, _ id: String) -> XCUIElement {
+      return app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+    var app = launch()
+    XCTAssertTrue(any(app, "rtl-order").waitForExistence(timeout: 20), "rtlx did not open")
+    sleep(5)
+    app.terminate()
+    app = launch()
+    let order = any(app, "rtl-order")
+    XCTAssertTrue(order.waitForExistence(timeout: 20), "rtlx did not open after the relaunch")
+    sleep(4)
+    let first = any(app, "rtl-r-0")
+    let third = any(app, "rtl-r-2")
+    XCTAssertTrue(first.waitForExistence(timeout: 10) && third.waitForExistence(timeout: 10), "reorder rows missing")
+    XCTAssertGreaterThan(first.frame.midX, third.frame.midX, "row 0 is not at the right in RTL")
+    first.press(forDuration: 0.9, thenDragTo: third)
+    let expected = "1,2,0,3,4,5,6,7"
+    let done = NSPredicate(format: "label == %@", expected)
+    expectation(for: done, evaluatedWith: order, handler: nil)
+    waitForExpectations(timeout: 12)
+    print("LOOMLIST rtl reorder \(order.label)")
+    app.terminate()
+  }
+
   /// Snapping and content insets on the LoomList iOS host (plan 6.4): a fling ends exactly on a placed row or on an
   /// interval/offset target, and a top inset shows up in the event offset as -80. Matrix values come from the bench
   /// screens: rows are 100 tall, cards 120 wide, offsets [0, 250, 700].

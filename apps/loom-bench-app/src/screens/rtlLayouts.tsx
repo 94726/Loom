@@ -30,7 +30,7 @@ const at = (key: string) =>
 
 function Cell({tag, id, style}: {tag: string; id: string; style?: any}) {
   return (
-    <View ref={v => { refs.set(`${tag}:${id}`, v); }} style={[styles.cell, style]} collapsable={false}>
+    <View ref={v => { refs.set(`${tag}:${id}`, v); }} testID={`rtl-${tag}-${id}`} style={[styles.cell, style]} collapsable={false}>
       <Text>{id}</Text>
     </View>
   );
@@ -90,6 +90,7 @@ export function RtlLayoutsScreen() {
         <LoomList style={styles.row} horizontal inverted data={DATA} keyExtractor={d => d.id} estimatedItemSize={80} renderItem={({item}) => <Cell tag="il" id={item.id} />} />
         <Text style={styles.label}>sticky first row</Text>
         <LoomList ref={sticky} style={styles.row} horizontal stickyHeaderIndices={[0]} data={DATA} keyExtractor={d => d.id} estimatedItemSize={80} renderItem={({item}) => <Cell tag="s" id={item.id} style={item.id === '0' ? styles.sticky : null} />} />
+        <Text style={styles.label} testID="rtl-order">{order.map(d => d.id).join(',')}</Text>
         <Text style={styles.label}>reorder (drag 0 toward the left)</Text>
         <LoomList
           style={styles.row}
