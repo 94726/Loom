@@ -21,7 +21,7 @@ function snapshotsOf(file) {
     const match = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)$/.exec(line);
     if (match == null) continue;
     const entry = chunks.get(match[1]) ?? {count: +match[3], parts: new Map()};
-    entry.parts.set(+match[2], match[4]);
+    entry.parts.set(+match[2], match[4].replaceAll('\\134', '\\'));
     chunks.set(match[1], entry);
   }
   const byLabel = {};
@@ -65,10 +65,16 @@ function compare(stock, loom) {
       problems.push(`${key}: type ${node.type} vs ${other.type}`);
     }
     if (node.text !== other.text) problems.push(`${key}: text ${JSON.stringify(node.text)} vs ${JSON.stringify(other.text)}`);
-    // A view with no area (a hidden inline image) has no observable position; only its size is compared.
-    const sameFrame = (x, y) => (x[2] === 0 && x[3] === 0 && y[2] === 0 && y[3] === 0) || close(x, y);
+    // Fabric never lays out a display:none view (it stays hidden at a stale recycled position), so only its size is compared.
+    const noLayout = (v) => v.visibility === 4 && v.frame?.[2] === 0 && v.frame?.[3] === 0;
+    const sameFrame = (x, y) => (noLayout(node) && noLayout(other) ? x[2] === y[2] && x[3] === y[3] : close(x, y));
     if (node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
+    }
+    for (const field of ['label', 'testID', 'alpha', 'visibility', 'inset']) {
+      if (JSON.stringify(node[field]) !== JSON.stringify(other[field])) {
+        problems.push(`${key}: ${field} ${JSON.stringify(node[field])} vs ${JSON.stringify(other[field])}`);
+      }
     }
     if (JSON.stringify(node.props) !== JSON.stringify(other.props)) problems.push(`${key} ${node.type}: props differ`);
     if (JSON.stringify(node.handlers) !== JSON.stringify(other.handlers)) problems.push(`${key} ${node.type}: handlers differ`);

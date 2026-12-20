@@ -25,10 +25,26 @@ class MainActivity : ReactActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     val uri = intent.data ?: return
+    if (uri.host == "probe" && uri.pathSegments.firstOrNull() == "scroll") {
+      Handler(Looper.getMainLooper()).postDelayed({ scrollPage() }, 100)
+      return
+    }
     if (uri.host == "probe" && uri.pathSegments.firstOrNull() == "dump") {
       val label = uri.pathSegments.getOrNull(1) ?: "dump"
       Handler(Looper.getMainLooper()).postDelayed({ dumpViews(label) }, 700)
     }
+  }
+
+  // <scheme>://probe/scroll: scrolls the largest vertical scroll view by one page, for per-viewport screenshots.
+  private fun scrollPage() {
+    var best: View? = null
+    fun visit(view: View) {
+      val name = view.javaClass.simpleName
+      if (name == "ReactScrollView" && (best == null || view.width * view.height > best!!.width * best!!.height)) best = view
+      if (view is android.view.ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
+    }
+    visit(window.decorView)
+    best?.let { it.scrollBy(0, it.height - (48 * resources.displayMetrics.density).toInt()) }
   }
 
   private fun dumpViews(label: String) {

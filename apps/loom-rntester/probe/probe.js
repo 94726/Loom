@@ -89,13 +89,15 @@ async function describe(fiber, path) {
 
 // logcat cuts a line at ~4 KB: a snapshot goes out in numbered chunks that scripts/oracle-diff.mjs reassembles.
 let sequence = 0;
+// os_log truncates a message at ~1 KB.
+const chunkSize = Platform.OS === 'ios' ? 400 : 3000;
 // Paced: a burst of lines makes logcat drop some of them.
 async function emit(snapshot) {
   const text = JSON.stringify(snapshot);
   const id = ++sequence;
-  const count = Math.ceil(text.length / 3000);
+  const count = Math.ceil(text.length / chunkSize);
   for (let i = 0; i < count; i++) {
-    console.log(`[oracle ${id} ${i + 1}/${count}] ` + text.slice(i * 3000, (i + 1) * 3000));
+    console.log(`[oracle ${id} ${i + 1}/${count}] ` + text.slice(i * chunkSize, (i + 1) * chunkSize));
     await new Promise(resolve => setTimeout(resolve, 8));
   }
 }
@@ -113,9 +115,24 @@ export async function dumpSemanticTree(label) {
   return snapshot;
 }
 
+// Every deep-linkable screen of the example list: a module page, plus a page per named example.
+async function emitScreens() {
+  const list = require('../upstream/js/utils/RNTesterList');
+  const modules = Object.entries(list.Modules).map(([key, module]) => ({
+    key,
+    individual: module.showIndividualExamples === true,
+    examples: module.examples.map(e => ({name: e.name ?? null, title: e.title, platform: e.platform ?? null, hidden: e.hidden === true})),
+  }));
+  await emit({label: 'screens', platform: Platform.OS, modules});
+}
+
 // <scheme>://probe/dump/<label> dumps the visible tree; rntester://example/<module>/<example> is RNTester's own.
 export function installProbe() {
   const handle = url => {
+    if (/^rntester(?:-legacy)?:\/\/probe\/screens/.test(url ?? '')) {
+      emitScreens();
+      return;
+    }
     const match = /^rntester(?:-legacy)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
     if (match != null) {
       setTimeout(() => dumpSemanticTree(match[1] || 'dump'), 500);
