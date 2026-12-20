@@ -8,6 +8,13 @@ appId: ${APP_ID}
 - openLink: ${SCHEME}://example/KeyboardAvoidingViewExample
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow:
+    when:
+      notVisible: 'Keyboard Avoiding View with different behaviors'
+    commands:
+      - openLink: ${SCHEME}://example/KeyboardAvoidingViewExample
+      - waitForAnimationToEnd:
+          timeout: 3000
 - tapOn: 'Keyboard Avoiding View with different behaviors'
 - tapOn:
     point: 50%,70%
