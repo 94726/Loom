@@ -1,7 +1,7 @@
 // Touchable wrappers around a View with static children, side by side: the native dump of each shows whether the wrapper
 // keeps its view. Rendered over the app by `<scheme>://probe/touchable`.
 import * as React from 'react';
-import {Pressable, Text, TouchableWithoutFeedback, View} from 'react-native';
+import {Animated, Pressable, StyleSheet, Text, TouchableWithoutFeedback, View} from 'react-native';
 
 const body = label => [
   <View key="a">
@@ -11,6 +11,27 @@ const body = label => [
     <Text>{label}-row</Text>
   </View>,
 ];
+
+const rows = StyleSheet.create({row: {padding: 10, zIndex: 1}, block: {width: 50, height: 50, backgroundColor: 'blue'}});
+const Label = ({children}) => <Text>{children}</Text>;
+
+// The shape of NativeAnimationsExample's Tester: a touchable around a View of labels and animated rows.
+class AnimatedRows extends React.Component {
+  state = {native: new Animated.Value(0), js: new Animated.Value(0)};
+  render() {
+    const child = anim => <Animated.View style={[rows.block, {opacity: anim}]} />;
+    return (
+      <TouchableWithoutFeedback onPress={() => {}}>
+        <View>
+          <Label>Native:</Label>
+          <View style={rows.row}>{child(this.state.native)}</View>
+          <Label>JavaScript:</Label>
+          <View style={rows.row}>{child(this.state.js)}</View>
+        </View>
+      </TouchableWithoutFeedback>
+    );
+  }
+}
 
 export function TouchableCases() {
   const noop = () => {};
@@ -27,6 +48,7 @@ export function TouchableCases() {
       <View focusable={false} accessible accessibilityState={{busy: undefined}}>
         {body('state')}
       </View>
+      <AnimatedRows />
     </View>
   );
 }
