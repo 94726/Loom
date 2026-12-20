@@ -2,7 +2,7 @@
 // Compares Oracle Probe snapshots of the Loom flavor with cached Stock baselines.
 //   node scripts/oracle-diff.mjs record <platform> <log>   store the stock snapshots in the baseline cache
 //   node scripts/oracle-diff.mjs diff <platform> <log>     diff the loom snapshots against the baselines
-// <log> is a captured console log (adb logcat or the simulator log) holding `[oracle] {json}` lines.
+// <log> is a directory of snapshot files the probe wrote in the app's storage (a console log of chunked lines also works).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -16,6 +16,23 @@ if (!['record', 'diff'].includes(mode) || !platform || !log) {
 }
 
 function snapshotsOf(file) {
+  if (fs.statSync(file).isDirectory()) {
+    const byLabel = {};
+    const files = [];
+    const walk = dir => {
+      for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+        if (entry.isDirectory()) walk(path.join(dir, entry.name));
+        else if (entry.name.endsWith('.json')) files.push(path.join(dir, entry.name));
+      }
+    };
+    walk(file);
+    files.sort((a, b) => path.basename(a).localeCompare(path.basename(b), undefined, {numeric: true}));
+    for (const name of files) {
+      const value = JSON.parse(fs.readFileSync(name, 'utf8'));
+      Object.assign((byLabel[value.label] ??= {}), value);
+    }
+    return byLabel;
+  }
   const finished = [];
   const open = new Map();
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {

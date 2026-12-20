@@ -18,21 +18,12 @@ const reports = process.env.LOOM_ORACLE_REPORTS ?? '/Volumes/Data/loom-oracle-re
 const maxPages = full ? 14 : 1;
 const safe = name => name.replace(/[^A-Za-z0-9._-]+/g, '_');
 
-function chunksOf(file, label) {
-  const chunks = new Map();
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const m = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)~$/.exec(line);
-    if (m == null) continue;
-    const entry = chunks.get(m[1]) ?? {count: +m[3], parts: new Map()};
-    entry.parts.set(+m[2], m[4].replaceAll('\\134', '\\'));
-    chunks.set(m[1], entry);
-  }
-  for (const {count, parts} of chunks.values()) {
-    if (parts.size !== count) continue;
-    try {
-      const value = JSON.parse(Array.from({length: count}, (_, i) => parts.get(i + 1)).join(''));
-      if (value.label === label) return value;
-    } catch {}
+/** The snapshot named `label` among the files the probe wrote into `dir`. */
+function snapshotIn(dir, label) {
+  if (!fs.existsSync(dir)) return null;
+  for (const name of fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+    const value = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    if (value.label === label) return value;
   }
   return null;
 }
@@ -49,7 +40,8 @@ function device(platform, flavor, serial) {
       shot: file => fs.writeFileSync(file, adb('exec-out', 'screencap', '-p')),
       appearance: dark => adb('shell', 'cmd', 'uimode', 'night', dark ? 'yes' : 'no'),
       prepare: () => { adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0'); adb('shell', 'settings', 'put', 'global', 'animator_duration_scale', '0'); },
-      logStart: file => { adb('logcat', '-c'); return spawn('adb', ['-s', serial, 'logcat'], {stdio: ['ignore', fs.openSync(file, 'w'), 'ignore']}); },
+      clearSnapshots: () => adb('shell', 'rm', '-rf', `/sdcard/Android/data/${pkg}/files/oracle`),
+      pullSnapshots: into => { fs.mkdirSync(into, {recursive: true}); adb('pull', `/sdcard/Android/data/${pkg}/files/oracle/.`, into); },
     };
   }
   const sim = (...a) => execFileSync('xcrun', ['simctl', ...a], {stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6});
@@ -60,7 +52,8 @@ function device(platform, flavor, serial) {
     shot: file => sim('io', serial, 'screenshot', '--type=png', file),
     appearance: dark => sim('ui', serial, 'appearance', dark ? 'dark' : 'light'),
     prepare: () => {},
-    logStart: file => spawn('xcrun', ['simctl', 'spawn', serial, 'log', 'stream', '--style', 'compact', '--predicate', 'eventMessage contains "[oracle"'], {stdio: ['ignore', fs.openSync(file, 'w'), 'ignore']}),
+    clearSnapshots: () => fs.rmSync(path.join(sim('get_app_container', serial, pkg, 'data').toString().trim(), 'Documents/oracle'), {recursive: true, force: true}),
+    pullSnapshots: into => fs.cpSync(path.join(sim('get_app_container', serial, pkg, 'data').toString().trim(), 'Documents/oracle'), into, {recursive: true}),
   };
 }
 
@@ -70,12 +63,13 @@ if (mode === 'screens') {
   fs.mkdirSync(outDir, {recursive: true});
   d.prepare();
   d.appearance(appearance === 'dark');
-  const log = d.logStart(path.join(outDir, 'probe.log'));
   d.launch();
+  d.clearSnapshots();
   await sleep(9000);
   d.open(`${d.scheme}://probe/screens`);
   await sleep(platform === 'ios' ? 12000 : 4000);
-  const listing = chunksOf(path.join(outDir, 'probe.log'), 'screens');
+  d.pullSnapshots(path.join(outDir, 'probe'));
+  const listing = snapshotIn(path.join(outDir, 'probe'), 'screens');
   if (listing == null) throw new Error('no screen list from the probe');
   const excluded = JSON.parse(fs.readFileSync(new URL('../excluded-examples.json', import.meta.url), 'utf8'));
   const screens = [];
@@ -112,7 +106,6 @@ if (mode === 'screens') {
       fs.writeFileSync(path.join(dir, 'error.txt'), String(error.message));
     }
   }
-  log.kill();
   console.log(`${screens.length} screens captured to ${outDir}`);
 } else if (mode === 'diff') {
   const [appearance, dirA, dirB, dirLoom] = rest;

@@ -1,6 +1,6 @@
 // Oracle Probe: renderer-agnostic snapshots of what an example mounted, compared stock vs Loom by
 // scripts/oracle-diff.mjs. Output is one `[oracle] <json>` line per snapshot on the JS console.
-import {Linking, Platform} from 'react-native';
+import {Linking, NativeModules, Platform} from 'react-native';
 import {fiberRoots} from './hook';
 
 const KEY_PROPS = ['testID', 'accessibilityLabel', 'numberOfLines', 'multiline', 'value', 'placeholder', 'editable', 'pointerEvents', 'hidden'];
@@ -112,21 +112,19 @@ async function describe(fiber, path) {
   return node;
 }
 
-// logcat cuts a line at ~4 KB: a snapshot goes out in numbered chunks that scripts/oracle-diff.mjs reassembles.
 let sequence = 0;
-// Distinguishes this app process's snapshots from those of an earlier process in the same log.
+// Distinguishes this app process's snapshots from those of an earlier process.
 const session = Math.random().toString(36).slice(2, 6);
-// A chunk ends with `~`: the log stream trims trailing whitespace, which would drop a space at a chunk boundary.
-// os_log truncates a message at ~1 KB.
-const chunkSize = Platform.OS === 'ios' ? 400 : 3000;
-// Paced: a burst of lines makes logcat drop some of them.
-async function emit(snapshot) {
+// A snapshot is written whole to a file in the app's storage (see OracleFiles.kt, SceneDelegate.swift) and pulled by the
+// runner; the log carries no snapshot data.
+export async function emit(snapshot) {
   const text = JSON.stringify(snapshot);
-  const id = session + ++sequence;
-  const count = Math.ceil(text.length / chunkSize);
-  for (let i = 0; i < count; i++) {
-    console.log(`[oracle ${id} ${i + 1}/${count}] ` + text.slice(i * chunkSize, (i + 1) * chunkSize) + '~');
-    await new Promise(resolve => setTimeout(resolve, 8));
+  const name = `${Date.now()}-${session}${++sequence}`;
+  if (Platform.OS === 'android') {
+    NativeModules.RNTOracleFile.write(name, text);
+  } else {
+    // iOS forwards this one line to the host, which writes it to a file (SceneDelegate.swift).
+    console.log(`[oracle-file ${name}] ${text}`);
   }
 }
 
@@ -158,11 +156,30 @@ async function emitScreens() {
   await emit({label: 'screens', platform: Platform.OS, modules});
 }
 
+// An example whose state toggles on a long timer cannot be snapshot at a fixed state: while it is open its timers over a
+// second never fire, so every flavor dumps the first state.
+const frozenExamples = require('../frozen-timer-examples.json');
+const realSetTimeout = globalThis.setTimeout;
+let freezeTimers = false;
+globalThis.setTimeout = function (callback, delay, ...args) {
+  if (freezeTimers && delay >= 1000) return 0;
+  return realSetTimeout(callback, delay, ...args);
+};
+const freezeFor = url => {
+  const match = /^rntester(?:-legacy)?:\/\/example\/([^/?]+)/.exec(url ?? '');
+  if (match != null) freezeTimers = match[1] in frozenExamples;
+};
+
 // <scheme>://probe/dump/<label> dumps the visible tree; rntester://example/<module>/<example> is RNTester's own.
 export function installProbe() {
   const handle = url => {
+    freezeFor(url);
     if (/^rntester(?:-legacy)?:\/\/probe\/screens/.test(url ?? '')) {
       emitScreens();
+      return;
+    }
+    if (/^rntester(?:-legacy)?:\/\/probe\/flex-basis/.test(url ?? '')) {
+      globalThis.__showFlexBasisRepro?.();
       return;
     }
     const match = /^rntester(?:-legacy)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');

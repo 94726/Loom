@@ -46,7 +46,7 @@ class MainApplication : Application(), ReactApplication {
                   })
               add(
                   object : ReactPackage {
-                    override fun createNativeModules(c: ReactApplicationContext): List<NativeModule> = emptyList()
+                    override fun createNativeModules(c: ReactApplicationContext): List<NativeModule> = listOf(OracleFileModule(c))
 
                     override fun createViewManagers(c: ReactApplicationContext): List<ViewManager<*, *>> =
                         listOf(ReportFullyDrawnViewManager(), MyNativeViewManager(), MyLegacyViewManager(c))

@@ -84,11 +84,7 @@ class MainActivity : ReactActivity() {
     val root = window.decorView.findViewById<View>(android.R.id.content)
     val snapshot = JSONObject().put("label", label).put("platform", "android").put("app", packageName).put("views", describe(root, "0", 0.0, 0.0))
     val text = snapshot.toString()
-    val id = ++sequence
-    val count = (text.length + 2999) / 3000
-    for (i in 0 until count) {
-      Log.i("RNTOracle", "[oracle native${session}_$id ${i + 1}/$count] " + text.substring(i * 3000, minOf(text.length, (i + 1) * 3000)) + "~")
-    }
+    OracleFiles.write(this, "${System.currentTimeMillis()}-native$session${++sequence}", text)
   }
 
   private fun describe(view: View, path: String, offsetX: Double, offsetY: Double): JSONObject {

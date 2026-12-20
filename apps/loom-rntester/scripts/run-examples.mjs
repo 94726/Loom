@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 // Opens every RNTester example through its deep link on one flavor, dumps the native view tree of each and checks the
-// app stays alive. Usage: node scripts/run-examples.mjs android <stock|loom> <out dir> [serial]
-// Then: node scripts/oracle-diff.mjs record|diff android <out dir>/<flavor>.log
+// app stays alive. Usage: node scripts/run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]
+// Then: node scripts/oracle-diff.mjs record|diff <android|ios> <out dir>/<flavor>-snapshots
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [platform, flavor, outDir, serial = 'emulator-5554'] = process.argv.slice(2);
-if (platform !== 'android' || !['stock', 'loom'].includes(flavor) || !outDir) {
-  console.error('usage: run-examples.mjs android <stock|loom> <out dir> [serial]');
+const [platform, flavor, outDir, device = platform === 'android' ? 'emulator-5554' : 'booted'] = process.argv.slice(2);
+const serial = device;
+if (!['android', 'ios'].includes(platform) || !['stock', 'loom'].includes(flavor) || !outDir) {
+  console.error('usage: run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]');
   process.exit(2);
 }
 const excluded = JSON.parse(fs.readFileSync(path.join(app, 'excluded-examples.json'), 'utf8'));
-const list = fs.readFileSync(path.join(app, 'upstream/js/utils/RNTesterList.android.js'), 'utf8');
+const list = fs.readFileSync(path.join(app, `upstream/js/utils/RNTesterList.${platform}.js`), 'utf8');
 const examples = [];
 for (const match of list.matchAll(/key:\s*'([^']+)'[^}]*?require\('\.\.\/examples\/([^/']+)\//gs)) {
   if (!(match[2] in excluded)) examples.push(match[1]);
@@ -23,10 +24,16 @@ const pkg = `com.loom.rntester.${flavor}`;
 const scheme = flavor === 'stock' ? 'rntester-legacy' : 'rntester';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const open = url => adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', "'" + encodeURI(url) + "'", pkg);
+const xcrun = (...args) => execFileSync('xcrun', ['simctl', ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
+const open = url => (platform === 'android' ? adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', "'" + encodeURI(url) + "'", pkg) : xcrun('openurl', serial, url));
+const iosRemote = () => path.join(xcrun('get_app_container', serial, pkg, 'data').trim(), 'Documents/oracle');
+const isAlive = () => (platform === 'android' ? adb('shell', 'pidof', pkg).trim() !== '' : xcrun('spawn', serial, 'launchctl', 'list').includes(pkg));
 
 fs.mkdirSync(outDir, {recursive: true});
 const logFile = path.join(outDir, `${flavor}.log`);
+const snapshots = path.join(outDir, `${flavor}-snapshots`);
+fs.rmSync(snapshots, {recursive: true, force: true});
+const remote = `/sdcard/Android/data/${pkg}/files/oracle`;
 fs.writeFileSync(logFile, '');
 // Each example runs in a fresh process: no state, events or pending work of an earlier example can leak into its dump.
 const only = process.env.ONLY?.split(',');
@@ -34,14 +41,27 @@ const results = {};
 for (const key of examples) {
   if (only != null && !only.includes(key)) continue;
   try {
-    adb('shell', 'am', 'force-stop', pkg);
-    adb('logcat', '-c');
+    if (platform === 'android') {
+      adb('shell', 'am', 'force-stop', pkg);
+      adb('logcat', '-c');
+      adb('shell', 'rm', '-rf', remote);
+    } else {
+      try { xcrun('terminate', serial, pkg); } catch {}
+      fs.rmSync(iosRemote(), {recursive: true, force: true});
+    }
     open(`${scheme}://example/${key}`);
     await sleep(7000);
     open(`${scheme}://probe/dump/ex-${key}`);
     await sleep(4500);
-    const alive = adb('shell', 'pidof', pkg).trim() !== '';
-    fs.appendFileSync(logFile, execFileSync('adb', ['-s', serial, 'logcat', '-d'], {encoding: 'utf8', maxBuffer: 256e6}));
+    const alive = isAlive();
+    const into = path.join(snapshots, key.replace(/[^\w.-]/g, '_'));
+    fs.mkdirSync(into, {recursive: true});
+    if (platform === 'android') {
+      adb('pull', remote + '/.', into);
+      fs.appendFileSync(logFile, execFileSync('adb', ['-s', serial, 'logcat', '-d'], {encoding: 'utf8', maxBuffer: 256e6}));
+    } else {
+      fs.cpSync(iosRemote(), into, {recursive: true});
+    }
     results[key] = alive ? 'ok' : 'crashed';
   } catch (error) {
     results[key] = `error: ${String(error.message).split('\n')[0]}`;

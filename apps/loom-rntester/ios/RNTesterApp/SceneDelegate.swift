@@ -19,7 +19,11 @@ class SceneDelegate: RNTesterFactoryDelegate, UIWindowSceneDelegate {
 
     // The JS probe logs through console.log, which a Release build does not print: forward its lines.
     RCTSetLogFunction { _, _, _, _, message in
-      if let message, message.contains("[oracle") { NSLog("%@", message) }
+      guard let message, message.contains("[oracle-file ") else { return }
+      // "[oracle-file <name>] <json>": the probe's snapshot, written whole to the app's Documents.
+      guard let close = message.firstIndex(of: "]"), let open = message.range(of: "[oracle-file ") else { return }
+      let name = String(message[open.upperBound..<close])
+      NativeProbe.write(name, String(message[message.index(after: close)...].dropFirst()))
     }
     dependencyProvider = RCTAppDependencyProvider()
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
@@ -120,13 +124,19 @@ enum NativeProbe {
     ]
     guard let data = try? JSONSerialization.data(withJSONObject: snapshot), let text = String(data: data, encoding: .utf8) else { return }
     sequence += 1
-    let characters = Array(text)
-    let count = (characters.count + 399) / 400
-    for index in 0..<count {
-      let chunk = String(characters[index * 400..<min(characters.count, (index + 1) * 400)])
-      NSLog("[oracle native%@_%d %d/%d] %@~", session, sequence, index + 1, count, chunk)
-      Thread.sleep(forTimeInterval: 0.008)
-    }
+    write("\(Int(Date().timeIntervalSince1970 * 1000))-native\(session)\(sequence)", text)
+  }
+
+  /// Writes a snapshot to Documents/oracle under its final name only once it is complete.
+  static func write(_ name: String, _ text: String) {
+    guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+    let directory = documents.appendingPathComponent("oracle")
+    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let partial = directory.appendingPathComponent("\(name).part")
+    let final = directory.appendingPathComponent("\(name).json")
+    guard (try? text.write(to: partial, atomically: false, encoding: .utf8)) != nil else { return }
+    try? FileManager.default.moveItem(at: partial, to: final)
+    NSLog("snapshot ready %@", name)
   }
 
   private static func round2(_ value: CGFloat) -> Double { (Double(value) * 100).rounded() / 100 }

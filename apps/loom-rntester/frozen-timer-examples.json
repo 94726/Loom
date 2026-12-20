@@ -1,0 +1,3 @@
+{
+  "ActivityIndicatorExample": "toggles animating every 2 s; a snapshot depends on when it is taken, so its timers over 1 s never fire"
+}
