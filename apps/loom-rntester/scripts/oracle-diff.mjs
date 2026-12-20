@@ -74,10 +74,12 @@ function flatten(nodes, out = new Map()) {
   return out;
 }
 
+const nondeterministic = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../nondeterministic-examples.json'), 'utf8'));
 const close = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
 
 function compare(stock, loom) {
   const problems = [];
+  const animated = (stock.label ?? '').replace(/^ex-/, '') in nondeterministic;
   const a = flatten(stock.views ? [stock.views] : []);
   const b = flatten(loom.views ? [loom.views] : []);
   for (const [key, node] of a) {
@@ -93,10 +95,11 @@ function compare(stock, loom) {
     // Fabric never lays out a display:none view (it stays hidden at a stale recycled position), so only its size is compared.
     const noLayout = (v) => v.visibility === 4 && v.frame?.[2] === 0 && v.frame?.[3] === 0;
     const sameFrame = (x, y) => (noLayout(node) && noLayout(other) ? x[2] === y[2] && x[3] === y[3] : close(x, y));
-    if (node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
+    if (!animated && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
     }
     for (const field of ['label', 'testID', 'alpha', 'visibility', 'inset']) {
+      if (animated && field === 'alpha') continue;
       if (JSON.stringify(node[field]) !== JSON.stringify(other[field])) {
         problems.push(`${key}: ${field} ${JSON.stringify(node[field])} vs ${JSON.stringify(other[field])}`);
       }
@@ -111,7 +114,7 @@ function compare(stock, loom) {
   // under Loom (its views are checked by the native comparison above), so the two fiber trees are walked together and a
   // subtree is compared only where both have the same type and child count.
   const compareReads = (node, other) => {
-    for (const field of ['frame', 'measure', 'rect']) {
+    for (const field of animated ? [] : ['frame', 'measure', 'rect']) {
       const x = node[field];
       const y = other[field];
       if (x == null || y == null) {

@@ -22,8 +22,12 @@ function hostChildren(fiber, out) {
   return out;
 }
 
+// A measure whose callback never comes would hang the whole dump: it resolves as 'hung' so the snapshot still gets written and the diff shows the node.
+const HUNG = 'hung';
+const withDeadline = promise => Promise.race([promise, new Promise(resolve => realSetTimeout(() => resolve(HUNG), 5000))]);
+
 function frameOf(node) {
-  return new Promise(resolve => {
+  return withDeadline(new Promise(resolve => {
     const state = node.stateNode;
     const target = state?.measureInWindow != null ? state : state?.canonical?.publicInstance;
     if (target?.measureInWindow == null) {
@@ -31,7 +35,7 @@ function frameOf(node) {
       return;
     }
     target.measureInWindow((x, y, width, height) => resolve([x, y, width, height].map(v => Math.round(v * 100) / 100)));
-  });
+  }));
 }
 
 // What the app's JS reads of a node: measure, getBoundingClientRect (null where a value is not finite).
@@ -42,7 +46,7 @@ function measuresOf(node) {
     return Promise.resolve(null);
   }
   const round = v => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
-  return new Promise(resolve => {
+  return withDeadline(new Promise(resolve => {
     target.measure((x, y, width, height, pageX, pageY) => {
       let rect = null;
       try {
@@ -51,7 +55,7 @@ function measuresOf(node) {
       } catch {}
       resolve({measure: [x, y, width, height, pageX, pageY].map(round), rect});
     });
-  });
+  }));
 }
 
 function wrapHandlers(fiber, path) {
@@ -89,7 +93,9 @@ async function describe(fiber, path) {
   wrapHandlers(fiber, path);
   node.frame = await frameOf(fiber);
   const measured = await measuresOf(fiber);
-  if (measured != null) {
+  if (measured === HUNG) {
+    node.measure = HUNG;
+  } else if (measured != null) {
     node.measure = measured.measure;
     node.rect = measured.rect;
   }
