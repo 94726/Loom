@@ -15,6 +15,8 @@ if (!['android', 'ios'].includes(platform) || !['stock', 'loom'].includes(flavor
   console.error('usage: run-upstream-flows.mjs <android|ios> <stock|loom> <out dir> [serial|udid]');
   process.exit(2);
 }
+import {launchSmoke} from './launch-smoke.mjs';
+await launchSmoke(platform, flavor, serial);
 const appId = `com.loom.rntester.${flavor}`;
 const scheme = flavor === 'stock' ? 'rntester-legacy' : 'rntester';
 const work = path.join(outDir, `${flavor}-flows`);

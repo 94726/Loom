@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {launchSmoke} from './launch-smoke.mjs';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [platform, flavor, outDir, device = platform === 'android' ? 'emulator-5554' : 'booted'] = process.argv.slice(2);
@@ -29,6 +30,7 @@ const open = url => (platform === 'android' ? adb('shell', 'am', 'start', '-a', 
 const iosRemote = () => path.join(xcrun('get_app_container', serial, pkg, 'data').trim(), 'Documents/oracle');
 const isAlive = () => (platform === 'android' ? adb('shell', 'pidof', pkg).trim() !== '' : xcrun('spawn', serial, 'launchctl', 'list').includes(pkg));
 
+await launchSmoke(platform, flavor, serial);
 fs.mkdirSync(outDir, {recursive: true});
 const logFile = path.join(outDir, `${flavor}.log`);
 const snapshots = path.join(outDir, `${flavor}-snapshots`);

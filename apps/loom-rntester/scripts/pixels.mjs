@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync, spawn} from 'node:child_process';
+import {launchSmoke} from './launch-smoke.mjs';
 
 const full = process.argv.includes('--full') || process.env.FULL === '1';
 const [mode, platform, ...rest] = process.argv.slice(2).filter(a => a !== '--full');
@@ -63,6 +64,7 @@ if (mode === 'screens') {
   fs.mkdirSync(outDir, {recursive: true});
   d.prepare();
   d.appearance(appearance === 'dark');
+  await launchSmoke(platform, flavor, serial);
   d.launch();
   d.clearSnapshots();
   await sleep(9000);
