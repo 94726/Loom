@@ -35,6 +35,12 @@ class AnimatedRows extends React.Component {
 
 export function TouchableCases() {
   const noop = () => {};
+  // The parent renders again after the first frames, as the examples' containers do: a block's clone props must survive an update.
+  const [tick, setTick] = React.useState(0);
+  React.useEffect(() => {
+    const id = setTimeout(() => setTick(1), 800);
+    return () => clearTimeout(id);
+  }, []);
   return (
     <View style={{position: 'absolute', top: 100, left: 0, width: 300, backgroundColor: 'white'}}>
       <TouchableWithoutFeedback onPress={noop}>
@@ -48,7 +54,7 @@ export function TouchableCases() {
       <View focusable={false} accessible accessibilityState={{busy: undefined}}>
         {body('state')}
       </View>
-      <AnimatedRows />
+      <AnimatedRows tick={tick} />
     </View>
   );
 }
