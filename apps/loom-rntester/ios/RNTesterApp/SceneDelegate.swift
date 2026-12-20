@@ -80,6 +80,7 @@ class SceneDelegate: RNTesterFactoryDelegate, UIWindowSceneDelegate {
 /// <scheme>://probe/dump/<label>: the mounted native views, logged in numbered chunks for scripts/oracle-diff.mjs.
 enum NativeProbe {
   private static var sequence = 0
+  private static let session = String(Int.random(in: 100000...999999), radix: 36)
 
   static func handle(_ url: URL, in window: UIWindow?) {
     guard url.host == "probe" else { return }
@@ -123,7 +124,7 @@ enum NativeProbe {
     let count = (characters.count + 399) / 400
     for index in 0..<count {
       let chunk = String(characters[index * 400..<min(characters.count, (index + 1) * 400)])
-      NSLog("[oracle native%d %d/%d] %@", sequence, index + 1, count, chunk)
+      NSLog("[oracle native%@_%d %d/%d] %@", session, sequence, index + 1, count, chunk)
       Thread.sleep(forTimeInterval: 0.008)
     }
   }

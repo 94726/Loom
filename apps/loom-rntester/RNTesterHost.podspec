@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.public_header_files = "ios/RNTesterHost/*.h", "upstream/NativeExampleViews/*.h"
   s.requires_arc = true
   s.module_name = "RNTesterHost"
-  s.pod_target_xcconfig = {"CLANG_CXX_LANGUAGE_STANDARD" => rct_cxx_language_standard(), "DEFINES_MODULE" => "YES"}
+  s.pod_target_xcconfig = {"CLANG_CXX_LANGUAGE_STANDARD" => rct_cxx_language_standard(), "DEFINES_MODULE" => "YES", "HEADER_SEARCH_PATHS" => "\"${PODS_ROOT}/Headers/Public/React-RCTAppDelegate\" \"${PODS_ROOT}/Headers/Private/React-RCTAppDelegate\""}
   install_modules_dependencies(s)
   s.dependency "React-RCTAppDelegate"
   s.dependency "NativeCxxModuleExample"

@@ -47,6 +47,8 @@ class MainActivity : ReactActivity() {
     best?.let { it.scrollBy(0, it.height - (48 * resources.displayMetrics.density).toInt()) }
   }
 
+  private val session = java.lang.Long.toString(System.nanoTime() % 1679616L, 36)
+
   private fun dumpViews(label: String) {
     val root = window.decorView.findViewById<View>(android.R.id.content)
     val snapshot = JSONObject().put("label", label).put("platform", "android").put("app", packageName).put("views", describe(root, "0", 0.0, 0.0))
@@ -54,7 +56,7 @@ class MainActivity : ReactActivity() {
     val id = ++sequence
     val count = (text.length + 2999) / 3000
     for (i in 0 until count) {
-      Log.i("RNTOracle", "[oracle native$id ${i + 1}/$count] " + text.substring(i * 3000, minOf(text.length, (i + 1) * 3000)))
+      Log.i("RNTOracle", "[oracle native${session}_$id ${i + 1}/$count] " + text.substring(i * 3000, minOf(text.length, (i + 1) * 3000)))
     }
   }
 

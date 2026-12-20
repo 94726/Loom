@@ -16,16 +16,24 @@ if (!['record', 'diff'].includes(mode) || !platform || !log) {
 }
 
 function snapshotsOf(file) {
-  const chunks = new Map();
+  const finished = [];
+  const open = new Map();
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     const match = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)$/.exec(line);
     if (match == null) continue;
-    const entry = chunks.get(match[1]) ?? {count: +match[3], parts: new Map()};
+    let entry = open.get(match[1]);
+    // The same id twice: an app restart reused it, so the earlier snapshot is done (complete or not).
+    if (entry != null && (entry.parts.has(+match[2]) || entry.count !== +match[3])) {
+      finished.push(entry);
+      entry = undefined;
+    }
+    entry ??= {count: +match[3], parts: new Map()};
     entry.parts.set(+match[2], match[4].replaceAll('\\134', '\\'));
-    chunks.set(match[1], entry);
+    open.set(match[1], entry);
   }
+  finished.push(...open.values());
   const byLabel = {};
-  for (const {count, parts} of chunks.values()) {
+  for (const {count, parts} of finished) {
     if (parts.size !== count) {
       console.error(`incomplete snapshot: ${parts.size}/${count} chunks`);
       process.exitCode = 3;

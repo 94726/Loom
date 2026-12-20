@@ -89,12 +89,14 @@ async function describe(fiber, path) {
 
 // logcat cuts a line at ~4 KB: a snapshot goes out in numbered chunks that scripts/oracle-diff.mjs reassembles.
 let sequence = 0;
+// Distinguishes this app process's snapshots from those of an earlier process in the same log.
+const session = Math.random().toString(36).slice(2, 6);
 // os_log truncates a message at ~1 KB.
 const chunkSize = Platform.OS === 'ios' ? 400 : 3000;
 // Paced: a burst of lines makes logcat drop some of them.
 async function emit(snapshot) {
   const text = JSON.stringify(snapshot);
-  const id = ++sequence;
+  const id = session + ++sequence;
   const count = Math.ceil(text.length / chunkSize);
   for (let i = 0; i < count; i++) {
     console.log(`[oracle ${id} ${i + 1}/${count}] ` + text.slice(i * chunkSize, (i + 1) * chunkSize));
@@ -112,6 +114,10 @@ export async function dumpSemanticTree(label) {
   }
   const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice()};
   await emit(snapshot);
+  // Each snapshot covers what happened since the previous one.
+  eventLog.length = 0;
+  eventCounts.clear();
+  textLines.length = 0;
   return snapshot;
 }
 
