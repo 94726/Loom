@@ -124,7 +124,7 @@ enum NativeProbe {
     let count = (characters.count + 399) / 400
     for index in 0..<count {
       let chunk = String(characters[index * 400..<min(characters.count, (index + 1) * 400)])
-      NSLog("[oracle native%@_%d %d/%d] %@", session, sequence, index + 1, count, chunk)
+      NSLog("[oracle native%@_%d %d/%d] %@~", session, sequence, index + 1, count, chunk)
       Thread.sleep(forTimeInterval: 0.008)
     }
   }

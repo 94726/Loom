@@ -19,7 +19,7 @@ function snapshotsOf(file) {
   const finished = [];
   const open = new Map();
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const match = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)$/.exec(line);
+    const match = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)~$/.exec(line);
     if (match == null) continue;
     let entry = open.get(match[1]);
     // The same id twice: an app restart reused it, so the earlier snapshot is done (complete or not).
