@@ -86,7 +86,7 @@ built in, the per-platform defaults are: `parallelText` on for iOS and desktop h
 
 - **`parallelText`**: Measure the paragraphs of a large commit on several cores before the real layout pass. On a desktop host it also needs `LoomPlatformTraits::parallelFor`.
 - **`inlineCommits`**: Compute every commit on the submitting thread when the worker is idle, not only small ones. Needs `computeAhead` to be useful.
-- **`asyncMeasure`**: Deliver `measure`, `measureInWindow` and `measureLayout` callbacks after pending commits apply, instead of making JavaScript wait. Breaks libraries that rely on `measure` answering synchronously, as Fabric does.
+- **`asyncMeasure`**: Deliver `measure`, `measureInWindow` and `measureLayout` callbacks after pending commits apply, instead of making JavaScript wait. It applies only where `measure` would otherwise wait for the UI thread (JavaScript on the main thread, or `computeAhead` off); with JavaScript on its own thread and `computeAhead`, `measure` always answers from the computed layout, synchronously, as Fabric does. Breaks libraries that rely on `measure` answering synchronously.
 
 ## Snapshot tuning
 
