@@ -131,7 +131,14 @@ export async function emit(snapshot) {
 // Loom's worker queues (absent under Fabric): a commit that never applies shows as queued/ready work that does not drain.
 const workerState = () => globalThis.nativeFabricUIManager?.loomWorkerState?.() ?? null;
 
+// A dump of a tree Loom has not finished computing is a different state, not a different tree: wait for the worker to drain.
+const settled = state => state == null || (!state.running && state.queued === 0 && state.ready === 0);
+async function waitForWorker() {
+  for (let i = 0; i < 100 && !settled(workerState()); i++) await new Promise(resolve => realSetTimeout(resolve, 200));
+}
+
 export async function dumpSemanticTree(label) {
+  await waitForWorker();
   const workerBefore = workerState();
   const trees = [];
   for (const root of fiberRoots) {
