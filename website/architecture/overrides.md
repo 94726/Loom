@@ -35,7 +35,7 @@ override of `react-native/Libraries/Components/View/View.js`.
 Loom keeps its Yoga nodes and their layout caches across commits, where Fabric clones each node for every commit and
 so starts from empty caches. Two overridden Yoga files carry that difference: `config/Config.h` adds a live-tree flag
 that only Loom's own configs set, and `algorithm/CalculateLayout.cpp` reuses what an earlier pass measured only for
-the exact same request. Any other Yoga user in the process keeps upstream behaviour.
+the exact same request. A live tree also rounds every node to the pixel grid from its unrounded layout, as the layout Fabric computes for a node it clones, and rounds again only what moved or was laid out. Any other Yoga user in the process keeps upstream behaviour.
 
 ## Building the tree an app runs
 
