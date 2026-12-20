@@ -1,8 +1,13 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: helpers/open.yml
-    env: {MODULE: LegacyViewManagerInterop, READY: 'Legacy'}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/LegacyViewManagerInterop
+- waitForAnimationToEnd:
+    timeout: 3000
   optional: true
 - takeScreenshot: legacy-interop
-- openLink: rntester://probe/dump/legacy-interop
+- openLink: ${SCHEME}://probe/dump/legacy-interop

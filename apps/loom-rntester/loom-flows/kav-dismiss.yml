@@ -1,12 +1,17 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: helpers/open.yml
-    env: {MODULE: KeyboardAvoidingViewExample, READY: 'Keyboard Avoiding View with different behaviors'}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/KeyboardAvoidingViewExample
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: 'Keyboard Avoiding View with different behaviors'
 - tapOn:
     point: 50%,70%
 - takeScreenshot: kav-open
 - hideKeyboard
 - takeScreenshot: kav-dismissed
-- openLink: rntester://probe/dump/kav-dismissed
+- openLink: ${SCHEME}://probe/dump/kav-dismissed

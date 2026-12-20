@@ -24,7 +24,6 @@ function snapshotsOf(file) {
       const value = JSON.parse(line.slice(at + 9));
       const entry = (byLabel[value.label] ??= {});
       if (value.trees) Object.assign(entry, value);
-      if (value.textLayout) entry.textLayout = value.textLayout;
     } catch {}
   }
   return byLabel;

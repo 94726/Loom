@@ -8,6 +8,7 @@ const HOST_TAG = 5;
 const TEXT_TAG = 6;
 const eventCounts = new Map();
 const eventLog = [];
+const textLines = [];
 let order = 0;
 
 function hostChildren(fiber, out) {
@@ -45,6 +46,9 @@ function wrapHandlers(fiber, path) {
         const key = path + ':' + name;
         eventCounts.set(key, (eventCounts.get(key) ?? 0) + 1);
         eventLog.push({order: order++, type: name, target: path});
+        if (name === 'onTextLayout' && args[0]?.nativeEvent?.lines != null) {
+          textLines.push(...args[0].nativeEvent.lines.map(l => ({path, text: l.text, x: l.x, y: l.y, width: l.width, height: l.height, ascender: l.ascender, descender: l.descender, capHeight: l.capHeight, xHeight: l.xHeight})));
+        }
         return handler(...args);
       };
       wrapped.__probe = true;
@@ -91,20 +95,15 @@ export async function dumpSemanticTree(label) {
       trees.push(await describe(tops[i], String(i)));
     }
   }
-  const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}};
+  const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice()};
   console.log('[oracle] ' + JSON.stringify(snapshot));
   return snapshot;
 }
 
-// onTextLayout lines are part of the snapshot: Text under test reports them through the normal prop.
-export function recordTextLayout(label, event) {
-  console.log('[oracle] ' + JSON.stringify({label, textLayout: event.nativeEvent.lines.map(l => ({text: l.text, x: l.x, y: l.y, width: l.width, height: l.height, ascender: l.ascender, descender: l.descender, capHeight: l.capHeight, xHeight: l.xHeight}))}));
-}
-
-// rntester://probe/dump/<label> dumps the visible tree; rntester://example/<module>/<example> is RNTester's own.
+// <scheme>://probe/dump/<label> dumps the visible tree; rntester://example/<module>/<example> is RNTester's own.
 export function installProbe() {
   const handle = url => {
-    const match = /^rntester:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
+    const match = /^rntester(?:-legacy)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
     if (match != null) {
       setTimeout(() => dumpSemanticTree(match[1] || 'dump'), 500);
     }

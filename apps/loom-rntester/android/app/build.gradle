@@ -24,6 +24,8 @@ android {
         if (project.hasProperty("rntesterFlavor")) {
             applicationIdSuffix ".${project.property("rntesterFlavor")}"
         }
+        // Both flavors stay installed: each owns one of the schemes RNTester accepts, so a deep link opens one app.
+        manifestPlaceholders = [linkScheme: project.findProperty("rntesterFlavor") == "stock" ? "rntester-legacy" : "rntester"]
         externalNativeBuild {
             cmake {
                 cppFlags "-Wno-error=deprecated-declarations"

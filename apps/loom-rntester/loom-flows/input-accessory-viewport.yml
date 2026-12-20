@@ -1,9 +1,14 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: helpers/open.yml
-    env: {MODULE: InputAccessoryViewExample, READY: 'Simple view with sticky input'}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/InputAccessoryViewExample
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     point: 50%,50%
 - takeScreenshot: input-accessory
-- openLink: rntester://probe/dump/input-accessory
+- openLink: ${SCHEME}://probe/dump/input-accessory

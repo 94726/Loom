@@ -1,7 +1,12 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: helpers/open.yml
-    env: {MODULE: TextInputExample, READY: 'Multiline'}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/TextInputExample
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: prefilled
-- openLink: rntester://probe/dump/prefilled
+- openLink: ${SCHEME}://probe/dump/prefilled

@@ -1,7 +1,12 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: helpers/open.yml
-    env: {MODULE: TextExample, READY: 'Text'}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/TextExample
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: header-title
-- openLink: rntester://probe/dump/header-title
+- openLink: ${SCHEME}://probe/dump/header-title

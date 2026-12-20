@@ -3,5 +3,5 @@ const stock = process.env.LOOM_RNTESTER_STOCK === '1';
 
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
-  plugins: stock ? [] : [['react-native-loom/babel', {fold: true, signals: true, listBind: false, paint: false}]],
+  plugins: stock ? [] : [['react-native-loom/babel', {fold: true, signals: true}]],
 };

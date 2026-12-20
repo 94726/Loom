@@ -1,7 +1,12 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    file: helpers/open.yml
-    env: {MODULE: ScrollViewExample, READY: 'Content Inset Adjustment Behavior'}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/ScrollViewExample
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: scroll-content-safe-area
-- openLink: rntester://probe/dump/scroll-content-safe-area
+- openLink: ${SCHEME}://probe/dump/scroll-content-safe-area
