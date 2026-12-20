@@ -4,20 +4,24 @@
 //   node scripts/pixels.mjs screens  <android|ios> <stock|loom> <light|dark> <out dir> [serial|udid]   capture
 //   node scripts/pixels.mjs diff     <android|ios> <light|dark> <stock A dir> <stock B dir> <loom dir>   compare + report
 // Captures are <out dir>/<screen>/<page>.png; the screen list comes from the app's probe://screens dump.
+// The default pass is the reduced one: light mode shows each screen's first viewport only, dark mode only the screens of
+// dark-screens.json (colour and appearance dependent ones). `--full` (or FULL=1) captures every viewport of every screen
+// in either appearance, for the end-to-end sign-off. Loom flows' end states are compared by `diff` too: see run-flows-ios.sh.
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync, spawn} from 'node:child_process';
 
-const [mode, platform, ...rest] = process.argv.slice(2);
+const full = process.argv.includes('--full') || process.env.FULL === '1';
+const [mode, platform, ...rest] = process.argv.slice(2).filter(a => a !== '--full');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const reports = process.env.LOOM_ORACLE_REPORTS ?? '/Volumes/Data/loom-oracle-reports';
-const maxPages = 14;
+const maxPages = full ? 14 : 1;
 const safe = name => name.replace(/[^A-Za-z0-9._-]+/g, '_');
 
 function chunksOf(file, label) {
   const chunks = new Map();
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const m = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)$/.exec(line);
+    const m = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)~$/.exec(line);
     if (m == null) continue;
     const entry = chunks.get(m[1]) ?? {count: +m[3], parts: new Map()};
     entry.parts.set(+m[2], m[4].replaceAll('\\134', '\\'));
@@ -85,8 +89,10 @@ if (mode === 'screens') {
   }
   fs.writeFileSync(path.join(outDir, 'screens.json'), JSON.stringify(screens, null, 1));
   const only = process.env.ONLY?.split(',');
+  const darkOnly = appearance === 'dark' && !full ? JSON.parse(fs.readFileSync(new URL('../dark-screens.json', import.meta.url), 'utf8')) : null;
   for (const screen of screens) {
     if (only != null && !only.some(o => screen.id.startsWith(o))) continue;
+    if (darkOnly != null && !darkOnly.some(o => screen.id === o || screen.id.startsWith(o + '__'))) continue;
     const dir = path.join(outDir, safe(screen.id));
     fs.mkdirSync(dir, {recursive: true});
     try {

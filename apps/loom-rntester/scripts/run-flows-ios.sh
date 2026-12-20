@@ -17,7 +17,11 @@ for flavor in stock loom; do
     (xcrun simctl spawn $udid log stream --style compact --predicate 'eventMessage contains "[oracle"' > $log 2>&1 &)
     sleep 2
     timeout 400 maestro --device $udid test -e APP_ID=$app -e SCHEME=$scheme $f > $out/$(basename $n)-$flavor.maestro 2>&1
-    echo "$flavor $n maestro=$?"
+    status=$?
+    # The flow's end state, laid out for `pixels.mjs diff` (shots/<flavor>/<flow>/0.png).
+    shot=$out/shots/$flavor/$(echo $n | tr / _)
+    mkdir -p "$shot"; xcrun simctl io $udid screenshot --type=png "$shot/0.png" >/dev/null 2>&1
+    echo "$flavor $n maestro=$status"
     sleep 2; pkill -f "log stream"
     if [ $flavor = stock ]; then node scripts/oracle-diff.mjs record ios $log; else node scripts/oracle-diff.mjs diff ios $log | head -4; fi
   done
