@@ -174,10 +174,8 @@ if (mode === 'record') {
   }
   console.log(`recorded ${Object.keys(snapshots).length} stock snapshots for ${platform}`);
 } else {
-  const stockCount = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).length : 0;
-  const loomCount = Object.keys(snapshots).length;
-  if (loomCount === 0 || loomCount !== stockCount || process.exitCode === 3) {
-    console.error(`oracle diff compared nothing reliable: ${loomCount} loom snapshots, ${stockCount} stock baselines${process.exitCode === 3 ? ', incomplete snapshots in the log' : ''}`);
+  if (Object.keys(snapshots).length === 0 || process.exitCode === 3) {
+    console.error(`oracle diff compared nothing reliable: no loom snapshots${process.exitCode === 3 ? ' (incomplete snapshots in the log)' : ''}`);
     process.exit(4);
   }
   const rows = [];
@@ -195,8 +193,11 @@ if (mode === 'record') {
     .map(r => `<h2>${esc(r.label)}: ${r.problems.length === 0 ? 'identical' : r.problems.length + ' differences'}</h2><ul>${r.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`)
     .join('')}`;
   fs.writeFileSync(path.join(reports, 'latest.html'), html);
+  // Snapshots are matched by name: a stock baseline Loom never produced (every one of them under a full run) is reported apart.
+  const stockOnly = process.env.ONLY || !fs.existsSync(dir) ? [] : fs.readdirSync(dir).filter(f => f.endsWith('.json') && !(f.slice(0, -5) in snapshots)).map(f => f.slice(0, -5));
   const bad = rows.filter(r => r.problems.length > 0);
   console.log(`${rows.length - bad.length}/${rows.length} snapshots identical; report ${path.join(reports, 'latest.html')}`);
   for (const r of bad) console.log(`  ${r.label}: ${r.problems.slice(0, 3).join(' | ')}`);
-  process.exit(bad.length === 0 ? 0 : 1);
+  if (stockOnly.length > 0) console.log(`  unmatched: ${stockOnly.length} stock baselines without a Loom snapshot: ${stockOnly.join(', ')}`);
+  process.exit(bad.length === 0 && stockOnly.length === 0 ? 0 : 1);
 }
