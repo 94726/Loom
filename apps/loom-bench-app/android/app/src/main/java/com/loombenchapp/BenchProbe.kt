@@ -379,7 +379,11 @@ object BenchProbe {
     val rt = Runtime.getRuntime()
     line(
         "mem label=$label pssKb=${info.totalPss} nativeKb=${Debug.getNativeHeapAllocatedSize() / 1024} " +
-            "javaKb=${(rt.totalMemory() - rt.freeMemory()) / 1024} t=${since()}")
+            "javaKb=${(rt.totalMemory() - rt.freeMemory()) / 1024} " +
+            "pssJavaKb=${info.getMemoryStat("summary.java-heap")} pssNativeKb=${info.getMemoryStat("summary.native-heap")} " +
+            "pssCodeKb=${info.getMemoryStat("summary.code")} pssStackKb=${info.getMemoryStat("summary.stack")} " +
+            "pssGraphicsKb=${info.getMemoryStat("summary.graphics")} pssOtherKb=${info.getMemoryStat("summary.private-other")} " +
+            "pssSystemKb=${info.getMemoryStat("summary.system")} t=${since()}")
   }
 
   /** What one window saw of the list's blank area (viewport pixels no visible, opaque row covers). */

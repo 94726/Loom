@@ -118,7 +118,7 @@ function buildMetrics(parsed, extra = {}) {
       for (const k of ['samples', 'blankFrames', 'maxPx', 'px_frames', 'meanPct']) add(`blank.${n}.${k}`, Number(e[k]));
       if (Number(e.samples) > 0) add(`blank.${n}.blankFramePct`, (Number(e.blankFrames) / Number(e.samples)) * 100);
     } else if (e.kind === 'mem') {
-      for (const k of ['pssKb', 'nativeKb', 'javaKb', 'footprintKb', 'heapKb']) if (e[k] !== undefined) add(`mem.${stepName(e.label)}.${k}`, Number(e[k]));
+      for (const k of ['pssKb', 'nativeKb', 'javaKb', 'footprintKb', 'heapKb', 'pssJavaKb', 'pssNativeKb', 'pssCodeKb', 'pssStackKb', 'pssGraphicsKb', 'pssOtherKb', 'pssSystemKb']) if (e[k] !== undefined) add(`mem.${stepName(e.label)}.${k}`, Number(e[k]));
     }
   }
   for (const p of parsed.progress) if (p.step) add(`js.${stepName(p.step)}.ms`, p.ms);
