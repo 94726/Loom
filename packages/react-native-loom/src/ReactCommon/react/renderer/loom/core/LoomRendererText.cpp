@@ -266,9 +266,9 @@ void LoomRenderer::appendTextContent(
 void LoomRenderer::buildTextContent(Node& root) {
   auto textAttributes =
       *attributesFor(root, TextAttributes::defaultTextAttributes());
-  textAttributes.layoutDirection =
-      isRTL_ ? LayoutDirection::RightToLeft : LayoutDirection::LeftToRight;
   auto& text = root.ensureText();
+  const bool rtl = text.resolvedDirection >= 0 ? text.resolvedDirection == 1 : isRTL_;
+  textAttributes.layoutDirection = rtl ? LayoutDirection::RightToLeft : LayoutDirection::LeftToRight;
   if (*text.textAttributes != textAttributes) {
     text.textAttributes = internTextAttributes(textAttributes);
   }
@@ -663,6 +663,16 @@ YGSize LoomRenderer::measureText(
     maximumSize.height = height;
   } else if (heightMode == YGMeasureModeAtMost) {
     maximumSize.height = height;
+  }
+
+  // The paragraph's own direction (a `direction` style on it or an ancestor) is part of its text, as in Fabric.
+  if (const auto resolved = static_cast<int8_t>(YGNodeLayoutGetDirection(yogaNode) == YGDirectionRTL ? 1 : 0);
+      node->text && node->textRoot && node->text->resolvedDirection != resolved) {
+    const bool changes = node->text->resolvedDirection >= 0 || resolved != (owner->isRTL_ ? 1 : 0);
+    node->text->resolvedDirection = resolved;
+    if (changes) {
+      owner->buildTextContent(*node);
+    }
   }
 
   // The inline views have to be sized before the paragraph measures: their placeholders' sizes are part of the
