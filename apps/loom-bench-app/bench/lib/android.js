@@ -2,6 +2,8 @@
 // Android device adapter: store-like install, cold launch, log collection and the native input
 // driver. Every adb call has a deadline (wireless adb can stall forever).
 const {execFileSync} = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -137,6 +139,22 @@ class AndroidDevice {
 
   crashLog(session) {
     return (this.trySh(`logcat -b crash -d -v raw -t 30`) || '').slice(0, 600);
+  }
+
+  /** A case that stopped making progress: what the app and the device show, kept so a repeat names its cause. */
+  captureHang(session, dir) {
+    fs.mkdirSync(dir, {recursive: true});
+    const pid = session.pid;
+    const keep = (name, text) => fs.writeFileSync(path.join(dir, name), text ?? '(unavailable)');
+    keep('logcat.txt', this.trySh(`logcat -d -v threadtime --pid=${pid} -t 3000`));
+    keep('activity-top.txt', this.trySh('dumpsys activity top'));
+    keep('threads.txt', this.trySh(`ps -T -o TID,NAME,S,WCHAN:24 -p ${pid}`));
+    keep('meminfo.txt', this.trySh(`dumpsys meminfo ${pid}`));
+    keep('views.xml', this.trySh('uiautomator dump /dev/tty'));
+    try {
+      this.trySh('screencap -p /sdcard/hang.png');
+      this.adb(60_000, 'pull', '/sdcard/hang.png', path.join(dir, 'screen.png'));
+    } catch {}
   }
 
   stop(session) {

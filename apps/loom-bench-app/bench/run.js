@@ -188,6 +188,11 @@ async function runCase(dev, args, variant, c, ctx) {
       }
       if (Date.now() > deadline) {
         invalid = `timed out after ${args.timeout}s (screen never reached its ready condition?)`;
+        if (dev.captureHang) {
+          const dir = path.join(OUT_DIR, 'hangs', `${Date.now()}-${variant}-${c.suite}${c.screen ? '-' + c.screen : ''}`);
+          dev.captureHang(session, dir);
+          invalid += ` [captured in ${dir}]`;
+        }
         break;
       }
       await new Promise(r => setTimeout(r, 250));
