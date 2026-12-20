@@ -1,6 +1,6 @@
 // hiddenheavy: forty panels of twenty-five views each, one visible; the visible one changes sixty times. Logs how long
 // the swaps take from the first setState to the last commit.
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Text, View} from 'react-native';
 import {Screen, useScreenReady} from '../components/common';
 import {log} from '../bench/probe';
@@ -32,14 +32,16 @@ export function HiddenHeavyScreen() {
     }, 2500);
     return () => clearTimeout(id);
   }, []);
-  useLayoutEffect(() => {
+  // Each swap follows the previous commit from a timer: nested updates from layout effects are capped at fifty.
+  useEffect(() => {
     if (start.current === 0) return;
     swaps.current += 1;
-    if (swaps.current < SWAPS) {
-      setActive((swaps.current * 7 + 1) % PANELS);
-    } else {
+    if (swaps.current >= SWAPS) {
       log(`[bench] hiddenheavy ${JSON.stringify({swaps: swaps.current, ms: Date.now() - start.current})}`);
+      return;
     }
+    const id = setTimeout(() => setActive((swaps.current * 7 + 1) % PANELS), 0);
+    return () => clearTimeout(id);
   }, [active]);
   return (
     <Screen>
