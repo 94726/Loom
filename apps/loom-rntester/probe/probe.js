@@ -166,6 +166,18 @@ async function waitForWorker() {
   for (let i = 0; i < 100 && !settled(workerState()); i++) await new Promise(resolve => realSetTimeout(resolve, 200));
 }
 
+// What one `measureInWindow` costs the caller: the round trip from the call to its callback, over the tree's first host nodes.
+async function measureCost(nodes) {
+  const times = [];
+  for (let i = 0; i < 20 && nodes.length > 0; i++) {
+    const start = Date.now();
+    await frameOf(nodes[i % nodes.length]);
+    times.push(Date.now() - start);
+  }
+  times.sort((a, b) => a - b);
+  return times.length === 0 ? null : {median: times[times.length >> 1], p95: times[Math.floor(times.length * 0.95)], max: times[times.length - 1], n: times.length};
+}
+
 export async function dumpSemanticTree(label) {
   await waitForWorker();
   const workerBefore = workerState();
@@ -176,7 +188,10 @@ export async function dumpSemanticTree(label) {
       trees.push(await describe(tops[i], String(i)));
     }
   }
-  const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice(), loom: {before: workerBefore, after: workerState()}};
+  const hosts = [];
+  for (const root of fiberRoots) hosts.push(...hostChildren(root.current, []));
+  const measureMs = await measureCost(hosts);
+  const snapshot = {label, platform: Platform.OS, measureMs, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice(), loom: {before: workerBefore, after: workerState()}};
   await emit(snapshot);
   // Each snapshot covers what happened since the previous one.
   eventLog.length = 0;
