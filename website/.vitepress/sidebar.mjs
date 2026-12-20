@@ -120,7 +120,8 @@ export const sidebar = {
       text: 'Compatibility',
       items: [
         {text: 'Supported libraries', link: '/docs/compatibility/libraries'},
-        {text: 'What is not supported', link: '/docs/compatibility/unsupported'},
+        {text: 'Fabric parity', link: '/docs/compatibility/parity'},
+        {text: 'Loom extras', link: '/docs/compatibility/extras'},
       ],
     },
     {
