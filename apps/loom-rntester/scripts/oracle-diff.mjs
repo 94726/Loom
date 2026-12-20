@@ -107,30 +107,32 @@ function compare(stock, loom) {
   for (const [key, node] of b) {
     if (!a.has(key)) problems.push(`${key} ${node.type}: extra under Loom`);
   }
-  // What JS reads of each node: frame (measureInWindow), measure and getBoundingClientRect.
-  const jsNodes = (snapshot) => {
-    const out = new Map();
-    const walk = (node) => {
-      out.set(node.path, node);
-      (node.children ?? []).forEach(walk);
-    };
-    (snapshot.trees ?? []).forEach(walk);
-    return out;
-  };
-  const js = jsNodes(stock);
-  const jl = jsNodes(loom);
-  for (const [path, node] of js) {
-    const other = jl.get(path);
-    if (other == null) continue;
+  // What JS reads of each node: frame (measureInWindow), measure and getBoundingClientRect. A folded region has no fibers
+  // under Loom (its views are checked by the native comparison above), so the two fiber trees are walked together and a
+  // subtree is compared only where both have the same type and child count.
+  const compareReads = (node, other) => {
     for (const field of ['frame', 'measure', 'rect']) {
       const x = node[field];
       const y = other[field];
       if (x == null || y == null) {
-        if (JSON.stringify(x ?? null) !== JSON.stringify(y ?? null)) problems.push(`js ${path} ${node.type}: ${field} ${JSON.stringify(x)} vs ${JSON.stringify(y)}`);
+        if (JSON.stringify(x ?? null) !== JSON.stringify(y ?? null)) problems.push(`js ${node.path} ${node.type}: ${field} ${JSON.stringify(x)} vs ${JSON.stringify(y)}`);
       } else if (x.length !== y.length || x.some((v, i) => v === null || y[i] === null ? v !== y[i] : Math.abs(v - y[i]) > tolerance)) {
-        problems.push(`js ${path} ${node.type}: ${field} [${x}] vs [${y}]`);
+        problems.push(`js ${node.path} ${node.type}: ${field} [${x}] vs [${y}]`);
       }
     }
+    const a = node.children ?? [];
+    const b = other.children ?? [];
+    if (a.length !== b.length) return;
+    a.forEach((child, i) => {
+      if (child.type === b[i].type) compareReads(child, b[i]);
+    });
+  };
+  const stockTrees = stock.trees ?? [];
+  const loomTrees = loom.trees ?? [];
+  if (stockTrees.length === loomTrees.length) {
+    stockTrees.forEach((tree, i) => {
+      if (tree.type === loomTrees[i].type) compareReads(tree, loomTrees[i]);
+    });
   }
   if (JSON.stringify(stock.events?.counts) !== JSON.stringify(loom.events?.counts)) {
     problems.push(`event counts ${JSON.stringify(stock.events?.counts)} vs ${JSON.stringify(loom.events?.counts)}`);
