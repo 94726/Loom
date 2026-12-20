@@ -1893,6 +1893,12 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomTemplateProps.h",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomCommitReader.cpp",
       "area": "js-renderer",
       "layer": "core"
