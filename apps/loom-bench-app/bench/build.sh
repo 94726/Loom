@@ -20,7 +20,9 @@ mkdir -p "$OUT"
 (cd "$APP" && npx loom materialize --force >/dev/null)
 cd "$APP/android"
 ARCH=${ARCH:-arm64-v8a}
-COMMON="-PreactNativeArchitectures=$ARCH --console=plain $GRADLE_EXTRA"
+COMMON=("-PreactNativeArchitectures=$ARCH" --console=plain $GRADLE_EXTRA)
+# GRADLE_JVMARGS overrides the daemon JVM arguments for this build (e.g. a larger Metaspace) without touching gradle.properties.
+[ -n "${GRADLE_JVMARGS:-}" ] && COMMON+=("-Dorg.gradle.jvmargs=$GRADLE_JVMARGS")
 for variant in ${@:-stock js on}; do
   {
     start=$(date +%s)
@@ -29,9 +31,9 @@ for variant in ${@:-stock js on}; do
     rm -rf app/build/generated/assets/react app/build/generated/res/react \
       app/build/generated/sourcemaps/react app/build/intermediates/sourcemaps/react
     case $variant in
-      stock) env LOOM_BENCH_STOCK=1 ./gradlew :app:assembleRelease -PbenchVariant=stock $COMMON ;;
-      js) ./gradlew :app:assembleRelease -PbenchVariant=js -Ploom.js=background -Ploom.renderer=true -Ploom.compileFromSource=true $COMMON ;;
-      on) ./gradlew :app:assembleRelease -PbenchVariant=on -Ploom.js=main -Ploom.renderer=true -Ploom.compileFromSource=true $COMMON ;;
+      stock) env LOOM_BENCH_STOCK=1 ./gradlew :app:assembleRelease -PbenchVariant=stock "${COMMON[@]}" ;;
+      js) ./gradlew :app:assembleRelease -PbenchVariant=js -Ploom.js=background -Ploom.renderer=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
+      on) ./gradlew :app:assembleRelease -PbenchVariant=on -Ploom.js=main -Ploom.renderer=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
       *) echo "unknown variant $variant" >&2; exit 1 ;;
     esac
     cp app/build/outputs/apk/release/app-release.apk "$OUT/app-$variant.apk"
