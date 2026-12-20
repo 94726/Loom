@@ -73,6 +73,7 @@ import {AnimLoomApiScreen, AnimTextScreen} from '../screens/animLoomApi';
 import {InputFormatScreen, InputFormatSignalScreen, InputFormatMultilineScreen, InputFormatSignalMultilineScreen, InputUpperSingleScreen, InputUpperMultilineScreen, InputUpperStateSingleScreen, InputUpperStateMultilineScreen, InputUpperNativeSingleScreen, InputUpperNativeMultilineScreen, InputTypingScreen, InputTypingLargeScreen, InputGrowScreen, PressableThemeScreen, KavScreen, SafeAreaScreen} from '../screens/inputFormat';
 import {FeatTransitionScreen, FeatWhenScreen, FeatMeasureScreen, FeatActivityScreen, FeatPerfScreen} from '../screens/features';
 import {FeatTextChurnScreen, FeatSpringScreen, FeatScreenSnapshotScreen, FeatVtFlashScreen, FeatVtLegendScreen, FeatViewTransitionScreen, FeatEnvChatScreen, FeatEnvFormScreen, FeatEnvScreen, FeatSourcesHeaderScreen, FeatSourcesKbScreen, FeatSourcesPanScreen, FeatSourcesStickyScreen, FeatSourceHorizontalScreen, FeatPrerenderScreen, FeatPrerenderOpenScreen, FeatStatesScreen, FeatSourcesScreen, FeatStickyListScreen, FeatCountersScreen, FeatFlashReverseScreen, FeatPreloadNavScreen, FeatPreloadNavTargetScreen, FeatValuesFeedScreen, FeatListScrollSourceScreen, FeatReaRowScreen, FeatInvertedScreen} from '../screens/features3';
+import {PressableListScreen} from '../screens/pressableList';
 import {TrackCostScreen} from '../screens/trackcost';
 import {LongList} from '../screens/longlist';
 import {LLBenchChat, LLBenchFeed} from '../screens/llbench';
@@ -318,6 +319,7 @@ const PROFILE_SCREENS: [string, () => React.ComponentType<any>][] = [
   ['rea-layout', () => ReaLayoutScreen],
   ['layout-anim', () => LayoutAnimScreen],
   ['trackcost', () => TrackCostScreen],
+  ['pressable-list', () => PressableListScreen],
   ['ll-feed', () => LLBenchFeed],
   ['ll-chat', () => LLBenchChat],
   ['ll-state-feed', () => LLStateFeed],
