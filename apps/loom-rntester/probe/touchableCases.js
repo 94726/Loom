@@ -1,7 +1,8 @@
 // Touchable wrappers around a View with static children, side by side: the native dump of each shows whether the wrapper
 // keeps its view. Rendered over the app by `<scheme>://probe/touchable`.
 import * as React from 'react';
-import {Animated, Pressable, StyleSheet, Text, TouchableWithoutFeedback, View} from 'react-native';
+import RNTesterBlock from '../upstream/js/components/RNTesterBlock';
+import {Animated, ScrollView, Pressable, StyleSheet, Text, TouchableWithoutFeedback, View} from 'react-native';
 
 const body = label => [
   <View key="a">
@@ -60,6 +61,11 @@ export function TouchableCases() {
       </View>
       <AnimatedRows tick={tick} />
       {require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}
+      <RNTesterBlock title="in block">{require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}</RNTesterBlock>
+      <ScrollView style={{height: 200}}>{require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}</ScrollView>
+      <View style={{borderWidth: 1, marginHorizontal: 20}}>
+        <View style={{marginHorizontal: 20, marginVertical: 10}}>{require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}</View>
+      </View>
     </View>
   );
 }
