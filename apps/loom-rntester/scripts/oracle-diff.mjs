@@ -16,14 +16,22 @@ if (!['record', 'diff'].includes(mode) || !platform || !log) {
 }
 
 function snapshotsOf(file) {
-  const byLabel = {};
+  const chunks = new Map();
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const at = line.indexOf('[oracle] ');
-    if (at < 0) continue;
+    const match = /\[oracle (\w+) (\d+)\/(\d+)\] (.*)$/.exec(line);
+    if (match == null) continue;
+    const entry = chunks.get(match[1]) ?? {count: +match[3], parts: new Map()};
+    entry.parts.set(+match[2], match[4]);
+    chunks.set(match[1], entry);
+  }
+  const byLabel = {};
+  for (const {count, parts} of chunks.values()) {
+    if (parts.size !== count) continue;
+    const text = Array.from({length: count}, (_, i) => parts.get(i + 1)).join('');
     try {
-      const value = JSON.parse(line.slice(at + 9));
+      const value = JSON.parse(text);
       const entry = (byLabel[value.label] ??= {});
-      if (value.trees) Object.assign(entry, value);
+      Object.assign(entry, value);
     } catch {}
   }
   return byLabel;
@@ -41,8 +49,8 @@ const close = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - 
 
 function compare(stock, loom) {
   const problems = [];
-  const a = flatten(stock.trees);
-  const b = flatten(loom.trees);
+  const a = flatten(stock.views ? [stock.views] : []);
+  const b = flatten(loom.views ? [loom.views] : []);
   for (const [key, node] of a) {
     const other = b.get(key);
     if (other == null) {

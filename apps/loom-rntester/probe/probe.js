@@ -87,6 +87,17 @@ async function describe(fiber, path) {
   return node;
 }
 
+// logcat cuts a line at ~4 KB: a snapshot goes out in numbered chunks that scripts/oracle-diff.mjs reassembles.
+let sequence = 0;
+function emit(snapshot) {
+  const text = JSON.stringify(snapshot);
+  const id = ++sequence;
+  const count = Math.ceil(text.length / 3000);
+  for (let i = 0; i < count; i++) {
+    console.log(`[oracle ${id} ${i + 1}/${count}] ` + text.slice(i * 3000, (i + 1) * 3000));
+  }
+}
+
 export async function dumpSemanticTree(label) {
   const trees = [];
   for (const root of fiberRoots) {
@@ -96,7 +107,7 @@ export async function dumpSemanticTree(label) {
     }
   }
   const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice()};
-  console.log('[oracle] ' + JSON.stringify(snapshot));
+  emit(snapshot);
   return snapshot;
 }
 

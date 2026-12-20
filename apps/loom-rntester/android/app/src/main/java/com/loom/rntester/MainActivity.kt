@@ -1,12 +1,80 @@
 package com.loom.rntester
 
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : ReactActivity() {
+  private var sequence = 0
+
   override fun getMainComponentName(): String = "RNTesterApp"
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName)
+
+  // <scheme>://probe/dump/<label>: the mounted native views, logged in numbered chunks for scripts/oracle-diff.mjs.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    val uri = intent.data ?: return
+    if (uri.host == "probe" && uri.pathSegments.firstOrNull() == "dump") {
+      val label = uri.pathSegments.getOrNull(1) ?: "dump"
+      Handler(Looper.getMainLooper()).postDelayed({ dumpViews(label) }, 700)
+    }
+  }
+
+  private fun dumpViews(label: String) {
+    val root = window.decorView.findViewById<View>(android.R.id.content)
+    val snapshot = JSONObject().put("label", label).put("platform", "android").put("app", packageName).put("views", describe(root, "0"))
+    val text = snapshot.toString()
+    val id = ++sequence
+    val count = (text.length + 2999) / 3000
+    for (i in 0 until count) {
+      Log.i("RNTOracle", "[oracle native$id ${i + 1}/$count] " + text.substring(i * 3000, minOf(text.length, (i + 1) * 3000)))
+    }
+  }
+
+  private fun describe(view: View, path: String): JSONObject {
+    val density = resources.displayMetrics.density
+    val location = IntArray(2)
+    view.getLocationInWindow(location)
+    fun dp(px: Int) = Math.round(px / density * 100.0) / 100.0
+    val node = JSONObject()
+        .put("path", path)
+        .put("type", view.javaClass.simpleName)
+        .put("frame", JSONArray(listOf(dp(location[0]), dp(location[1]), dp(view.width), dp(view.height))))
+    if (view is TextView) {
+      node.put("text", view.text.toString())
+    } else if (view.javaClass.simpleName == "PreparedLayoutTextView") {
+      // The paragraph view keeps its text in a prepared layout, internal to React Native.
+      try {
+        val prepared = view.javaClass.getMethod("getPreparedLayout").invoke(view)
+        val layout = prepared?.javaClass?.getMethod("getLayout")?.invoke(prepared) as? android.text.Layout
+        if (layout != null) node.put("text", layout.text.toString()).put("lines", layout.lineCount)
+      } catch (_: Throwable) {}
+    }
+    view.contentDescription?.let { node.put("label", it.toString()) }
+    (view.getTag(com.facebook.react.R.id.react_test_id) as? String)?.let { node.put("testID", it) }
+    if (view.alpha != 1f) node.put("alpha", view.alpha.toDouble())
+    if (view.visibility != View.VISIBLE) node.put("visibility", view.visibility)
+    if (view is ViewGroup) {
+      val children = JSONArray()
+      for (i in 0 until view.childCount) {
+        val child = view.getChildAt(i)
+        // Loom's zero-size insets probe is not part of the React view tree.
+        if (child.javaClass.simpleName.isEmpty() && child.width == 0 && child.height == 0) continue
+        children.put(describe(child, "$path/${children.length()}"))
+      }
+      node.put("children", children)
+    }
+    return node
+  }
 }
