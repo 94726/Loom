@@ -1,6 +1,7 @@
 // Versioned docs. website/ is the docs of the unreleased Loom ("next"). Each release is an entry in versions.json
 // (its values: the React Native minor, the React version it requires, the Expo SDK or null) and, only for a page whose
-// text differs, a file in versioned/<version>/<same path>. A version's site is website/ with those files laid over it.
+// text differs, a file in versioned/<version>/<same path>. A release's optional `without` lists the pages (paths under
+// website/) that did not exist in it: they are left out of its site and its sidebar. A version's site is website/ with those files laid over it.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -55,6 +56,14 @@ export function dropExpoItems(sidebar) {
   return Object.fromEntries(Object.entries(sidebar).map(([k, v]) => [k, walk(v)]));
 }
 
+// Drops the sidebar items that link to pages a version does not have (`without` in versions.json).
+export function dropPages(sidebar, without = []) {
+  const links = new Set(without.map(p => '/' + p.replace(/\.md$/, '')));
+  const walk = items =>
+    items.filter(i => !(i.link && links.has(i.link))).map(i => (i.items ? {...i, items: walk(i.items)} : i));
+  return Object.fromEntries(Object.entries(sidebar).map(([k, v]) => [k, walk(v)]));
+}
+
 // Lays versioned/<version>/ over a copy of website/ in outDir and resolves the version's tokens in every page; the build reads outDir.
 export function compose(data, version, outDir) {
   fs.rmSync(outDir, {recursive: true, force: true});
@@ -63,6 +72,7 @@ export function compose(data, version, outDir) {
   const over = path.join(root, 'versioned', version);
   if (fs.existsSync(over)) fs.cpSync(over, outDir, {recursive: true});
   const values = valuesOf(data, version);
+  for (const p of values.without ?? []) fs.rmSync(path.join(outDir, p), {force: true});
   if (!values.expo) for (const p of EXPO_ONLY) fs.rmSync(path.join(outDir, p), {force: true});
   const walk = dir => {
     for (const e of fs.readdirSync(dir, {withFileTypes: true})) {

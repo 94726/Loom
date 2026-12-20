@@ -2,7 +2,7 @@ import path from 'node:path';
 import {defineConfig} from 'vitepress';
 import {sourceLinks} from './sourceLinks.mts';
 import {sidebar as nextSidebar} from './sidebar.mjs';
-import {dropExpoItems, loadVersions, root, transform, valuesOf, versionPath} from './versions.mjs';
+import {dropExpoItems, dropPages, loadVersions, root, transform, valuesOf, versionPath} from './versions.mjs';
 
 // Served from https://streetwriters.github.io/<repository>/ on GitHub Pages (docs.yml sets the base from the repository name); `/` for local dev and preview.
 const siteBase = process.env.LOOM_DOCS_BASE ?? '/';
@@ -26,7 +26,7 @@ const switcher = process.env.LOOM_DOCS_VERSION
 const home = values.expo
   ? {install: 'npx expo install react-native-loom', alt: 'Or <code>npx loom setup</code> in a bare app.', run: 'npx expo run:android'}
   : {install: 'npm install react-native-loom', alt: 'Then <code>npx loom setup</code>.', run: 'npx react-native run-android'};
-const sidebar = values.expo ? nextSidebar : dropExpoItems(nextSidebar);
+const sidebar = dropPages(values.expo ? nextSidebar : dropExpoItems(nextSidebar), values.without);
 
 export default defineConfig({
   base,

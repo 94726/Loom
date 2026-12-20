@@ -1,4 +1,5 @@
 // Adds a release to versions.json and copies nothing: node scripts/add-version.mjs <minor> --rnfull <x.y.z> --react <x.y> --reconciler <x.y.z> [--expo <sdk>] [--latest]
+// A page the release lacks is listed in its versions.json `without` (paths under website/), which leaves it out of that release's site and sidebar.
 // Without --expo the version has no Expo support, and its docs leave Expo out.
 import fs from 'node:fs';
 import path from 'node:path';
