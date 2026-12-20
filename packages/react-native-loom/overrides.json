@@ -442,12 +442,6 @@
     },
     {
       "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomUnsupported.js",
-      "area": "js-renderer",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
       "file": "Libraries/Renderer/loom/LoomReactVersion.js",
       "area": "js-renderer",
       "layer": "core"
@@ -559,6 +553,12 @@
     },
     {
       "type": "platform",
+      "file": "Libraries/Renderer/loom/LoomUnsupported.js",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "Libraries/Renderer/loom/LoomUnused.js",
       "area": "js-renderer",
       "layer": "core"
@@ -634,7 +634,7 @@
       "type": "platform",
       "file": "Package.swift",
       "area": "build",
-      "layer": "ios"
+      "layer": "core"
     },
     {
       "type": "patch",
@@ -868,6 +868,13 @@
       "area": "build",
       "layer": "android",
       "baseHash": "859e905d1ab4b176daa8a822b2c9d0ddb22d0e70c149cf8aa4c575d92b6665b1"
+    },
+    {
+      "type": "patch",
+      "file": "ReactAndroid/hermes-engine/build.gradle.kts",
+      "area": "build",
+      "baseHash": "32ba39c6aafa30875dd93621f0f4562ab930a5b5d7cf3bfab24d8fefa664b27b",
+      "layer": "android"
     },
     {
       "type": "patch",
@@ -1418,6 +1425,13 @@
       "area": "delegate-plumbing",
       "layer": "android",
       "baseHash": "58ef9f990aab700e33c18cb6e20a878fc24ad9e2ed488608644494dd76a06b99"
+    },
+    {
+      "type": "patch",
+      "file": "ReactAndroid/src/main/jni/react/runtime/hermes/jni/JHermesInstance.cpp",
+      "area": "startup",
+      "layer": "android",
+      "baseHash": "512ce19fca62765f7a42eb5e03e3e20a691ed02c0fc7757c00335b7cf9c97599"
     },
     {
       "type": "patch",
@@ -2662,6 +2676,48 @@
     },
     {
       "type": "patch",
+      "file": "ReactCommon/yoga/yoga/algorithm/Cache.cpp",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "175ae2dc551b72f720852d809b8b0bb64792f146f8a55c9f18a530e145583795"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/algorithm/CalculateLayout.cpp",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "f53feeb83ffe938e8e822baf01e1048d68ae6ffa2bd0958127e78e5fd09864db"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/algorithm/PixelGrid.cpp",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "0659684354b1359d4835e1821a7da2892e4e607bceeb3a63a25d028340a671b2"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/algorithm/PixelGrid.h",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "3e6ec112d3bbb1ac5a2812bf6d71e1e9fb84c0880ffa675ce74a8976d4c81d1e"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/config/Config.h",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "6bfb2c1c64c2b520f7df73e1265f6643c03701898f2bededd82cc1866be684b0"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/node/LayoutResults.h",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "27ba8c9efaf7c5cdf7d875f956cf6bd1aa1ea3dfb061ac88ad6adc9cc0e70e8e"
+    },
+    {
+      "type": "patch",
       "file": "scripts/cocoapods/rncore.rb",
       "area": "build",
       "layer": "ios",
@@ -2804,6 +2860,20 @@
     },
     {
       "type": "patch",
+      "file": "sdks/hermes-engine/utils/build-apple-framework.sh",
+      "area": "build",
+      "baseHash": "dd9aff8235b05b60d0eb8b98df5d241789d9d50fd6c9e443c98e02358312950e",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "sdks/hermes-engine/utils/build-hermes-xcode.sh",
+      "area": "build",
+      "baseHash": "09bd37375aca9d3a77b9c8e2aea864d597509659be9e8eba01731fba7f9d87cd",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
       "file": "src/private/animated/createAnimatedPropsHook.js",
       "area": "animation",
       "layer": "core",
@@ -2850,48 +2920,6 @@
       "area": "types",
       "baseHash": "cadc9a5ae7a88836de871811abe97f5b47902b18a35272443eaf52d058b5ca96",
       "layer": "core"
-    },
-    {
-      "type": "patch",
-      "file": "ReactCommon/yoga/yoga/algorithm/CalculateLayout.cpp",
-      "area": "renderer-core",
-      "layer": "core",
-      "baseHash": "f53feeb83ffe938e8e822baf01e1048d68ae6ffa2bd0958127e78e5fd09864db"
-    },
-    {
-      "type": "patch",
-      "file": "ReactCommon/yoga/yoga/config/Config.h",
-      "area": "renderer-core",
-      "layer": "core",
-      "baseHash": "6bfb2c1c64c2b520f7df73e1265f6643c03701898f2bededd82cc1866be684b0"
-    },
-    {
-      "type": "patch",
-      "file": "ReactCommon/yoga/yoga/node/LayoutResults.h",
-      "area": "renderer-core",
-      "layer": "core",
-      "baseHash": "27ba8c9efaf7c5cdf7d875f956cf6bd1aa1ea3dfb061ac88ad6adc9cc0e70e8e"
-    },
-    {
-      "type": "patch",
-      "file": "ReactCommon/yoga/yoga/algorithm/PixelGrid.h",
-      "area": "renderer-core",
-      "layer": "core",
-      "baseHash": "3e6ec112d3bbb1ac5a2812bf6d71e1e9fb84c0880ffa675ce74a8976d4c81d1e"
-    },
-    {
-      "type": "patch",
-      "file": "ReactCommon/yoga/yoga/algorithm/PixelGrid.cpp",
-      "area": "renderer-core",
-      "layer": "core",
-      "baseHash": "0659684354b1359d4835e1821a7da2892e4e607bceeb3a63a25d028340a671b2"
-    },
-    {
-      "type": "patch",
-      "file": "ReactCommon/yoga/yoga/algorithm/Cache.cpp",
-      "area": "renderer-core",
-      "layer": "core",
-      "baseHash": "175ae2dc551b72f720852d809b8b0bb64792f146f8a55c9f18a530e145583795"
     }
   ]
 }
