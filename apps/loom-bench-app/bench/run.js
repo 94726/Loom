@@ -147,7 +147,8 @@ async function runCase(dev, args, variant, c, ctx) {
   await server.reset(args.port, args.network);
   const request = {...c, suite: c.suite.startsWith('tti') ? 'tti' : c.suite, allVariants: [...new Set(args.variants.map(buildOf))], jsRenderer: JS_RENDERER_ARMS[variant]?.jsRenderer, fold: JS_RENDERER_ARMS[variant]?.fold === true, listArm: JS_RENDERER_ARMS[variant]?.listArm, snapshot: JS_RENDERER_ARMS[variant]?.snapshot === true};
   const session = dev.launch(buildOf(variant), request, {port: args.port, network: args.network, host: args.host, timeoutSec: args.timeout});
-  const deadline = Date.now() + args.timeout * 1000;
+  // The timeout is the time without progress: a case of many host-driven steps (one adb process per typed key) runs for minutes.
+  let deadline = Date.now() + args.timeout * 1000;
   const handled = new Set();
   let parsed = parseLines([]);
   let invalid = null;
@@ -170,6 +171,7 @@ async function runCase(dev, args, variant, c, ctx) {
       for (const need of parsed.needs) {
         if (handled.has(need.id)) continue;
         handled.add(need.id);
+        deadline = Date.now() + args.timeout * 1000;
         try {
           dev.perform(need);
         } catch (e) {
