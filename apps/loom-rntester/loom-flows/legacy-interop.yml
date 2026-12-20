@@ -8,6 +8,5 @@ appId: ${APP_ID}
 - openLink: ${SCHEME}://example/LegacyViewManagerInterop
 - waitForAnimationToEnd:
     timeout: 3000
-  optional: true
 - takeScreenshot: legacy-interop
 - openLink: ${SCHEME}://probe/dump/legacy-interop

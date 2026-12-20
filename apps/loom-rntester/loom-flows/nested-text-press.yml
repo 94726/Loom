@@ -8,7 +8,8 @@ appId: ${APP_ID}
 - openLink: ${SCHEME}://example/PressableExample
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: 'Text with highlight'
-  optional: true
+- tapOn:
+    text: '.*with highlight'
+    optional: true
 - takeScreenshot: nested-text-press
 - openLink: ${SCHEME}://probe/dump/nested-text-press
