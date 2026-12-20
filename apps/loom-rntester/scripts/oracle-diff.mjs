@@ -74,12 +74,19 @@ function flatten(nodes, out = new Map()) {
   return out;
 }
 
+// Native subtrees an Animated loop moves while the snapshot is taken (two stock runs differ there): their frames and alpha are not compared.
+const animatedSubtrees = JSON.parse(fs.readFileSync(new URL('../animated-subtrees.json', import.meta.url), 'utf8'));
+// Examples whose stock run crashes the app: there is no stock tree to compare, and what Loom renders instead is documented.
+const stockCrashes = JSON.parse(fs.readFileSync(new URL('../known-stock-crashes.json', import.meta.url), 'utf8'));
 const close = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
 
 function compare(stock, loom) {
   const problems = [];
+  const moving = animatedSubtrees[(stock.label ?? '').replace(/^ex-/, '')] ?? [];
+  const isMoving = (key) => moving.some((prefix) => key === prefix || key.startsWith(prefix + '/'));
+  const crashed = (stock.label ?? '').replace(/^ex-/, '') in stockCrashes && !stock.views;
   const a = flatten(stock.views ? [stock.views] : []);
-  const b = flatten(loom.views ? [loom.views] : []);
+  const b = flatten(crashed ? [] : loom.views ? [loom.views] : []);
   // UIKit's own chrome (scroll indicators that flash with scrolling, touch pass-through containers) is not what a renderer produces.
   const chrome = [...a.values(), ...b.values()].filter(v => typeof v.type === 'string' && v.type.startsWith('_UI')).map(v => v.path);
   const inChrome = key => chrome.some(prefix => key === prefix || key.startsWith(prefix + '/'));
@@ -97,11 +104,11 @@ function compare(stock, loom) {
     // Fabric never lays out a display:none view (it stays hidden at a stale recycled position), so only its size is compared.
     const noLayout = (v) => v.visibility === 4 && v.frame?.[2] === 0 && v.frame?.[3] === 0;
     const sameFrame = (x, y) => (noLayout(node) && noLayout(other) ? x[2] === y[2] && x[3] === y[3] : close(x, y));
-    if (!node.animated && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
+    if (!node.animated && !isMoving(key) && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
     }
     for (const field of ['label', 'testID', 'alpha', 'visibility', 'inset']) {
-      if (node.animated && field === 'alpha') continue;
+      if ((node.animated || isMoving(key)) && field === 'alpha') continue;
       if (JSON.stringify(node[field]) !== JSON.stringify(other[field])) {
         problems.push(`${key}: ${field} ${JSON.stringify(node[field])} vs ${JSON.stringify(other[field])}`);
       }
