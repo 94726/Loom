@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    file: helpers/open.yml
+    env: {MODULE: InputAccessoryViewExample, READY: 'Simple view with sticky input'}
+- tapOn:
+    point: 50%,50%
+- takeScreenshot: input-accessory
+- openLink: rntester://probe/dump/input-accessory

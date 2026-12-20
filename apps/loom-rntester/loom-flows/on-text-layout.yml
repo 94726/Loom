@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    file: helpers/open.yml
+    env: {MODULE: TextExample, READY: 'numberOfLines with onTextLayout'}
+- scrollUntilVisible:
+    element: 'numberOfLines with onTextLayout'
+- takeScreenshot: ontextlayout
+- openLink: rntester://probe/dump/ontextlayout

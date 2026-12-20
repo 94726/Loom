@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    file: helpers/open.yml
+    env: {MODULE: LegacyViewManagerInterop, READY: 'Legacy'}
+  optional: true
+- takeScreenshot: legacy-interop
+- openLink: rntester://probe/dump/legacy-interop

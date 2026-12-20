@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// Compares Oracle Probe snapshots of the Loom flavor with cached Stock baselines.
+//   node scripts/oracle-diff.mjs record <platform> <log>   store the stock snapshots in the baseline cache
+//   node scripts/oracle-diff.mjs diff <platform> <log>     diff the loom snapshots against the baselines
+// <log> is a captured console log (adb logcat or the simulator log) holding `[oracle] {json}` lines.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const baselines = process.env.LOOM_ORACLE_BASELINES ?? '/Volumes/Data/loom-oracle-baselines';
+const reports = process.env.LOOM_ORACLE_REPORTS ?? '/Volumes/Data/loom-oracle-reports';
+const tolerance = 0.5;
+const [mode, platform, log] = process.argv.slice(2);
+if (!['record', 'diff'].includes(mode) || !platform || !log) {
+  console.error('usage: oracle-diff.mjs record|diff <platform> <log>');
+  process.exit(2);
+}
+
+function snapshotsOf(file) {
+  const byLabel = {};
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const at = line.indexOf('[oracle] ');
+    if (at < 0) continue;
+    try {
+      const value = JSON.parse(line.slice(at + 9));
+      const entry = (byLabel[value.label] ??= {});
+      if (value.trees) Object.assign(entry, value);
+      if (value.textLayout) entry.textLayout = value.textLayout;
+    } catch {}
+  }
+  return byLabel;
+}
+
+function flatten(nodes, out = new Map()) {
+  for (const node of nodes ?? []) {
+    out.set(node.path, node);
+    flatten(node.children, out);
+  }
+  return out;
+}
+
+const close = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
+
+function compare(stock, loom) {
+  const problems = [];
+  const a = flatten(stock.trees);
+  const b = flatten(loom.trees);
+  for (const [key, node] of a) {
+    const other = b.get(key);
+    if (other == null) {
+      problems.push(`${key} ${node.type}: missing under Loom`);
+      continue;
+    }
+    if (node.type !== other.type && node.text === undefined) {
+      problems.push(`${key}: type ${node.type} vs ${other.type}`);
+    }
+    if (node.text !== other.text) problems.push(`${key}: text ${JSON.stringify(node.text)} vs ${JSON.stringify(other.text)}`);
+    if (node.frame && other.frame && !close(node.frame, other.frame)) {
+      problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
+    }
+    if (JSON.stringify(node.props) !== JSON.stringify(other.props)) problems.push(`${key} ${node.type}: props differ`);
+    if (JSON.stringify(node.handlers) !== JSON.stringify(other.handlers)) problems.push(`${key} ${node.type}: handlers differ`);
+  }
+  for (const [key, node] of b) {
+    if (!a.has(key)) problems.push(`${key} ${node.type}: extra under Loom`);
+  }
+  if (JSON.stringify(stock.events?.counts) !== JSON.stringify(loom.events?.counts)) {
+    problems.push(`event counts ${JSON.stringify(stock.events?.counts)} vs ${JSON.stringify(loom.events?.counts)}`);
+  }
+  const lines = (s) => s.textLayout ?? [];
+  const x = lines(stock);
+  const y = lines(loom);
+  if (x.length !== y.length) problems.push(`onTextLayout: ${x.length} lines vs ${y.length}`);
+  x.forEach((line, i) => {
+    const other = y[i];
+    if (other == null) return;
+    if (line.text !== other.text) problems.push(`onTextLayout line ${i}: text differs`);
+    for (const k of ['x', 'y', 'width', 'height', 'ascender', 'descender', 'capHeight', 'xHeight']) {
+      if (Math.abs((line[k] ?? 0) - (other[k] ?? 0)) > tolerance) problems.push(`onTextLayout line ${i} ${k}: ${line[k]} vs ${other[k]}`);
+    }
+  });
+  return problems;
+}
+
+const snapshots = snapshotsOf(log);
+const dir = path.join(baselines, platform);
+if (mode === 'record') {
+  fs.mkdirSync(dir, {recursive: true});
+  for (const [label, snapshot] of Object.entries(snapshots)) {
+    fs.writeFileSync(path.join(dir, label + '.json'), JSON.stringify(snapshot));
+  }
+  console.log(`recorded ${Object.keys(snapshots).length} stock snapshots for ${platform}`);
+} else {
+  const rows = [];
+  for (const [label, loom] of Object.entries(snapshots)) {
+    const file = path.join(dir, label + '.json');
+    if (!fs.existsSync(file)) {
+      rows.push({label, problems: ['no stock baseline']});
+      continue;
+    }
+    rows.push({label, problems: compare(JSON.parse(fs.readFileSync(file, 'utf8')), loom)});
+  }
+  fs.mkdirSync(reports, {recursive: true});
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const html = `<!doctype html><meta charset=utf-8><title>Loom oracle diff</title><body style="font:14px system-ui;margin:24px"><h1>Loom oracle diff (${esc(platform)})</h1>${rows
+    .map(r => `<h2>${esc(r.label)}: ${r.problems.length === 0 ? 'identical' : r.problems.length + ' differences'}</h2><ul>${r.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`)
+    .join('')}`;
+  fs.writeFileSync(path.join(reports, 'latest.html'), html);
+  const bad = rows.filter(r => r.problems.length > 0);
+  console.log(`${rows.length - bad.length}/${rows.length} snapshots identical; report ${path.join(reports, 'latest.html')}`);
+  for (const r of bad) console.log(`  ${r.label}: ${r.problems.slice(0, 3).join(' | ')}`);
+  process.exit(bad.length === 0 ? 0 : 1);
+}
