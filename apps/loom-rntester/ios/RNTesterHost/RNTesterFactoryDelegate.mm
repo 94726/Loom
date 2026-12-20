@@ -3,10 +3,19 @@
 #import "FlexibleSizeExampleView.h"
 #import "UpdatePropertiesExampleView.h"
 
+#import <React/RCTConstants.h>
 #import <ReactCommon/RCTTurboModuleManager.h>
 #import <NativeCxxModuleExample/NativeCxxModuleExample.h>
 
 @implementation RNTesterFactoryDelegate
+
+// W3C pointer events are off by default, as in an app that has not opted in; the pointer flow launches with `-loomW3CPointerEvents YES`.
++ (void)initialize
+{
+  if ([[NSUserDefaults standardUserDefaults] boolForKey:@"loomW3CPointerEvents"]) {
+    RCTSetDispatchW3CPointerEvents(YES);
+  }
+}
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const std::string &)name
                                                       jsInvoker:(std::shared_ptr<facebook::react::CallInvoker>)jsInvoker

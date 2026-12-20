@@ -186,6 +186,11 @@ export function installProbe() {
       globalThis.__showFlexBasisRepro?.();
       return;
     }
+    const pointer = /^rntester(?:-legacy)?:\/\/probe\/pointer\/(.+)$/.exec(url ?? '');
+    if (pointer != null) {
+      globalThis.__showPointerExample?.(pointer[1]);
+      return;
+    }
     const match = /^rntester(?:-legacy)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
     if (match != null) {
       setTimeout(() => dumpSemanticTree(match[1] || 'dump'), 500);
