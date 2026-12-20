@@ -34,6 +34,26 @@ function frameOf(node) {
   });
 }
 
+// What the app's JS reads of a node: measure, getBoundingClientRect (null where a value is not finite).
+function measuresOf(node) {
+  const state = node.stateNode;
+  const target = state?.measure != null ? state : state?.canonical?.publicInstance;
+  if (target?.measure == null) {
+    return Promise.resolve(null);
+  }
+  const round = v => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+  return new Promise(resolve => {
+    target.measure((x, y, width, height, pageX, pageY) => {
+      let rect = null;
+      try {
+        const r = target.getBoundingClientRect?.();
+        rect = r == null ? null : [r.x, r.y, r.width, r.height].map(round);
+      } catch {}
+      resolve({measure: [x, y, width, height, pageX, pageY].map(round), rect});
+    });
+  });
+}
+
 function wrapHandlers(fiber, path) {
   const props = fiber.memoizedProps;
   if (props == null || typeof props !== 'object') {
@@ -68,6 +88,11 @@ async function describe(fiber, path) {
   }
   wrapHandlers(fiber, path);
   node.frame = await frameOf(fiber);
+  const measured = await measuresOf(fiber);
+  if (measured != null) {
+    node.measure = measured.measure;
+    node.rect = measured.rect;
+  }
   node.props = {};
   for (const key of KEY_PROPS) {
     if (props[key] !== undefined) {

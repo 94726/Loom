@@ -90,6 +90,31 @@ function compare(stock, loom) {
   for (const [key, node] of b) {
     if (!a.has(key)) problems.push(`${key} ${node.type}: extra under Loom`);
   }
+  // What JS reads of each node: frame (measureInWindow), measure and getBoundingClientRect.
+  const jsNodes = (snapshot) => {
+    const out = new Map();
+    const walk = (node) => {
+      out.set(node.path, node);
+      (node.children ?? []).forEach(walk);
+    };
+    (snapshot.trees ?? []).forEach(walk);
+    return out;
+  };
+  const js = jsNodes(stock);
+  const jl = jsNodes(loom);
+  for (const [path, node] of js) {
+    const other = jl.get(path);
+    if (other == null) continue;
+    for (const field of ['frame', 'measure', 'rect']) {
+      const x = node[field];
+      const y = other[field];
+      if (x == null || y == null) {
+        if (JSON.stringify(x ?? null) !== JSON.stringify(y ?? null)) problems.push(`js ${path} ${node.type}: ${field} ${JSON.stringify(x)} vs ${JSON.stringify(y)}`);
+      } else if (x.length !== y.length || x.some((v, i) => v === null || y[i] === null ? v !== y[i] : Math.abs(v - y[i]) > tolerance)) {
+        problems.push(`js ${path} ${node.type}: ${field} [${x}] vs [${y}]`);
+      }
+    }
+  }
   if (JSON.stringify(stock.events?.counts) !== JSON.stringify(loom.events?.counts)) {
     problems.push(`event counts ${JSON.stringify(stock.events?.counts)} vs ${JSON.stringify(loom.events?.counts)}`);
   }
