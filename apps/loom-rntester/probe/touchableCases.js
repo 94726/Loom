@@ -13,7 +13,11 @@ const body = label => [
 ];
 
 const rows = StyleSheet.create({row: {padding: 10, zIndex: 1}, block: {width: 50, height: 50, backgroundColor: 'blue'}});
-const Label = ({children}) => <Text>{children}</Text>;
+const Label = ({children}) => (
+  <View>
+    <Text>{children}</Text>
+  </View>
+);
 
 // The shape of NativeAnimationsExample's Tester: a touchable around a View of labels and animated rows.
 class AnimatedRows extends React.Component {
