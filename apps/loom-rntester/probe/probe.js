@@ -128,7 +128,11 @@ export async function emit(snapshot) {
   }
 }
 
+// Loom's worker queues (absent under Fabric): a commit that never applies shows as queued/ready work that does not drain.
+const workerState = () => globalThis.nativeFabricUIManager?.loomWorkerState?.() ?? null;
+
 export async function dumpSemanticTree(label) {
+  const workerBefore = workerState();
   const trees = [];
   for (const root of fiberRoots) {
     const tops = hostChildren(root.current, []);
@@ -136,7 +140,7 @@ export async function dumpSemanticTree(label) {
       trees.push(await describe(tops[i], String(i)));
     }
   }
-  const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice()};
+  const snapshot = {label, platform: Platform.OS, trees, events: {log: eventLog.slice(), counts: Object.fromEntries(eventCounts)}, textLayout: textLines.slice(), loom: {before: workerBefore, after: workerState()}};
   await emit(snapshot);
   // Each snapshot covers what happened since the previous one.
   eventLog.length = 0;
