@@ -23,8 +23,11 @@ copy(path.join(source, 'visual-tests'), 'visual-tests');
 for (const name of ['ReportFullyDrawnView', 'NativeModuleExample', 'NativeComponentExample', 'NativeCxxModuleExample', 'RNTesterTabsIOS']) {
   copy(path.join(source, name), name);
 }
+copy(path.join(source, 'android/app/src/main/java/com/facebook/react/uiapp/component'), 'android/component');
+copy(path.join(source, 'RNTester/NativeExampleViews'), 'NativeExampleViews');
 copy(path.join(source, '../react-native-test-library/common'), 'test-library/common');
 copy(path.join(source, '../react-native-test-library/apple'), 'test-library/apple');
+fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({name: 'rn-tester-upstream', version: found, description: 'RNTester upstream sources'}, null, 2) + '\n');
 const excluded = JSON.parse(fs.readFileSync(path.join(app, 'excluded-examples.json'), 'utf8'));
 const examples = fs.readdirSync(path.join(out, 'js/examples')).filter(name => fs.statSync(path.join(out, 'js/examples', name)).isDirectory());
 console.log(`synced ${examples.length} examples (${Object.keys(excluded).length} excluded) from rn-tester ${found}`);

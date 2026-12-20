@@ -29,7 +29,21 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags "-Wno-error=deprecated-declarations"
+                arguments "-DLOOM_RNTESTER_UPSTREAM=${rootDir}/../upstream"
             }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path "src/main/jni/CMakeLists.txt"
+        }
+    }
+    sourceSets {
+        main {
+            java.srcDirs += ["../../upstream/android"]
+            java.srcDirs += [(System.getenv("LOOM_RNTESTER_STOCK") == "1"
+                ? "../../node_modules/react-native"
+                : "../../node_modules/.loom/react-native") + "/ReactCommon/react/nativemodule/samples/platform/android"]
         }
     }
     signingConfigs {

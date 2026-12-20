@@ -17,7 +17,9 @@
     "react": "19.3.0",
     "react-native": "0.89.1",
     "react-native-loom": "file:../../packages/react-native-loom",
-    "rxjs": "npm:@react-native-community/rxjs@6.5.4-custom"
+    "rxjs": "npm:@react-native-community/rxjs@6.5.4-custom",
+    "react-native-test-library-apple": "file:upstream/test-library/apple",
+    "react-native-test-library-common": "file:upstream/test-library/common"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -25,9 +27,34 @@
     "@react-native-community/cli": "21.0.0-alpha.1",
     "@react-native/babel-preset": "0.89.1",
     "@react-native/community-cli-plugin": "0.89.1",
-    "@react-native/metro-config": "0.89.1"
+    "@react-native/metro-config": "0.89.1",
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0"
   },
   "engines": {
     "node": ">= 22.11.0"
+  },
+  "codegenConfig": {
+    "name": "AppSpecs",
+    "type": "all",
+    "jsSrcsDir": "upstream",
+    "android": {
+      "javaPackageName": "com.facebook.fbreact.specs"
+    },
+    "ios": {
+      "modules": {
+        "SampleTurboModule": {
+          "unstableRequiresMainQueueSetup": true
+        }
+      },
+      "components": {
+        "RNTMyNativeView": {
+          "className": "RNTMyNativeViewComponentView"
+        },
+        "RNTesterTabsIOS": {
+          "className": "RNTesterTabsIOSComponentView"
+        }
+      }
+    }
   }
 }
