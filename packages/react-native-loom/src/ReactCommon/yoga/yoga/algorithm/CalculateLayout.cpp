@@ -1713,6 +1713,7 @@ static void justifyMainAxis(
             yoga::maxOrDefined(maxDescentForCurrentLine, descent);
         if (measured) {
           child->getLayout() = *measured;
+          child->markLayoutTouched();
         }
       } else {
         // The cross dimension is the max of the elements dimension since
@@ -2893,6 +2894,7 @@ bool calculateLayoutInternal(
     layout->lastOwnerDirection = ownerDirection;
     layout->configVersion = node->getConfig()->getVersion();
     layout->recomputed = true;
+    node->markLayoutTouched();
 
     if (cachedResults == nullptr) {
       layoutMarkerData.maxMeasureCache = std::max(

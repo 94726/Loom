@@ -338,6 +338,12 @@
     },
     {
       "type": "platform",
+      "file": "Libraries/Renderer/loom/LoomEnumValues.js",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "Libraries/Renderer/loom/LoomEvents.js",
       "area": "js-renderer",
       "layer": "core"
@@ -431,12 +437,6 @@
     {
       "type": "platform",
       "file": "Libraries/Renderer/loom/LoomPerformance.js",
-      "area": "js-renderer",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomEnumValues.js",
       "area": "js-renderer",
       "layer": "core"
     },
@@ -1857,6 +1857,12 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomBindingPointerEvents.cpp",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomBindingStartup.cpp",
       "area": "snapshots",
       "layer": "core"
@@ -1911,24 +1917,6 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/binding/LoomPointerEvents.cpp",
-      "area": "renderer-core",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/binding/LoomPointerEvents.h",
-      "area": "renderer-core",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/binding/LoomBindingPointerEvents.cpp",
-      "area": "renderer-core",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomFabricBridge.cpp",
       "area": "fabric-compat",
       "layer": "core"
@@ -1937,6 +1925,18 @@
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomFabricBridge.h",
       "area": "fabric-compat",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomPointerEvents.cpp",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomPointerEvents.h",
+      "area": "renderer-core",
       "layer": "core"
     },
     {
@@ -1955,6 +1955,12 @@
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/compat/LoomCompat.h",
       "area": "compat",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/core/LoomEventPayloads.h",
+      "area": "renderer-core",
       "layer": "core"
     },
     {
@@ -2098,12 +2104,6 @@
     {
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/core/LoomRendererQueries.cpp",
-      "area": "renderer-core",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/core/LoomEventPayloads.h",
       "area": "renderer-core",
       "layer": "core"
     },
@@ -2265,7 +2265,13 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/props/LoomPropKeyTable.h",
+      "file": "ReactCommon/react/renderer/loom/props/LoomEnums.cpp",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/props/LoomEnums.h",
       "area": "renderer-core",
       "layer": "core"
     },
@@ -2277,13 +2283,7 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/props/LoomEnums.cpp",
-      "area": "renderer-core",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/props/LoomEnums.h",
+      "file": "ReactCommon/react/renderer/loom/props/LoomPropKeyTable.h",
       "area": "renderer-core",
       "layer": "core"
     },
@@ -2770,6 +2770,20 @@
       "area": "renderer-core",
       "layer": "core",
       "baseHash": "27ba8c9efaf7c5cdf7d875f956cf6bd1aa1ea3dfb061ac88ad6adc9cc0e70e8e"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/node/Node.cpp",
+      "area": "renderer-core",
+      "baseHash": "cd20b7cf41922794a65c294ab5099b9cb8e19c32531b8f35dbec630f48f40fe0",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/node/Node.h",
+      "area": "renderer-core",
+      "baseHash": "4dc58e15abd091b8aa625c57c8ed8f5c496dfd0e65b12772257d8f9b3d2901ca",
+      "layer": "core"
     },
     {
       "type": "patch",
