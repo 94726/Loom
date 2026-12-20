@@ -1,0 +1,24 @@
+#!/bin/bash
+# Runs loom-flows on the booted iOS simulator for both flavors and diffs Loom against the Stock baselines.
+# usage: scripts/run-flows-ios.sh <out dir> [flow names...]   (UDID in $IOS_UDID)
+set -u
+cd "$(dirname "$0")/.."
+out=$1; shift
+udid=${IOS_UDID:?}
+mkdir -p "$out"
+flows=("$@")
+[ ${#flows[@]} -eq 0 ] && flows=($(ls loom-flows/*.yml loom-flows/ios/*.yml | sed 's#loom-flows/##; s#\.yml$##'))
+for flavor in stock loom; do
+  if [ $flavor = stock ]; then app=com.loom.rntester.stock; scheme=rntester-legacy; else app=com.loom.rntester.loom; scheme=rntester; fi
+  for n in "${flows[@]}"; do
+    f=loom-flows/$n.yml
+    log=$out/$(basename $n)-$flavor.log
+    xcrun simctl terminate $udid $app >/dev/null 2>&1
+    (xcrun simctl spawn $udid log stream --style compact --predicate 'eventMessage contains "[oracle"' > $log 2>&1 &)
+    sleep 2
+    timeout 400 maestro --device $udid test -e APP_ID=$app -e SCHEME=$scheme $f > $out/$(basename $n)-$flavor.maestro 2>&1
+    echo "$flavor $n maestro=$?"
+    sleep 2; pkill -f "log stream"
+    if [ $flavor = stock ]; then node scripts/oracle-diff.mjs record ios $log; else node scripts/oracle-diff.mjs diff ios $log | head -4; fi
+  done
+done
