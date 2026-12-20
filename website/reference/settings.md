@@ -181,10 +181,14 @@ screen.
 
 ### `deferHiddenViews`
 
-A view that is `display: none` (or hidden offscreen) when it first mounts is not created until it
-is shown. A view hidden after it was created stays, hidden.
+An extra beyond Fabric. By default Loom mounts hidden views as Fabric does: on iOS a `display: none`
+subtree has no views (it is unmounted when it becomes hidden and gets new views when shown), and on
+Android its views are mounted and kept, hidden (with `useTraitHiddenOnAndroid`, as on iOS). With
+this on, a view that is `display: none` or hidden offscreen when it first mounts is not created
+until it is shown, and a view hidden after it was created stays, hidden. Native view state such as
+a text input's text survives a hide only in that case.
 
-<p class="api-meta">boolean · default <code>true</code> · iOS, Android, desktop hosts · config key <code>deferHiddenViews</code> (Android: <code>loom.deferHiddenViews</code>) · override <code>NSUserDefaults</code> <code>LoomDeferHiddenViews</code>; <code>debug.loom.deferhidden</code></p>
+<p class="api-meta">boolean · default <code>false</code> · iOS, Android, desktop hosts · config key <code>deferHiddenViews</code> (Android: <code>loom.deferHiddenViews</code>) · override <code>NSUserDefaults</code> <code>LoomDeferHiddenViews</code>; <code>debug.loom.deferhidden</code></p>
 
 ### `computeAhead`
 
@@ -248,7 +252,7 @@ advances, as in React Native. Set `Loom.textGlyphBounds = true` at runtime.
 
 ## Startup settings
 
-Read at startup; `jsFold` and the snapshot settings are fixed once the app runs.
+Read at startup; `jsFold`, the snapshot settings and `initialHermesHeapSize` are fixed once the app runs.
 
 ### `jsFold`
 
@@ -281,6 +285,12 @@ Snapshots ignore the system light/dark scheme, so one file serves both. Use it w
 its own theme. It is a startup setting.
 
 <p class="api-meta">boolean · default <code>false</code> · iOS, Android · config key <code>snapshotIgnoreSystemScheme</code> (Android: <code>loom.snapshotIgnoreSystemScheme</code><!--expo-->; Expo plugin option <code>snapshotIgnoreSystemScheme</code><!--/expo-->) · override <code>NSUserDefaults</code> <code>LoomSnapshotIgnoreSystemScheme</code>; <code>debug.loom.snapshot_ignore_system_scheme</code></p>
+
+### `initialHermesHeapSize`
+
+Hermes' initial heap, in megabytes. Hermes starts its first old-generation collection when the heap reaches this size, so a larger value means fewer collections while the app starts, and more memory held before the first one. Loom also has Hermes allocate straight into the old generation until the first commit, or until that first collection if it comes sooner. An app whose startup allocates more than the default sets it from what a profile of its own launch shows (garbage-collection time on the JavaScript thread). It applies only to Hermes, is read before the runtime is built, and is not on the `Loom` object.
+
+<p class="api-meta">number (MB) · default Hermes' own (32) · iOS, Android · config key <code>initialHermesHeapSize</code> (Android: <code>loom.initialHermesHeapSize</code><!--expo-->; Expo plugin option <code>initialHermesHeapSize</code><!--/expo-->) · override <code>NSUserDefaults</code> <code>LoomInitialHermesHeapSize</code>; <code>debug.loom.initial_hermes_heap_size</code></p>
 
 ## Build info
 
