@@ -120,6 +120,7 @@ export const sidebar = {
       text: 'Compatibility',
       items: [
         {text: 'Supported libraries', link: '/docs/compatibility/libraries'},
+        {text: 'What is not supported', link: '/docs/compatibility/unsupported'},
       ],
     },
     {
