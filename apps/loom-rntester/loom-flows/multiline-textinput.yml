@@ -8,7 +8,13 @@ appId: ${APP_ID}
 - openLink: ${SCHEME}://example/TextInputExample
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: 'multiline, aligned top-left'
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element: 'multiline submit'
+    direction: DOWN
+    timeout: 40000
+- tapOn: 'multiline submit'
 - inputText: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'
 - takeScreenshot: multiline-typed
 - openLink: ${SCHEME}://probe/dump/multiline-typed

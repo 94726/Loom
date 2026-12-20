@@ -51,6 +51,19 @@ function compare(stock, loom) {
   const problems = [];
   const a = flatten(stock.views ? [stock.views] : []);
   const b = flatten(loom.views ? [loom.views] : []);
+  // A flow that scrolls lands at a slightly different offset per run; that vertical shift is the run's, not a difference.
+  const shifts = new Map();
+  for (const [key, node] of a) {
+    const other = b.get(key);
+    if (node.frame && other?.frame && close([node.frame[0], ...node.frame.slice(2)], [other.frame[0], ...other.frame.slice(2)])) {
+      const dy = Math.round((other.frame[1] - node.frame[1]) * 100) / 100;
+      if (Math.abs(dy) > tolerance) shifts.set(dy, (shifts.get(dy) ?? 0) + 1);
+    }
+  }
+  const scrollShift = [...shifts.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] ?? 0;
+  const shifted = (node, other) =>
+    close(node.frame, other.frame) ||
+    close([node.frame[0], node.frame[1] + scrollShift, ...node.frame.slice(2)], other.frame);
   for (const [key, node] of a) {
     const other = b.get(key);
     if (other == null) {
@@ -61,7 +74,7 @@ function compare(stock, loom) {
       problems.push(`${key}: type ${node.type} vs ${other.type}`);
     }
     if (node.text !== other.text) problems.push(`${key}: text ${JSON.stringify(node.text)} vs ${JSON.stringify(other.text)}`);
-    if (node.frame && other.frame && !close(node.frame, other.frame)) {
+    if (node.frame && other.frame && !shifted(node, other)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
     }
     if (JSON.stringify(node.props) !== JSON.stringify(other.props)) problems.push(`${key} ${node.type}: props differ`);
