@@ -20,9 +20,10 @@ for flavor in ${@:-stock loom}; do
   rm -rf app/build/generated/assets/react app/build/generated/res/react
   case $flavor in
     stock) env LOOM_RNTESTER_STOCK=1 LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=stock $COMMON ;;
-    loom) LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=loom -Ploom.renderer=true -Ploom.js=background -Ploom.compileFromSource=true $COMMON ;;
+    loom) LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=loom -Ploom.renderer=true -Ploom.js=background -Ploom.compileFromSource=true ${LOOM_RNTESTER_PROFILE:+-Ploom.profile=true} $COMMON ;;
     *) echo "unknown flavor $flavor" >&2; exit 1 ;;
   esac
-  cp "$(find /Volumes/Data/gradle-build/loom-rntester -path "*apk/release/app-release.apk" | head -1)" "$OUT/rntester-$flavor-$ARCH.apk"
-  echo "BUILT $flavor -> $OUT/rntester-$flavor-$ARCH.apk"
+  NAME=rntester-$flavor${LOOM_RNTESTER_PROFILE:+-profile}-$ARCH.apk
+  cp "$(find /Volumes/Data/gradle-build/loom-rntester -path "*apk/release/app-release.apk" | head -1)" "$OUT/$NAME"
+  echo "BUILT $flavor -> $OUT/$NAME"
 done

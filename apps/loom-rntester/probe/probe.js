@@ -83,6 +83,18 @@ function wrapHandlers(fiber, path) {
   }
 }
 
+// A style may hold animation nodes that refer to each other.
+function cycleSafe() {
+  const seen = new WeakSet();
+  return (key, value) => {
+    if (typeof value === 'object' && value !== null) {
+      if (seen.has(value)) return '[circular]';
+      seen.add(value);
+    }
+    return value;
+  };
+}
+
 // A node under an Animated component moves by what the animation has reached when the snapshot is taken, not by its props.
 function underAnimated(fiber) {
   for (let f = fiber; f != null; f = f.return) {
@@ -118,7 +130,7 @@ async function describe(fiber, path) {
   }
   const style = props.style;
   if (style != null) {
-    node.style = JSON.stringify(style);
+    node.style = JSON.stringify(style, cycleSafe());
   }
   node.handlers = Object.keys(props).filter(name => /^on[A-Z]/.test(name)).sort();
   const children = hostChildren(fiber, []);
@@ -221,7 +233,11 @@ export function installProbe() {
     }
     const match = /^rntester(?:-legacy)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
     if (match != null) {
-      setTimeout(() => dumpSemanticTree(match[1] || 'dump'), 500);
+      setTimeout(() => {
+        const label = match[1] || 'dump';
+        // A dump that throws still leaves a snapshot, with the error, instead of nothing.
+        dumpSemanticTree(label).catch(error => emit({label, platform: Platform.OS, error: String(error?.stack ?? error)}));
+      }, 500);
     }
   };
   Linking.addEventListener('url', event => handle(event.url));
