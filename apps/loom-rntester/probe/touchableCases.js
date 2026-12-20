@@ -59,6 +59,7 @@ export function TouchableCases() {
         {body('state')}
       </View>
       <AnimatedRows tick={tick} />
+      {require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}
     </View>
   );
 }
