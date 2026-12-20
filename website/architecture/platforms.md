@@ -232,8 +232,9 @@ the phases in this order:
 2. **Removes.** `DirectRemoveOperation` (parentTag, tag, index): detach, but keep the view alive
    until a delete.
 3. **Inserts.** `DirectInsertOperation` (parentTag, tag, index).
-4. **Padding.** `DirectPaddingOperation` and `DirectOverflowInsetOperation` (tag, insets as
-   left, top, right, bottom in DIP).
+4. **Padding.** `DirectPaddingOperation` (tag, insets as left, top, right, bottom in DIP: border plus
+   padding, and `borderWidths`, the border part, which a host that builds `LayoutMetrics` puts in
+   `borderWidth`) and `DirectOverflowInsetOperation` (tag, insets).
 5. **Layout.** `DirectLayoutOperation` (tag, parentTag, displayType, layoutDirection, x, y, width,
    height): the frame in DIP relative to the parent.
 6. **Deletes.** `DirectDeleteOperation` (tag): destroy the view.
