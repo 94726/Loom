@@ -6,6 +6,7 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/KeyboardAvoidingViewExample
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - runFlow:
@@ -22,3 +23,4 @@ appId: ${APP_ID}
 - hideKeyboard
 - takeScreenshot: kav-dismissed
 - openLink: ${SCHEME}://probe/dump/kav-dismissed
+- runFlow: helpers/confirm-open.yml

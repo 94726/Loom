@@ -6,7 +6,9 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/ScrollViewExample
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: scroll-content-safe-area
 - openLink: ${SCHEME}://probe/dump/scroll-content-safe-area
+- runFlow: helpers/confirm-open.yml

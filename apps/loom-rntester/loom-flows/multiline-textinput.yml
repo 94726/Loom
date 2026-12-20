@@ -6,6 +6,7 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/TextInputExample
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - hideKeyboard:
@@ -18,3 +19,4 @@ appId: ${APP_ID}
 - inputText: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'
 - takeScreenshot: multiline-typed
 - openLink: ${SCHEME}://probe/dump/multiline-typed
+- runFlow: helpers/confirm-open.yml

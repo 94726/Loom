@@ -6,8 +6,10 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/PressableExample
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn: 'Change style based on Press'
 - takeScreenshot: pressable-style
 - openLink: ${SCHEME}://probe/dump/pressable-style
+- runFlow: helpers/confirm-open.yml

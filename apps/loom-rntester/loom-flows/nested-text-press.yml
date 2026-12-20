@@ -6,6 +6,7 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/PressableExample
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
@@ -13,3 +14,4 @@ appId: ${APP_ID}
     optional: true
 - takeScreenshot: nested-text-press
 - openLink: ${SCHEME}://probe/dump/nested-text-press
+- runFlow: helpers/confirm-open.yml

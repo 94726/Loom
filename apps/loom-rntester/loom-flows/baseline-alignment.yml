@@ -6,7 +6,9 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/TextExample
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: baseline
 - openLink: ${SCHEME}://probe/dump/baseline
+- runFlow: helpers/confirm-open.yml

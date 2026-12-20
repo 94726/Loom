@@ -6,7 +6,9 @@ appId: ${APP_ID}
     visible: 'Components'
     timeout: 30000
 - openLink: ${SCHEME}://example/LegacyViewManagerInterop
+- runFlow: helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: legacy-interop
 - openLink: ${SCHEME}://probe/dump/legacy-interop
+- runFlow: helpers/confirm-open.yml
