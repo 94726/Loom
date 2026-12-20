@@ -63,6 +63,11 @@ export function TouchableCases() {
       {require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}
       <RNTesterBlock title="in block">{require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}</RNTesterBlock>
       <ScrollView style={{height: 200}}>{require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}</ScrollView>
+      <ScrollView style={{height: 300}}>
+        {require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples.map((example, index) => (
+          <RNTesterBlock key={index} title={example.title}>{example.render()}</RNTesterBlock>
+        ))}
+      </ScrollView>
       <View style={{borderWidth: 1, marginHorizontal: 20}}>
         <View style={{marginHorizontal: 20, marginVertical: 10}}>{require('../upstream/js/examples/NativeAnimation/NativeAnimationsExample').examples[0].render()}</View>
       </View>
