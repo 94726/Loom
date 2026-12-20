@@ -11,6 +11,8 @@ mkdir -p "$OUT"
 export REACT_NATIVE_DOWNLOADS_DIR=${REACT_NATIVE_DOWNLOADS_DIR:-/Volumes/Data/rn-downloads}
 unset ANDROID_NDK
 ARCH=${ARCH:-arm64-v8a}
+. "$APP/../../packages/react-native-loom/scripts/build-lock.sh"
+loom_build_lock
 (cd "$APP" && node scripts/sync-rntester.mjs >/dev/null && npx loom materialize --force >/dev/null)
 cd "$APP/android"
 COMMON="-PreactNativeArchitectures=$ARCH --console=plain -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease"
