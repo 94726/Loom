@@ -4,4 +4,4 @@
 
 Loom checks every React Native host component prop, event and command, and every host instance, UI manager, native animated and native state entry against a decision, on every build. Nothing Fabric supports by default is unsupported: each entry is implemented, emulated or passed through to the same native code Fabric uses.
 
-2997 entries are checked: 1477 implemented, 8 emulated, 1508 passed through and 4 that Fabric does not provide by default (see [Loom extras](/docs/compatibility/extras)). 674 decisions are reviewed against Loom's code or a running app and compared with Fabric's own output; the rest are seeded from the code and still open to review.
+2997 entries are checked: 1478 implemented, 7 emulated, 1508 passed through and 4 that Fabric does not provide by default (see [Loom extras](/docs/compatibility/extras)). 674 decisions are reviewed against Loom's code or a running app and compared with Fabric's own output; the rest are seeded from the code and still open to review.
