@@ -2,7 +2,7 @@
 // suffix), the "send money" field from the flicker comparison. Stock React Native draws the raw edit
 // first and the formatted value a few frames later; this screen measures how many frames that takes.
 import React, {useState} from 'react';
-import {KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {KeyboardAvoidingView, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useLoomSignal} from 'react-native-loom';
 import {Screen, useScreenReady} from '../components/common';
 import {tc, themeColors, themedSheet} from '../theme';
@@ -294,5 +294,17 @@ export function KavScreen() {
         </View>
       </KeyboardAvoidingView>
     </Screen>
+  );
+}
+
+// safe-area: React Native's SafeAreaView pads its content by the device insets (iOS state.padding).
+export function SafeAreaScreen() {
+  useScreenReady('safe-area', true);
+  return (
+    <View style={{flex: 1}}>
+      <SafeAreaView style={{flex: 1, backgroundColor: '#fdd'}}>
+        <View testID="safe-inner" style={{height: 40, backgroundColor: '#080'}} />
+      </SafeAreaView>
+    </View>
   );
 }

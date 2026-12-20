@@ -409,6 +409,18 @@ final class LoomBenchUITests: XCTestCase {
     print("KAV \(env["BENCH_BUNDLE"] ?? "js") y=\(compact)")
   }
 
+  /// safe-area: the top of the content inside a SafeAreaView. Prints `SAFE <bundle> y=<minY>`.
+  func testSafeArea() throws {
+    let env = ProcessInfo.processInfo.environment
+    let app = XCUIApplication(bundleIdentifier: env["BENCH_BUNDLE"] ?? "com.loombenchapp.bench.js")
+    app.launchArguments = ["-BenchScreen", "safe-area", "-BenchServer", env["BENCH_SERVER"] ?? "http://localhost:8099"]
+    app.launch()
+    let inner = app.descendants(matching: .any).matching(identifier: "safe-inner").firstMatch
+    XCTAssertTrue(inner.waitForExistence(timeout: 30))
+    Thread.sleep(forTimeInterval: 1.0)
+    print("SAFE \(env["BENCH_BUNDLE"] ?? "js") y=\(Int(inner.frame.minY)) height=\(Int(inner.frame.height))")
+  }
+
   /// The signals demo screen: display-only state must not re-render, a render-body read must, and
   /// the loomComponent row body must run once. Values are printed as `SIGNALS ...` for the report.
   ///   TEST_RUNNER_BENCH_BUNDLE=com.loombenchapp.bench.js xcodebuild test -only-testing:LoomBenchUITests/LoomBenchUITests/testSignals

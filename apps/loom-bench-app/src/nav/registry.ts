@@ -83,6 +83,7 @@ export const SCREEN_TAB: Record<string, TabName> = {
   'input-grow': 'ProfileTab',
   'pressable-theme': 'ProfileTab',
   'kav': 'ProfileTab',
+  'safe-area': 'ProfileTab',
   'input-upper': 'ProfileTab',
   'input-upper-native': 'ProfileTab',
   'input-upper-native-multiline': 'ProfileTab',

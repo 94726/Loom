@@ -4,6 +4,8 @@
 
 Loom checks every React Native host component prop, event and command, and every host instance and UI manager method, against a decision. Everything below is a documented gap: using it has no effect on Loom. Development builds warn when Loom can see the use.
 
+674 of 2997 decisions are reviewed against Loom's code or a running app. The rest are seeded from the code and still open to review, so this list can grow.
+
 ## `createViewTransitionInstance`
 
 UI manager method. React's experimental ViewTransition host calls; Loom provides `<ViewTransition>` in `@react-native-loom/transitions`.
@@ -25,10 +27,6 @@ UI manager method. React's experimental ViewTransition host calls; Loom provides
 Native state. A native update of this state is not read (only the Modal size is).
 
 ## `LegacyViewManagerInteropState`
-
-Native state. A native update of this state is not read (only the Modal size is).
-
-## `SafeAreaViewState`
 
 Native state. A native update of this state is not read (only the Modal size is).
 
