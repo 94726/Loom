@@ -2885,6 +2885,13 @@
       "area": "renderer-core",
       "layer": "core",
       "baseHash": "0659684354b1359d4835e1821a7da2892e4e607bceeb3a63a25d028340a671b2"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/algorithm/Cache.cpp",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "175ae2dc551b72f720852d809b8b0bb64792f146f8a55c9f18a530e145583795"
     }
   ]
 }
