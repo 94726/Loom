@@ -30,6 +30,13 @@ per file:
 `src/` mirrors React Native's package paths, so `src/Libraries/Components/View/View.js` is the
 override of `react-native/Libraries/Components/View/View.js`.
 
+## Yoga overrides
+
+Loom keeps its Yoga nodes and their layout caches across commits, where Fabric clones each node for every commit and
+so starts from empty caches. Two overridden Yoga files carry that difference: `config/Config.h` adds a live-tree flag
+that only Loom's own configs set, and `algorithm/CalculateLayout.cpp` reuses what an earlier pass measured only for
+the exact same request. Any other Yoga user in the process keeps upstream behaviour.
+
 ## Building the tree an app runs
 
 ```sh

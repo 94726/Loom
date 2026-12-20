@@ -2857,6 +2857,13 @@
       "area": "renderer-core",
       "layer": "core",
       "baseHash": "f53feeb83ffe938e8e822baf01e1048d68ae6ffa2bd0958127e78e5fd09864db"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/yoga/yoga/config/Config.h",
+      "area": "renderer-core",
+      "layer": "core",
+      "baseHash": "6bfb2c1c64c2b520f7df73e1265f6643c03701898f2bededd82cc1866be684b0"
     }
   ]
 }
