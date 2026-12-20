@@ -142,6 +142,12 @@ if (mode === 'record') {
   }
   console.log(`recorded ${Object.keys(snapshots).length} stock snapshots for ${platform}`);
 } else {
+  const stockCount = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).length : 0;
+  const loomCount = Object.keys(snapshots).length;
+  if (loomCount === 0 || loomCount !== stockCount || process.exitCode === 3) {
+    console.error(`oracle diff compared nothing reliable: ${loomCount} loom snapshots, ${stockCount} stock baselines${process.exitCode === 3 ? ', incomplete snapshots in the log' : ''}`);
+    process.exit(4);
+  }
   const rows = [];
   for (const [label, loom] of Object.entries(snapshots)) {
     const file = path.join(dir, label + '.json');
