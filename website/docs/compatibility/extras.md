@@ -6,16 +6,16 @@ These are not part of Fabric as it ships by default: they sit behind a default-o
 
 ## `createViewTransitionInstance`
 
-UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's <ViewTransition> is an opt-in extra in @react-native-loom/transitions.
+UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's `<ViewTransition>` is an opt-in extra in @react-native-loom/transitions.
 
 ## `startViewTransition`
 
-UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's <ViewTransition> is an opt-in extra in @react-native-loom/transitions.
+UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's `<ViewTransition>` is an opt-in extra in @react-native-loom/transitions.
 
 ## `startViewTransitionReadyFinished`
 
-UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's <ViewTransition> is an opt-in extra in @react-native-loom/transitions.
+UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's `<ViewTransition>` is an opt-in extra in @react-native-loom/transitions.
 
 ## `suspendOnActiveViewTransition`
 
-UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's <ViewTransition> is an opt-in extra in @react-native-loom/transitions.
+UI manager method. Gated by Fabric's viewTransitionEnabled flag (default false); Loom's `<ViewTransition>` is an opt-in extra in @react-native-loom/transitions.

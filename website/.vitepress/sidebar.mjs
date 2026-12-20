@@ -122,6 +122,7 @@ export const sidebar = {
         {text: 'Supported libraries', link: '/docs/compatibility/libraries'},
         {text: 'Fabric parity', link: '/docs/compatibility/parity'},
         {text: 'Loom extras', link: '/docs/compatibility/extras'},
+        {text: 'Fabric bugs Loom does not have', link: '/docs/compatibility/fabric-bugs'},
       ],
     },
     {
