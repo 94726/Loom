@@ -3,7 +3,7 @@
 import {Linking, NativeModules, Platform} from 'react-native';
 import {fiberRoots} from './hook';
 
-const KEY_PROPS = ['testID', 'accessibilityLabel', 'numberOfLines', 'multiline', 'value', 'placeholder', 'editable', 'pointerEvents', 'hidden'];
+const KEY_PROPS = ['accessible', 'collapsable', 'focusable', 'nativeID', 'testID', 'accessibilityLabel', 'numberOfLines', 'multiline', 'value', 'placeholder', 'editable', 'pointerEvents', 'hidden'];
 const HOST_TAG = 5;
 const TEXT_TAG = 6;
 const eventCounts = new Map();
