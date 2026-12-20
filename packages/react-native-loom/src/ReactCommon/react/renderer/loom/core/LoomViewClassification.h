@@ -26,6 +26,9 @@ inline ViewProps parseViewProps(const folly::dynamic& props) {
 /** `ViewShadowNode::initialize`'s FormsStackingContext, term for term. */
 bool formsStackingContext(const ViewProps& viewProps);
 
+/** FormsStackingContext of a View's props, read from the typed values; Fabric's parse only answers a value it does not understand. */
+bool formsStackingContextOfProps(const LoomProps& props);
+
 /** `ViewShadowNode::initialize`'s FormsView, term for term (0.89). */
 bool formsView(const ViewProps& viewProps);
 
