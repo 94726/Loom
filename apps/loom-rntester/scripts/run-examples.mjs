@@ -3,6 +3,7 @@
 // app stays alive. Usage: node scripts/run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]
 // Then: node scripts/oracle-diff.mjs record|diff <android|ios> <out dir>/<flavor>-snapshots
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -54,7 +55,23 @@ for (const key of examples) {
     open(`${scheme}://example/${key}`);
     await sleep(7000);
     open(`${scheme}://probe/dump/ex-${key}`);
-    await sleep(4500);
+    await sleep(1500);
+    // The dump answers once every measure has: wait for it rather than for a fixed time (a slow device or a frame-bound measure takes longer).
+    for (const start = Date.now(); Date.now() - start < 45000; await sleep(500)) {
+      const probe = fs.mkdtempSync(path.join(os.tmpdir(), 'dump-wait-'));
+      try {
+        if (platform === 'android') adb('pull', remote + '/.', probe);
+        else fs.cpSync(iosRemote(), probe, {recursive: true});
+      } catch {}
+      const done = fs.readdirSync(probe).some(name => {
+        try {
+          const json = JSON.parse(fs.readFileSync(path.join(probe, name), 'utf8'));
+          return json.label === `ex-${key}` && (json.trees != null || json.error != null);
+        } catch { return false; }
+      });
+      fs.rmSync(probe, {recursive: true, force: true});
+      if (done) break;
+    }
     const alive = isAlive();
     const into = path.join(snapshots, key.replace(/[^\w.-]/g, '_'));
     fs.mkdirSync(into, {recursive: true});

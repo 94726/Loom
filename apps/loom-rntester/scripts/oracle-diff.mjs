@@ -80,7 +80,11 @@ function compare(stock, loom) {
   const problems = [];
   const a = flatten(stock.views ? [stock.views] : []);
   const b = flatten(loom.views ? [loom.views] : []);
+  // UIKit's own chrome (scroll indicators that flash with scrolling, touch pass-through containers) is not what a renderer produces.
+  const chrome = [...a.values(), ...b.values()].filter(v => typeof v.type === 'string' && v.type.startsWith('_UI')).map(v => v.path);
+  const inChrome = key => chrome.some(prefix => key === prefix || key.startsWith(prefix + '/'));
   for (const [key, node] of a) {
+    if (inChrome(key)) continue;
     const other = b.get(key);
     if (other == null) {
       problems.push(`${key} ${node.type}: missing under Loom`);
@@ -106,6 +110,7 @@ function compare(stock, loom) {
     if (JSON.stringify(node.handlers) !== JSON.stringify(other.handlers)) problems.push(`${key} ${node.type}: handlers differ`);
   }
   for (const [key, node] of b) {
+    if (inChrome(key)) continue;
     if (!a.has(key)) problems.push(`${key} ${node.type}: extra under Loom`);
   }
   // What JS reads of each node: frame (measureInWindow), measure and getBoundingClientRect. A folded region has no fibers
