@@ -166,6 +166,7 @@ export const SCREEN_TITLES: Record<string, string> = {
   bindcheckn: 'Binding correctness (native: true)',
   rtlh: 'Horizontal RTL',
   rtlx: 'RTL layouts',
+  hiddenheavy: 'Hidden panels',
   'loomlist-reorder-nested': 'Reorder nested lists',
   'loomlist-carousels': 'Carousels',
   'loomlist-100k': '100,000 rows',

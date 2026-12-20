@@ -186,6 +186,7 @@ export const SCREEN_TAB: Record<string, TabName> = {
   bindcheckn: 'ProfileTab',
   rtlh: 'ProfileTab',
   rtlx: 'ProfileTab',
+  hiddenheavy: 'ProfileTab',
   'loomlist-reorder-nested': 'ProfileTab',
   'loomlist-carousels': 'ProfileTab',
   'loomlist-empty': 'ProfileTab',

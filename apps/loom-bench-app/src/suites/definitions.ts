@@ -457,6 +457,13 @@ export const SUITES: Record<string, Suite> = {
     ],
   },
 
+  hiddenheavy: {
+    id: 'hiddenheavy',
+    description: 'Forty panels of twenty-five views, one visible, swapped sixty times.',
+    start: 'hiddenheavy',
+    steps: [{action: 'wait', ms: 6000}],
+  },
+
   soak: {
     id: 'soak',
     description: 'All interactive suites back to back for ~10 minutes; memory and frame metrics over time.',

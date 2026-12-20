@@ -5,6 +5,7 @@ import {BindingsCutoffScreen} from '../screens/bindingsCutoff';
 import {BindingsCheckNativeScreen, BindingsCheckScreen} from '../screens/bindingsCheck';
 import {RtlHorizontalScreen} from '../screens/rtlHorizontal';
 import {RtlLayoutsScreen} from '../screens/rtlLayouts';
+import {HiddenHeavyScreen} from '../screens/hiddenHeavy';
 import {ElementsScreen} from '../screens/elements';
 import React, {useState} from 'react';
 import {JankTestScreen, SourceLayoutScreen} from '../screens/jankTest';
@@ -342,6 +343,7 @@ const PROFILE_SCREENS: [string, () => React.ComponentType<any>][] = [
   ['bindcheckn', () => BindingsCheckNativeScreen],
   ['rtlh', () => RtlHorizontalScreen],
   ['rtlx', () => RtlLayoutsScreen],
+  ['hiddenheavy', () => HiddenHeavyScreen],
   ['elements', () => ElementsScreen],
   ['loomlist-reorder-nested', () => LoomListReorderNested],
   ['loomlist-carousels', () => LoomListCarousels],
