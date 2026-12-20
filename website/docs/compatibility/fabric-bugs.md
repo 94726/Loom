@@ -17,3 +17,7 @@ Yoga compares a margin-adjusted size with a cached size that still has the margi
 ## Stale flex basis after a padding or border change
 
 When only a flex child's padding or border changes, Fabric keeps the child's old flex basis, so the parent never sees the new padding. Loom clears the basis when a style changes, so the parent matches a fresh layout.
+
+## A `PlatformColor` that resolves to nothing
+
+On Android, a `PlatformColor` whose `resource_paths` all fail to resolve throws while the view is created: `ColorValue: None of the paths in the resource_paths array resolved to a color resource`. The exception is thrown on the UI thread and ends the app. Loom draws the colour transparent, as it does for a colour with no value, and in development it logs the same message with the component path as a `console.error`, so the bad name is still visible.
