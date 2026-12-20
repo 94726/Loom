@@ -193,6 +193,10 @@ export function installProbe() {
       globalThis.__showFlexBasisRepro?.();
       return;
     }
+    if (/^rntester(?:-legacy)?:\/\/probe\/touchable/.test(url ?? '')) {
+      globalThis.__showTouchableCases?.();
+      return;
+    }
     const pointer = /^rntester(?:-legacy)?:\/\/probe\/pointer\/(.+)$/.exec(url ?? '');
     if (pointer != null) {
       globalThis.__showPointerExample?.(pointer[1]);
