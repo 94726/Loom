@@ -389,6 +389,26 @@ final class LoomBenchUITests: XCTestCase {
     }
   }
 
+  /// kav: samples the bar's top edge while the keyboard opens. Prints `KAV <bundle> y=[...]`.
+  func testKav() throws {
+    let env = ProcessInfo.processInfo.environment
+    let app = XCUIApplication(bundleIdentifier: env["BENCH_BUNDLE"] ?? "com.loombenchapp.bench.js")
+    app.launchArguments = ["-BenchScreen", "kav", "-BenchServer", env["BENCH_SERVER"] ?? "http://localhost:8099"]
+    app.launch()
+    let field = app.descendants(matching: .any).matching(identifier: "kav-input").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 30))
+    Thread.sleep(forTimeInterval: 1.0)
+    var ys: [Int] = [Int(field.frame.minY)]
+    field.tap()
+    let end = Date().addingTimeInterval(2.0)
+    while Date() < end {
+      ys.append(Int(field.frame.minY))
+    }
+    var compact: [Int] = []
+    for y in ys where compact.last != y { compact.append(y) }
+    print("KAV \(env["BENCH_BUNDLE"] ?? "js") y=\(compact)")
+  }
+
   /// The signals demo screen: display-only state must not re-render, a render-body read must, and
   /// the loomComponent row body must run once. Values are printed as `SIGNALS ...` for the report.
   ///   TEST_RUNNER_BENCH_BUNDLE=com.loombenchapp.bench.js xcodebuild test -only-testing:LoomBenchUITests/LoomBenchUITests/testSignals

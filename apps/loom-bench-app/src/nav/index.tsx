@@ -69,7 +69,7 @@ import {PaintTiltScreen} from '../screens/paintTilt';
 import {PaintListScreen, PaintStaticScreen} from '../screens/paintStatic';
 import {WarpKidScreen, WarpListScreen, WarpLiveScreen, WarpOffScreen, WarpScreen} from '../screens/warp';
 import {AnimLoomApiScreen, AnimTextScreen} from '../screens/animLoomApi';
-import {InputFormatScreen, InputFormatSignalScreen, InputFormatMultilineScreen, InputFormatSignalMultilineScreen, InputUpperSingleScreen, InputUpperMultilineScreen, InputUpperStateSingleScreen, InputUpperStateMultilineScreen, InputUpperNativeSingleScreen, InputUpperNativeMultilineScreen, InputTypingScreen, InputTypingLargeScreen, InputGrowScreen, PressableThemeScreen} from '../screens/inputFormat';
+import {InputFormatScreen, InputFormatSignalScreen, InputFormatMultilineScreen, InputFormatSignalMultilineScreen, InputUpperSingleScreen, InputUpperMultilineScreen, InputUpperStateSingleScreen, InputUpperStateMultilineScreen, InputUpperNativeSingleScreen, InputUpperNativeMultilineScreen, InputTypingScreen, InputTypingLargeScreen, InputGrowScreen, PressableThemeScreen, KavScreen} from '../screens/inputFormat';
 import {FeatTransitionScreen, FeatWhenScreen, FeatMeasureScreen, FeatActivityScreen, FeatPerfScreen} from '../screens/features';
 import {FeatTextChurnScreen, FeatSpringScreen, FeatScreenSnapshotScreen, FeatVtFlashScreen, FeatVtLegendScreen, FeatViewTransitionScreen, FeatEnvChatScreen, FeatEnvFormScreen, FeatEnvScreen, FeatSourcesHeaderScreen, FeatSourcesKbScreen, FeatSourcesPanScreen, FeatSourcesStickyScreen, FeatSourceHorizontalScreen, FeatPrerenderScreen, FeatPrerenderOpenScreen, FeatStatesScreen, FeatSourcesScreen, FeatStickyListScreen, FeatCountersScreen, FeatFlashReverseScreen, FeatPreloadNavScreen, FeatPreloadNavTargetScreen, FeatValuesFeedScreen, FeatListScrollSourceScreen, FeatReaRowScreen, FeatInvertedScreen} from '../screens/features3';
 import {TrackCostScreen} from '../screens/trackcost';
@@ -241,6 +241,7 @@ const PROFILE_SCREENS: [string, () => React.ComponentType<any>][] = [
   ['input-typing-large', () => InputTypingLargeScreen],
   ['input-grow', () => InputGrowScreen],
   ['pressable-theme', () => PressableThemeScreen],
+  ['kav', () => KavScreen],
   ['feat-transition', () => FeatTransitionScreen],
   ['feat-when', () => FeatWhenScreen],
   ['feat-measure', () => FeatMeasureScreen],

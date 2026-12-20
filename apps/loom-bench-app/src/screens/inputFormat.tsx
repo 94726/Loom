@@ -2,7 +2,7 @@
 // suffix), the "send money" field from the flicker comparison. Stock React Native draws the raw edit
 // first and the formatted value a few frames later; this screen measures how many frames that takes.
 import React, {useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useLoomSignal} from 'react-native-loom';
 import {Screen, useScreenReady} from '../components/common';
 import {tc, themeColors, themedSheet} from '../theme';
@@ -278,6 +278,21 @@ export function PressableThemeScreen() {
           } as any}
         />
       </View>
+    </Screen>
+  );
+}
+
+// kav: a bottom bar inside KeyboardAvoidingView; the bar must move once, straight to its place, when the keyboard opens.
+export function KavScreen() {
+  useScreenReady('kav', true);
+  return (
+    <Screen>
+      <KeyboardAvoidingView behavior="padding" style={{flex: 1}}>
+        <View style={{flex: 1}} />
+        <View testID="kav-bar" style={{padding: 12, backgroundColor: '#ddd'}}>
+          <TextInput testID="kav-input" placeholder="message" style={{height: 40, borderWidth: 1}} />
+        </View>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
