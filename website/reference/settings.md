@@ -238,6 +238,14 @@ Set `Loom.transitions = false` at runtime.
 
 <p class="api-meta">boolean · default <code>true</code> · iOS, Android · config key <code>transitions</code> (Android: <code>loom.transitions</code>) · override <code>NSUserDefaults</code> <code>LoomTransitions</code>; <code>debug.loom.transitions</code></p>
 
+### `textGlyphBounds`
+
+Android 15+. Text that is as wide as its content measures the wider of its advances and its glyph bounds, so a
+glyph that overhangs the last advance (some cursive fonts) is not clipped. Off, the text is as wide as its
+advances, as in React Native. Set `Loom.textGlyphBounds = true` at runtime.
+
+<p class="api-meta">boolean · default <code>false</code> · Android · config key <code>textGlyphBounds</code> (Android: <code>loom.textGlyphBounds</code>) · <code>debug.loom.text_glyph_bounds</code></p>
+
 ## Startup settings
 
 Read at startup; `jsFold` and the snapshot settings are fixed once the app runs.
