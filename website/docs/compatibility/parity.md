@@ -4,4 +4,40 @@
 
 Loom checks every React Native host component prop, event and command, and every host instance, UI manager, native animated and native state entry against a decision, on every build. Nothing Fabric supports by default is unsupported: each entry is implemented, emulated or passed through to the same native code Fabric uses.
 
-2997 entries are checked: 1478 implemented, 7 emulated, 1508 passed through and 4 that Fabric does not provide by default (see [Loom extras](/docs/compatibility/extras)). 674 decisions are reviewed against Loom's code or a running app and compared with Fabric's own output; the rest are seeded from the code and still open to review.
+2997 entries are checked: 1919 implemented, 7 emulated, 1067 passed through and 4 that Fabric does not provide by default (see [Loom extras](/docs/compatibility/extras)). 674 decisions are reviewed against Loom's code or a running app and compared with Fabric's own output; the rest are seeded from the code and still open to review.
+
+## Behaviour that follows Fabric
+
+Where Fabric's result depends on the platform, Loom gives the same result on that platform. Each of these is compared against Fabric in the same app.
+
+### Native state
+
+A component whose state Fabric updates from native (a scroll content view, an input accessory, a legacy view manager wrapper) updates it through the same state contract, and a layout it changes is applied. The image view never updates its state.
+
+### Hidden views
+
+A `display: none` subtree is mounted as Fabric mounts it on each platform. On iOS it has no views: they are removed when the subtree becomes hidden and created when it is shown. On Android its views are mounted and kept, hidden. Not creating them until they are shown is an opt-in extra, `deferHiddenViews`.
+
+### Display contents
+
+A `display: contents` node is never mounted, whatever its component, and its children mount in its place.
+
+### Mount order
+
+Static views mount before positioned ones and ignore `zIndex`, as Fabric orders them. The children of a view that forms no stacking context mount beside it.
+
+### Pointer events
+
+On iOS, pointer events follow Fabric's processor: hover enter, leave, over and out, capture retargeting with the right offsets, and got and lost capture events. Capture is released when its pointer ends, and only active pointers can be captured. On Android a capture request is accepted and, as in Fabric, never applied.
+
+### Transforms
+
+A transform Fabric's converter rejects is dropped, unknown operations are skipped, and a 2D matrix of nine values is widened to 4x4. Transforms apply around the view's centre by default.
+
+### Colours and lengths
+
+A value of a type Fabric cannot parse resets its prop. Platform colours resolve to the colour they stand for, including inside shadows, filters and gradients. A length given as a string is a CSS number or a percentage.
+
+### Layout events and measure
+
+`onLayout` reports a frame once and lists its keys in Fabric's order. `measure` leaves the window offset out and reports the node's own layout origin; `measureInWindow` adds the offset. Yoga's undefined values reach `measure` as Fabric's infinity and NaN.
