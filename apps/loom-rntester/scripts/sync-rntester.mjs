@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// Copies the pinned upstream RNTester sources into upstream/: js/ (the examples), .maestro/, visual-tests/ and the
+// test libraries. Usage: node scripts/sync-rntester.mjs [path to packages/rn-tester of a react-native checkout]
+// The checkout's version must equal react-native's version in package.json, so the examples match the tree under test.
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const source = path.resolve(process.argv[2] ?? process.env.RNTESTER_SRC ?? '/Volumes/Data/rn-mono-089/packages/rn-tester');
+const wanted = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).dependencies['react-native'];
+const found = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8')).version;
+if (found !== wanted) {
+  console.error(`rn-tester is ${found}, the app uses react-native ${wanted}`);
+  process.exit(1);
+}
+const out = path.join(app, 'upstream');
+fs.rmSync(out, {recursive: true, force: true});
+const copy = (from, to) => fs.cpSync(from, path.join(out, to), {recursive: true, filter: s => !s.includes('node_modules')});
+copy(path.join(source, 'js'), 'js');
+copy(path.join(source, '.maestro'), '.maestro');
+copy(path.join(source, 'visual-tests'), 'visual-tests');
+for (const name of ['ReportFullyDrawnView', 'NativeModuleExample', 'NativeComponentExample', 'NativeCxxModuleExample', 'RNTesterTabsIOS']) {
+  copy(path.join(source, name), name);
+}
+copy(path.join(source, '../react-native-test-library/common'), 'test-library/common');
+copy(path.join(source, '../react-native-test-library/apple'), 'test-library/apple');
+const excluded = JSON.parse(fs.readFileSync(path.join(app, 'excluded-examples.json'), 'utf8'));
+const examples = fs.readdirSync(path.join(out, 'js/examples')).filter(name => fs.statSync(path.join(out, 'js/examples', name)).isDirectory());
+console.log(`synced ${examples.length} examples (${Object.keys(excluded).length} excluded) from rn-tester ${found}`);

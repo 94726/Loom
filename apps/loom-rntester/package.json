@@ -1,0 +1,33 @@
+{
+  "name": "loom-rntester",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-rntester.mjs",
+    "start": "react-native start",
+    "bundle:android": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output $LOOM_RNTESTER_OUT/android.bundle",
+    "bundle:ios": "react-native bundle --platform ios --dev false --entry-file index.js --bundle-output $LOOM_RNTESTER_OUT/ios.bundle"
+  },
+  "dependencies": {
+    "@react-native/new-app-screen": "0.89.1",
+    "@react-native/popup-menu-android": "0.89.1",
+    "flow-enums-runtime": "^0.0.6",
+    "invariant": "^2.2.4",
+    "nullthrows": "^1.1.1",
+    "react": "19.3.0",
+    "react-native": "0.89.1",
+    "react-native-loom": "file:../../packages/react-native-loom",
+    "rxjs": "npm:@react-native-community/rxjs@6.5.4-custom"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "21.0.0-alpha.1",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/metro-config": "0.89.1"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
+}
