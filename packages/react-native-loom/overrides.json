@@ -651,6 +651,13 @@
     },
     {
       "type": "patch",
+      "file": "React/CoreModules/RCTDeviceInfo.mm",
+      "area": "startup",
+      "layer": "ios",
+      "baseHash": "5d8ef49a664d9ed1c3e41a2b447e6e3a4f6c5809062a840d3b323bed5ada899b"
+    },
+    {
+      "type": "patch",
       "file": "React/CoreModules/RCTTiming.mm",
       "area": "startup",
       "layer": "ios",
