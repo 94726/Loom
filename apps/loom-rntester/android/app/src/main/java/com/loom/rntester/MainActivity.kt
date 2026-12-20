@@ -1,12 +1,18 @@
 package com.loom.rntester
 
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultReactActivityDelegate
@@ -17,6 +23,31 @@ class MainActivity : ReactActivity() {
   private var sequence = 0
 
   override fun getMainComponentName(): String = "RNTesterApp"
+
+  // Shown below transparent system bars when the window draws edge to edge.
+  private fun updateBackgroundColor() {
+    val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(if (dark) Color.rgb(11, 6, 0) else Color.rgb(243, 248, 255)))
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    updateBackgroundColor()
+    // Keeps the root view out of the system bars on every API level, as RNTester's own activity does.
+    reactDelegate?.reactRootView?.let { rootView ->
+      val insetsType = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, windowInsets ->
+        val insets = windowInsets.getInsets(insetsType)
+        view.layoutParams = (view.layoutParams as FrameLayout.LayoutParams).apply { setMargins(insets.left, insets.top, insets.right, insets.bottom) }
+        WindowInsetsCompat.CONSUMED
+      }
+    }
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    updateBackgroundColor()
+  }
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName)

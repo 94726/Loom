@@ -40,10 +40,9 @@ android {
     }
     sourceSets {
         main {
-            java.srcDirs += ["../../upstream/android"]
-            java.srcDirs += [(System.getenv("LOOM_RNTESTER_STOCK") == "1"
-                ? "../../node_modules/react-native"
-                : "../../node_modules/.loom/react-native") + "/ReactCommon/react/nativemodule/samples/platform/android"]
+            // Not under .loom: Kotlin skips hidden directories. The samples are not overridden by Loom.
+            def samples = "../../node_modules/react-native/ReactCommon/react/nativemodule/samples/platform/android"
+            [java, kotlin].each { it.srcDirs += ["../../upstream/android", samples] }
         }
     }
     signingConfigs {
