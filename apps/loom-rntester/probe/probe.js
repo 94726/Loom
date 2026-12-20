@@ -83,6 +83,16 @@ function wrapHandlers(fiber, path) {
   }
 }
 
+// A node under an Animated component moves by what the animation has reached when the snapshot is taken, not by its props.
+function underAnimated(fiber) {
+  for (let f = fiber; f != null; f = f.return) {
+    const t = f.type;
+    const name = typeof t === 'string' ? null : t?.displayName ?? t?.render?.displayName ?? t?.name ?? t?.render?.name;
+    if (typeof name === 'string' && /^Animated/.test(name)) return true;
+  }
+  return false;
+}
+
 async function describe(fiber, path) {
   const props = fiber.memoizedProps ?? {};
   const node = {path, type: fiber.type ?? '#text'};
@@ -91,6 +101,7 @@ async function describe(fiber, path) {
     return node;
   }
   wrapHandlers(fiber, path);
+  if (underAnimated(fiber)) node.animated = true;
   node.frame = await frameOf(fiber);
   const measured = await measuresOf(fiber);
   if (measured === HUNG) {

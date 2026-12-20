@@ -1,3 +1,0 @@
-{
-  "TransformExample": "native-driven Animated loops flip cards; two stock runs differ on the same nodes, so frames and alpha are not compared, while types, text, structure, props and handlers still are"
-}
