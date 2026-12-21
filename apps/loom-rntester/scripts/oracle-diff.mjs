@@ -117,7 +117,15 @@ function compare(stock, loom) {
     if (timeless(node.text) !== timeless(other.text)) problems.push(`${key}: text ${JSON.stringify(node.text)} vs ${JSON.stringify(other.text)}`);
     // Fabric never lays out a display:none view (it stays hidden at a stale recycled position), so only its size is compared.
     const noLayout = (v) => v.visibility === 4 && v.frame?.[2] === 0 && v.frame?.[3] === 0;
-    const sameFrame = (x, y) => (noLayout(node) && noLayout(other) ? x[2] === y[2] && x[3] === y[3] : close(x, y));
+    // A text field's placeholder label loses the room UIKit keeps for the clear button, whose size UIKit sets when it
+    // last rebuilt the button for that view instance (a recycled field keeps its old one), so its width is not compared.
+    const placeholderLabel = node.type === 'UITextFieldLabel' && other.type === 'UITextFieldLabel';
+    const sameFrame = (x, y) =>
+      noLayout(node) && noLayout(other)
+        ? x[2] === y[2] && x[3] === y[3]
+        : placeholderLabel
+          ? close([x[0], x[1], x[3]], [y[0], y[1], y[3]])
+          : close(x, y);
     if (!node.animated && !isMoving(key) && !setsNetworkSize(key) && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
     }
