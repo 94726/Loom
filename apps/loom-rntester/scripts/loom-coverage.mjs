@@ -37,6 +37,31 @@ for (const entry of ['index', 'signals', 'internals', 'host']) {
   }
 }
 
+// Exports of the feature packages, which have no .d.ts: every key of a `module.exports = {...}` under their Libraries.
+for (const name of ['list', 'paint', 'transitions', 'startup']) {
+  const root = path.join(repo, 'packages', name, 'src/Libraries');
+  const files = fs.readdirSync(root, {recursive: true}).filter(f => f.endsWith('.js') && !f.includes('__tests__') && !f.includes('/tests/'));
+  for (const file of files) {
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    const block = source.match(/^module\.exports\s*=\s*\{([\s\S]*?)^\};?/m) ?? source.match(/^module\.exports\s*=\s*\{([^\n]*)\}/m);
+    if (block == null) continue;
+    for (const entry of block[1].replace(/\/\/.*$/gm, '').split(',')) {
+      const key = entry.trim().split(':')[0].trim().replace(/^['"]|['"]$/g, '');
+      if (/^[A-Za-z_$][\w$]*$/.test(key)) items.add(`export:@react-native-loom/${name}:${path.basename(file, '.js')}.${key}`);
+    }
+  }
+}
+
+// Runtime settings (the LoomSettings interface) and Expo plugin options (its defaults), so an undocumented one is caught.
+{
+  const source = fs.readFileSync(path.join(pkg, 'index.d.ts'), 'utf8');
+  const body = source.match(/export interface LoomSettings \{([\s\S]*?)^\}/m)?.[1] ?? '';
+  for (const m of body.matchAll(/^  (\w+)\??:/gm)) items.add(`setting:${m[1]}`);
+  const plugin = fs.readFileSync(path.join(pkg, 'plugin/index.js'), 'utf8');
+  const defaults = plugin.match(/const DEFAULTS = \{([^}]*)\}/)?.[1] ?? '';
+  for (const m of defaults.matchAll(/(\w+):/g)) items.add(`expo-option:${m[1]}`);
+}
+
 // Docs headings.
 const docs = path.join(repo, 'website');
 const walk = dir => fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []));
