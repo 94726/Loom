@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// The Loom tab's coverage gate. Every public export, every prop props.d.ts adds and every docs heading must map to at
+// least one example id (a `<Module>/<example name>` of the Loom tab) or a scripted test id (`script:<name>`) in
+// loom/coverage.json, unless it is listed in `ignore` with a reason. Fails on an unmapped item, a mapping to an id that
+// does not exist, or a stale item that is no longer in the sources.
+// Usage: node scripts/loom-coverage.mjs [--update]   (--update adds new items unmapped and drops stale ones)
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repo = path.resolve(app, '../..');
+const pkg = path.join(repo, 'packages/react-native-loom');
+const coveragePath = path.join(app, 'loom/coverage.json');
+
+const items = new Set();
+
+// Exports of the package's type entry points.
+for (const entry of ['index', 'signals', 'internals', 'host']) {
+  const source = fs.readFileSync(path.join(pkg, `${entry}.d.ts`), 'utf8');
+  for (const m of source.matchAll(/^export\s+(?:declare\s+)?(?:default\s+)?(?:abstract\s+)?(?:function|const|let|class|type|interface|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm)) {
+    items.add(`export:${entry}:${m[1]}`);
+  }
+  for (const m of source.matchAll(/^export\s+(?:type\s+)?\{([^}]*)\}/gm)) {
+    for (const part of m[1].split(',')) {
+      const name = part.trim().split(/\s+as\s+/).pop().trim();
+      if (name) items.add(`export:${entry}:${name}`);
+    }
+  }
+}
+
+// Props and style keys added to React Native's interfaces.
+{
+  const source = fs.readFileSync(path.join(pkg, 'props.d.ts'), 'utf8');
+  for (const block of source.matchAll(/interface\s+(\w+)[^{]*\{([\s\S]*?)\n  \}/g)) {
+    for (const m of block[2].matchAll(/^\s{4}(\w+)\??:/gm)) items.add(`prop:${block[1]}.${m[1]}`);
+  }
+}
+
+// Docs headings.
+const docs = path.join(repo, 'website');
+const walk = dir => fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []));
+for (const file of [...walk(path.join(docs, 'reference')), ...walk(path.join(docs, 'docs'))]) {
+  const rel = path.relative(docs, file);
+  let fence = false;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (line.startsWith('```')) fence = !fence;
+    const m = !fence && line.match(/^#{2,3}\s+(.+?)\s*$/);
+    if (m) items.add(`doc:${rel}#${m[1].replace(/`/g, '')}`);
+  }
+}
+
+const coverage = JSON.parse(fs.readFileSync(coveragePath, 'utf8'));
+coverage.items ??= {};
+coverage.ignore ??= {};
+
+if (process.argv.includes('--update')) {
+  for (const item of items) if (!(item in coverage.items) && !(item in coverage.ignore)) coverage.items[item] = [];
+  for (const item of Object.keys(coverage.items)) if (!items.has(item)) delete coverage.items[item];
+  for (const item of Object.keys(coverage.ignore)) if (!items.has(item)) delete coverage.ignore[item];
+  coverage.items = Object.fromEntries(Object.entries(coverage.items).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(coveragePath, JSON.stringify(coverage, null, 2) + '\n');
+}
+
+// Example ids that exist: every `<Module title>/<example name>` the Loom tab registers, read from the module sources.
+const examples = new Set();
+const modulesDir = path.join(app, 'loom/modules');
+for (const file of fs.existsSync(modulesDir) ? fs.readdirSync(modulesDir).filter(f => f.endsWith('.js')) : []) {
+  const source = fs.readFileSync(path.join(modulesDir, file), 'utf8');
+  const module = source.match(/moduleKey:\s*'([^']+)'/)?.[1];
+  for (const m of source.matchAll(/\bname:\s*'([^']+)'/g)) examples.add(`${module}/${m[1]}`);
+}
+const scripts = new Set(coverage.scripts ?? []);
+
+const problems = [];
+for (const item of items) {
+  if (item in coverage.ignore) continue;
+  const ids = coverage.items[item];
+  if (!ids || ids.length === 0) problems.push(`unmapped: ${item}`);
+}
+for (const [item, ids] of Object.entries(coverage.items)) {
+  if (!items.has(item)) problems.push(`stale: ${item}`);
+  for (const id of ids) if (!(id.startsWith('script:') ? scripts.has(id.slice(7)) : examples.has(id))) problems.push(`missing id ${id} for ${item}`);
+}
+for (const [item, reason] of Object.entries(coverage.ignore)) if (!reason) problems.push(`ignore without a reason: ${item}`);
+
+const mapped = [...items].filter(i => i in coverage.ignore || coverage.items[i]?.length).length;
+console.log(`${mapped}/${items.size} items covered, ${examples.size} examples`);
+if (problems.length) {
+  console.log(problems.slice(0, 40).join('\n') + (problems.length > 40 ? `\n... ${problems.length - 40} more` : ''));
+  process.exit(1);
+}
