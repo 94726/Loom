@@ -28,6 +28,9 @@ copy(path.join(source, 'RNTester/NativeExampleViews'), 'NativeExampleViews');
 copy(path.join(source, '../react-native-test-library/common'), 'test-library/common');
 copy(path.join(source, '../react-native-test-library/apple'), 'test-library/apple');
 fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({name: 'rn-tester-upstream', version: found, description: 'RNTester upstream sources'}, null, 2) + '\n');
+// The native flavor's deep links (rntester-native://) are accepted next to rntester:// and rntester-legacy://.
+const shared = path.join(out, 'js/RNTesterAppShared.js');
+fs.writeFileSync(shared, fs.readFileSync(shared, 'utf8').replace('rntester(-legacy)?:', 'rntester(-legacy|-native)?:'));
 // The Loom tab's modules (loom/) join the list through upstream's own extension point, so no upstream file is edited.
 fs.writeFileSync(
   path.join(out, 'js/utils/RNTesterListFbInternal.js'),
