@@ -6,6 +6,7 @@
 // Usage: node scripts/loom-coverage.mjs [--list]   (--list prints every item still unmapped)
 import fs from 'node:fs';
 import path from 'node:path';
+import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,13 +87,40 @@ for (const file of fs.readdirSync(coverageDir).filter(f => f.endsWith('.json')))
   coverage.scripts.push(...(part.scripts ?? []));
 }
 
-// Example ids that exist: every `<Module title>/<example name>` the Loom tab registers, read from the module sources.
+// Example ids that exist: every module is compiled and evaluated with stubbed native imports, and its examples' names are read.
 const examples = new Set();
 const modulesDir = path.join(app, 'loom/modules');
-for (const file of fs.existsSync(modulesDir) ? fs.readdirSync(modulesDir).filter(f => f.endsWith('.js')) : []) {
-  const source = fs.readFileSync(path.join(modulesDir, file), 'utf8');
-  const module = source.match(/moduleKey:\s*'([^']+)'/)?.[1];
-  for (const m of source.matchAll(/\bname:\s*'([^']+)'/g)) examples.add(`${module}/${m[1]}`);
+const require = createRequire(import.meta.url);
+const babel = require(path.join(app, 'node_modules/@babel/core'));
+const stub = () => new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : key === '__esModule' ? false : stub()),
+  apply: () => stub(),
+  construct: () => stub(),
+});
+const cache = new Map();
+function load(file) {
+  if (cache.has(file)) return cache.get(file).exports;
+  const {code} = babel.transformFileSync(file, {
+    babelrc: false,
+    configFile: false,
+    presets: [[path.join(app, 'node_modules/@react-native/babel-preset'), {disableImportExportTransform: false}]],
+  });
+  const module = {exports: {}};
+  cache.set(file, module);
+  const localRequire = id => {
+    if (id.startsWith('.')) {
+      const resolved = path.resolve(path.dirname(file), id);
+      return load(fs.existsSync(resolved + '.js') ? resolved + '.js' : resolved);
+    }
+    if (id === 'react') return require(path.join(app, 'node_modules/react'));
+    return stub();
+  };
+  new Function('module', 'exports', 'require', code)(module, module.exports, localRequire);
+  return module.exports;
+}
+for (const file of fs.existsSync(modulesDir) ? fs.readdirSync(modulesDir).filter(f => f.endsWith('.js') && !f.includes('.shared.')) : []) {
+  const exported = load(path.join(modulesDir, file)).default;
+  for (const example of exported.examples) examples.add(`${exported.moduleKey}/${example.name}`);
 }
 const scripts = new Set(coverage.scripts ?? []);
 
