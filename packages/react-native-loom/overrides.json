@@ -202,6 +202,12 @@
     },
     {
       "type": "platform",
+      "file": "Libraries/Loom/LoomFabricSignals.js",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "Libraries/Loom/LoomScreenPrerender.js",
       "area": "js-renderer",
       "layer": "core",

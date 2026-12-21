@@ -88,6 +88,10 @@ const TEXT_IMPL_OWN_PROPS: {+[string]: true} = {
   'style': true,
 };
 
+// Loom: bundled with React Native's own JS renderer, a signal in a prop or a child is read as its value (LoomFabricSignals).
+const FABRIC_JS = require('../Renderer/loom/LoomJsRendererChoice').loom !== true;
+const useSignalValues = FABRIC_JS ? require('../Loom/LoomFabricSignals').useSignalValues : null;
+
 const TextImpl: component(
   ref?: React.RefSetter<TextInstance>,
   ...props: TextProps
@@ -95,6 +99,9 @@ const TextImpl: component(
   ref?: React.RefSetter<TextInstance>,
   ...TextProps,
 }) => {
+  if (useSignalValues !== null) {
+    props = useSignalValues(props);
+  }
   const restProps: {[string]: unknown} = {};
   for (const key in props) {
     if (TEXT_IMPL_OWN_PROPS[key] !== true) {
