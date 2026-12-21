@@ -2995,6 +2995,20 @@
       "area": "types",
       "baseHash": "cadc9a5ae7a88836de871811abe97f5b47902b18a35272443eaf52d058b5ca96",
       "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/modules/appstate/AppStateModule.kt",
+      "area": "modules",
+      "layer": "android",
+      "baseHash": "5775445088d426edbb335ebc291df9deaa4d1fd6fe0380dfe0dafbf8ee8b71f4"
+    },
+    {
+      "type": "patch",
+      "file": "React/CoreModules/RCTAppState.mm",
+      "area": "modules",
+      "layer": "ios",
+      "baseHash": "5bf39a0ad1c7399ce1f51b0a36094b0b7101f38ca1502eb137533666035f9773"
     }
   ]
 }
