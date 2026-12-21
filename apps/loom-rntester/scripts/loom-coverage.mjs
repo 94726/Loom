@@ -3,7 +3,7 @@
 // least one example id (a `<Module>/<example name>` of the Loom tab) or a scripted test id (`script:<name>`) in
 // loom/coverage.json, unless it is listed in `ignore` with a reason. Fails on an unmapped item, a mapping to an id that
 // does not exist, or a stale item that is no longer in the sources.
-// Usage: node scripts/loom-coverage.mjs [--update]   (--update adds new items unmapped and drops stale ones)
+// Usage: node scripts/loom-coverage.mjs [--list]   (--list prints every item still unmapped)
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -75,16 +75,15 @@ for (const file of [...walk(path.join(docs, 'reference')), ...walk(path.join(doc
   }
 }
 
-const coverage = JSON.parse(fs.readFileSync(coveragePath, 'utf8'));
-coverage.items ??= {};
-coverage.ignore ??= {};
-
-if (process.argv.includes('--update')) {
-  for (const item of items) if (!(item in coverage.items) && !(item in coverage.ignore)) coverage.items[item] = [];
-  for (const item of Object.keys(coverage.items)) if (!items.has(item)) delete coverage.items[item];
-  for (const item of Object.keys(coverage.ignore)) if (!items.has(item)) delete coverage.ignore[item];
-  coverage.items = Object.fromEntries(Object.entries(coverage.items).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(coveragePath, JSON.stringify(coverage, null, 2) + '\n');
+// loom/coverage/<module>.json maps items to example ids and may list scripted tests; ignore.json lists items no
+// example can reach, each with a reason.
+const coverage = {items: {}, ignore: {}, scripts: []};
+const coverageDir = path.join(app, 'loom/coverage');
+for (const file of fs.readdirSync(coverageDir).filter(f => f.endsWith('.json'))) {
+  const part = JSON.parse(fs.readFileSync(path.join(coverageDir, file), 'utf8'));
+  for (const [item, ids] of Object.entries(part.items ?? {})) coverage.items[item] = [...(coverage.items[item] ?? []), ...ids];
+  Object.assign(coverage.ignore, part.ignore ?? {});
+  coverage.scripts.push(...(part.scripts ?? []));
 }
 
 // Example ids that exist: every `<Module title>/<example name>` the Loom tab registers, read from the module sources.
@@ -112,6 +111,7 @@ for (const [item, reason] of Object.entries(coverage.ignore)) if (!reason) probl
 const mapped = [...items].filter(i => i in coverage.ignore || coverage.items[i]?.length).length;
 console.log(`${mapped}/${items.size} items covered, ${examples.size} examples`);
 if (problems.length) {
-  console.log(problems.slice(0, 40).join('\n') + (problems.length > 40 ? `\n... ${problems.length - 40} more` : ''));
+  const all = process.argv.includes('--list');
+  console.log(problems.slice(0, all ? Infinity : 40).join('\n') + (!all && problems.length > 40 ? `\n... ${problems.length - 40} more` : ''));
   process.exit(1);
 }
