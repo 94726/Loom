@@ -16,7 +16,7 @@ Yoga compares a margin-adjusted size with a cached size that still has the margi
 
 ## Stale flex basis after a padding or border change
 
-When only a flex child's padding or border changes, Fabric keeps the child's old flex basis, so the parent never sees the new padding. Loom clears the basis when a style changes, so the parent matches a fresh layout.
+When only a flex child's padding or border changes, Fabric keeps the child's old flex basis, so the parent never sees the new padding: a column-reverse parent that is 131 high in a fresh layout stays 127 high after a flex child's `borderWidth` goes from 0 to 2. Loom clears the basis when a style changes, so the parent matches a fresh layout.
 
 ## A `PlatformColor` that resolves to nothing
 
