@@ -1186,13 +1186,6 @@
     },
     {
       "type": "patch",
-      "file": "ReactAndroid/src/main/java/com/facebook/react/views/scroll/MaintainVisibleScrollPositionHelper.kt",
-      "area": "views",
-      "baseHash": "aeb01bd91ef5a3661f8b20091cc249875eca4253fa99f57d8d1b48a764ca9d04",
-      "layer": "android"
-    },
-    {
-      "type": "patch",
       "file": "ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt",
       "area": "views",
       "layer": "android",
