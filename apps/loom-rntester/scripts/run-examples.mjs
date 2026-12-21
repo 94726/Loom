@@ -102,7 +102,7 @@ for (const key of examples) {
           const json = JSON.parse(raw);
           if (json.label === `ex-${key}` && (json.trees != null || json.error != null)) {
             // The Loom tab puts a zero-size marker with the example's id in every example (loom/index.js).
-            opened = !raw.includes(HOME_MARKER) && (tab !== 'loom' || raw.includes(perModule ? `loom-example-${key}/` : `loom-example-${key}`));
+            opened = !raw.includes(HOME_MARKER) && (tab !== 'loom' || raw.includes(perModule ? `loom-example-${key}/` : `"loom-example-${key}"`));
             return true;
           }
           return false;
