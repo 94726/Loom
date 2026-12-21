@@ -73,7 +73,7 @@ function InterruptedList() {
           setTimeout(() => setData(d => d.map(x => ({...x, title: `${x.title}b`}))), 8);
           setTimeout(() => {
             setDiscarded(String(interrupted.renders - interrupted.commits));
-            setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 0));
+            setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 'off'));
           }, 1500);
         }}
       />
@@ -116,7 +116,7 @@ function SiblingThrowsList() {
   const data = React.useMemo(() => makeData(12, heights.uniform), []);
   const [unplaced, setUnplaced] = React.useState('');
   React.useEffect(() => {
-    const timer = setTimeout(() => setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 0)), 1500);
+    const timer = setTimeout(() => setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 'off')), 1500);
     return () => clearTimeout(timer);
   }, []);
   return (
