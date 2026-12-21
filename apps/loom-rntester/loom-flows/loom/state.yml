@@ -9,6 +9,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-default'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -32,6 +34,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-default-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -55,6 +59,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-zero'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -78,6 +84,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-zero-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -101,6 +109,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-negative'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -124,6 +134,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-negative-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -147,6 +159,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-negative-zero'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -170,6 +184,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-negative-zero-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -193,6 +209,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-nan'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -216,6 +234,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-nan-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -239,6 +259,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-empty'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -262,6 +284,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-empty-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -285,6 +309,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-null'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -308,6 +334,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-null-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -331,6 +359,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-undefined'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -354,6 +384,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-undefined-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -377,6 +409,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-huge'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -400,6 +434,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-huge-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -423,6 +459,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-fraction'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -446,6 +484,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-fraction-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -469,6 +509,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-object'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -492,6 +534,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-object-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -515,6 +559,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-array'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -538,6 +584,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-array-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -561,6 +609,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-boolean'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -584,6 +634,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-boolean-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -607,6 +659,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-long-string'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -630,6 +684,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-edge-long-string-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -653,6 +709,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-peek-subscribe'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -722,6 +780,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-outside'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -765,6 +825,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-rapid'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -798,6 +860,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-rapid-batched'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -821,6 +885,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-remount'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -890,6 +956,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-initializer'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -942,6 +1010,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-markers'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -977,6 +1047,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/signal-as-primitive'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1020,6 +1092,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-basic'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1063,6 +1137,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-basic-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1106,6 +1182,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-chain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1175,6 +1253,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-diamond'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1244,6 +1324,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-conditional'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1347,6 +1429,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-closure'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1390,6 +1474,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/computed-closure-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1433,6 +1519,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/effect-cleanup'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1467,6 +1555,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/effect-dispose'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1512,6 +1602,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/effect-layout-order'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1546,6 +1638,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/mount-cleanup'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1569,6 +1663,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/batch-untracked'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1689,6 +1785,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/state-keys'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1723,6 +1821,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/store-basic'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1808,6 +1908,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/store-basic-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -1893,6 +1995,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/store-keys'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2047,6 +2151,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/store-snapshot'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2218,6 +2324,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/store-global'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2355,6 +2463,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/component-props'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2396,6 +2506,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/component-runs-once'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2441,6 +2553,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/component-passing-signals'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2486,6 +2600,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/reading-binding'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2509,6 +2625,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/reading-tracked'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2561,6 +2679,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/reading-choose'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2604,6 +2724,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/reading-handler'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2638,6 +2760,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/reading-dependency'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2661,6 +2785,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-opacity'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2695,6 +2821,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-opacity-js'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2729,6 +2857,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-width'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2763,6 +2893,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-width-js'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2797,6 +2929,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-color'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2831,6 +2965,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-color-js'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2865,6 +3001,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-text'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2899,6 +3037,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-text-js'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2933,6 +3073,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-background'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -2967,6 +3109,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-background-js'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3001,6 +3145,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-transform'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3035,6 +3181,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-transform-js'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3069,6 +3217,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-fallback'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3140,6 +3290,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/native-body-read'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3209,6 +3361,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/input-follows-signal'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3295,6 +3449,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-filtering'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3304,6 +3460,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-global'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3329,6 +3487,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-screen'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3352,6 +3512,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-form'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3361,6 +3523,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-list'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - tapOn:
@@ -3377,6 +3541,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-frequent'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3400,6 +3566,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-animation'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - tapOn:
@@ -3416,6 +3584,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-context'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3433,6 +3603,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-persist'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3466,6 +3638,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/pattern-hidden'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3491,6 +3665,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/compiler-surfaces'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3543,6 +3719,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/compiler-row'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3578,6 +3756,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/compiler-missed'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3630,6 +3810,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/migrate-plain'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3653,6 +3835,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/migrate-loom'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3676,12 +3860,16 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-scroll'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - openLink: ${SCHEME}://example/LoomState/context-modal
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-modal'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3715,6 +3903,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-nested-text'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3738,6 +3928,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-rtl'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3761,6 +3953,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-font-scale'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3784,6 +3978,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-transform'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3801,6 +3997,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/context-display'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3842,6 +4040,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/combo-native-progress'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
@@ -3898,6 +4098,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/combo-mixed'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:

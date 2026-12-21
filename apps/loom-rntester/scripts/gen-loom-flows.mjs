@@ -91,7 +91,7 @@ for (const file of files) {
       for (const id of outs.slice(0, 4)) lines.push('- assertVisible:', `    id: '${id}'`);
       for (const id of optionalOuts.slice(0, 4)) lines.push('- assertVisible:', `    id: '${id}'`, '    optional: true');
     };
-    lines.push(`- openLink: \${SCHEME}://example/${entry.moduleKey}/${name}`, '- runFlow: ../helpers/confirm-open.yml', '- waitForAnimationToEnd:', '    timeout: 2000', '- assertNotVisible:', "    text: 'A set test cases for the Fabric Interop Layer.'");
+    lines.push(`- openLink: \${SCHEME}://example/${entry.moduleKey}/${name}`, '- runFlow: ../helpers/confirm-open.yml', '- waitForAnimationToEnd:', '    timeout: 2000', '- assertVisible:', `    id: 'loom-example-${entry.moduleKey}/${name}'`, '- assertNotVisible:', "    text: 'A set test cases for the Fabric Interop Layer.'");
     assertOuts();
     for (const id of controls.slice(0, 12)) {
       lines.push('- tapOn:', `    id: '${id}'`, '- waitForAnimationToEnd:', '    timeout: 1500');
