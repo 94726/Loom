@@ -8,8 +8,9 @@ udid=${IOS_UDID:?}
 mkdir -p "$out"
 flows=("$@")
 [ ${#flows[@]} -eq 0 ] && flows=($(ls loom-flows/*.yml loom-flows/ios/*.yml | sed 's#loom-flows/##; s#\.yml$##'))
-for flavor in stock loom; do
-  if [ $flavor = stock ]; then app=com.loom.rntester.stock; scheme=rntester-legacy; else app=com.loom.rntester.loom; scheme=rntester; fi
+for flavor in ${FLAVORS:-stock loom}; do
+  app=com.loom.rntester.$flavor
+  case $flavor in stock) scheme=rntester-legacy;; native) scheme=rntester-native;; *) scheme=rntester;; esac
   for n in "${flows[@]}"; do
     f=loom-flows/$n.yml
     log=$out/$(basename $n)-$flavor-snapshots

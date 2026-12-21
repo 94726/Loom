@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runs React Native's own Maestro flows (upstream/.maestro) and visual tests (upstream/visual-tests/flows) on one flavor.
-//   node scripts/run-upstream-flows.mjs <android|ios> <stock|loom> <out dir> [serial|udid]
+//   node scripts/run-upstream-flows.mjs <android|ios> <stock|loom|native> <out dir> [serial|udid]
 // The flows open examples through `rntester://`; the stock flavor answers `rntester-legacy://`, so each flow is copied
 // with its scheme rewritten. Results: <out dir>/<flavor>-results.json; every screenshot a flow takes is stored as
 // <out dir>/<flavor>-visual/<flow>_<shot>/0.png, the layout `pixels.mjs diff` compares.
@@ -11,14 +11,14 @@ import {fileURLToPath} from 'node:url';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [platform, flavor, outDir, serial = platform === 'android' ? 'emulator-5554' : process.env.IOS_UDID] = process.argv.slice(2);
-if (!['android', 'ios'].includes(platform) || !['stock', 'loom'].includes(flavor) || !outDir || !serial) {
-  console.error('usage: run-upstream-flows.mjs <android|ios> <stock|loom> <out dir> [serial|udid]');
+if (!['android', 'ios'].includes(platform) || !['stock', 'loom', 'native'].includes(flavor) || !outDir || !serial) {
+  console.error('usage: run-upstream-flows.mjs <android|ios> <stock|loom|native> <out dir> [serial|udid]');
   process.exit(2);
 }
 import {launchSmoke} from './launch-smoke.mjs';
 await launchSmoke(platform, flavor, serial);
 const appId = `com.loom.rntester.${flavor}`;
-const scheme = flavor === 'stock' ? 'rntester-legacy' : 'rntester';
+const scheme = flavor === 'stock' ? 'rntester-legacy' : flavor === 'native' ? 'rntester-native' : 'rntester';
 const work = path.join(outDir, `${flavor}-flows`);
 fs.rmSync(work, {recursive: true, force: true});
 const visual = path.join(outDir, `${flavor}-visual`);

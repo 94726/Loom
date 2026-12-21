@@ -74,6 +74,7 @@ for (const key of examples) {
   if (only != null && !only.includes(key)) continue;
   const startedAt = Date.now();
   let opened = true;
+  let dumped = false;
   try {
     if (cold && platform === 'android') adb('shell', 'pm', 'clear', pkg);
     if (platform === 'android') {
@@ -102,6 +103,7 @@ for (const key of examples) {
           const json = JSON.parse(raw);
           if (json.label === `ex-${key}` && (json.trees != null || json.error != null)) {
             // The Loom tab puts a zero-size marker with the example's id in every example (loom/index.js).
+            dumped = true;
             opened = !raw.includes(HOME_MARKER) && (tab !== 'loom' || raw.replaceAll('\\/', '/').includes(perModule ? `loom-example-${key}/` : `"loom-example-${key}"`));
             return true;
           }
@@ -129,7 +131,7 @@ for (const key of examples) {
     const crashReport = platform === 'ios' && hasReport();
     const fatal = crashReport || platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('FATAL EXCEPTION');
     const warned = platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('that no commit created');
-    results[key] = alive && !fatal && !opened ? 'not-opened' : alive && !fatal ? (warned ? 'a cell references a tag no commit created' : 'ok') : 'crashed';
+    results[key] = alive && !fatal && !dumped ? 'no-dump' : alive && !fatal && !opened ? 'not-opened' : alive && !fatal ? (warned ? 'a cell references a tag no commit created' : 'ok') : 'crashed';
   } catch (error) {
     results[key] = `error: ${String(error.message).split('\n')[0]}`;
   }

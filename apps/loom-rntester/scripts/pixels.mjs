@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pixel pass: screenshots of every RNTester screen (module page, named example, every scroll viewport), then a
 // pixel diff of Loom against Stock with a mask of the pixels that differ between two Stock runs.
-//   node scripts/pixels.mjs screens  <android|ios> <stock|loom> <light|dark> <out dir> [serial|udid]   capture
+//   node scripts/pixels.mjs screens  <android|ios> <stock|loom|native> <light|dark> <out dir> [serial|udid]   capture
 //   node scripts/pixels.mjs diff     <android|ios> <light|dark> <stock A dir> <stock B dir> <loom dir>   compare + report
 // Captures are <out dir>/<screen>/<page>.png; the screen list comes from the app's probe://screens dump.
 // The default pass is the reduced one: light mode shows each screen's first viewport only, dark mode only the screens of
@@ -31,7 +31,7 @@ function snapshotIn(dir, label) {
 
 function device(platform, flavor, serial) {
   const pkg = `com.loom.rntester.${flavor}`;
-  const scheme = flavor === 'stock' ? 'rntester-legacy' : 'rntester';
+  const scheme = flavor === 'stock' ? 'rntester-legacy' : flavor === 'native' ? 'rntester-native' : 'rntester';
   if (platform === 'android') {
     const adb = (...a) => execFileSync('adb', ['-s', serial, ...a], {stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6});
     return {
