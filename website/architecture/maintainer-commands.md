@@ -19,3 +19,7 @@ loom import-fork --fork ~/react-native --base v@@rn@@.0-rc.0   # and capture its
 - **`overlay` and `import-fork` are a lossless round trip** on a clean checkout at the upstream tag.
 - **`--upstream <dir>`** makes a command use that `react-native` package instead of fetching one from
   npm.
+- **Template fuzz:** `LoomFoldTemplateFuzz-test.js` mounts seeded random trees with block templates off and on, decodes the real
+  commit buffers and requires equal trees after every update; `LOOM_FUZZ_SEEDS=<from>-<to>` sets the seeds and
+  `LOOM_FUZZ_DUMP=<dir>` writes each run's buffers. With `LOOM_HERMES_DIR` set, `loom-commit-replay-tests` (headless CMake target)
+  reads those dumps through the native reader and `LoomBinding::loomCommit` into a headless renderer and compares its tree.
