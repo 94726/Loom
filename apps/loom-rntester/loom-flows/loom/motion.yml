@@ -1,0 +1,828 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/LoomMotion/transition-opacity
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'transition-opacity-twin'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/transition-opacity-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-opacity-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-backgroundColor
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'transition-backgroundColor-twin'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/transition-backgroundColor-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-backgroundColor-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-borderRadius
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-borderRadius-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-borderRadius-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-borderColor
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-borderColor-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-borderColor-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-transform
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'transition-transform-twin'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/transition-transform-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-transform-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-width
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-width-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-width-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-height
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'transition-height-auto'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/transition-height-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-height-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-position
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-position-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-position-unset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-duration-1
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-duration-150
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-duration-1000
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-duration-5000
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-delay-0
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-delay-200
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-delay-1000
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-easing-linear
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-easing-ease
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-easing-ease-in
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-easing-ease-out
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-easing-ease-in-out
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-easing-bezier
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-opacity
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-backgroundColor
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-layout
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-transform
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-borderRadius
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-borderColor
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-all
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-properties-opacity-transform
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-array
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-interrupt
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-height-auto
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-text-color
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-remount
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'transition-remount-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'transition-remount-mount'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/state-pressed
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'state-pressed-count'
+    optional: true
+- assertVisible:
+    id: 'state-pressed-renders'
+    optional: true
+- tapOn:
+    id: 'state-pressed-immediate'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'state-pressed-count'
+    optional: true
+- assertVisible:
+    id: 'state-pressed-renders'
+    optional: true
+- tapOn:
+    id: 'state-pressed-child'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'state-pressed-count'
+    optional: true
+- assertVisible:
+    id: 'state-pressed-renders'
+    optional: true
+- tapOn:
+    id: 'state-pressed-child-inner'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'state-pressed-count'
+    optional: true
+- assertVisible:
+    id: 'state-pressed-renders'
+    optional: true
+- openLink: ${SCHEME}://example/LoomMotion/state-pressed-immediate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-pressed-child
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'state-pressed-child-inner'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/state-focused
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-hovered
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-disabled
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'state-disabled-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/state-selected-checked
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-placeholder-shown
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-stuck
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-nested-text
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'state-nested-text-outer'
+    optional: true
+- tapOn:
+    id: 'state-nested-text-inner'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'state-nested-text-outer'
+    optional: true
+- openLink: ${SCHEME}://example/LoomMotion/state-device-conditions
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/state-reset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'state-reset-next'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/view-transition-default
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/view-transition-none
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/view-transition-class-slow
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/view-transition-share
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'view-transition-share-a'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'view-transition-share-b'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'view-transition-share-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/view-transition-class-errors
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/view-transition-list-row
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/layout-animation-ease-in-ease-out
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/layout-animation-linear
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/layout-animation-spring
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/layout-animation-custom
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/layout-animation-zero
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/layout-animation-android-enable
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-opacity-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-opacity-js
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-translateX-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-translateX-js
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-scale-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-scale-js
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-rotate-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-rotate-js
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-backgroundColor-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-backgroundColor-js
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-width-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-width-js
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/animated-any-view
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/reanimated-animated-style
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/reanimated-layout
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'reanimated-layout-add'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'reanimated-layout-remove'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/reanimated-animated-text
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/reanimated-with-loom-signal
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-interpolate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-interpolate-clamp
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-interpolate-extend
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-interpolate-multi
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-interpolate-easing
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-add
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-subtract
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-multiply
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-divide
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-divide-zero
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-mod
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-mod-negative
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-lerp
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-loop
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-progress
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-progress-end
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-fade
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-fade-from
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-min
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-max
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-clamp-high
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-clamp-low
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-is-above
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-is-above-not
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-is-below
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-is-between
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-is-between-reversed
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-and
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-or
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-not
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-select-number
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-select-number-false
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-select-color
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-chain
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-operand-signal
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/operator-short-names
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/smoothing-timing
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/smoothing-spring
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'smoothing-spring-defaults'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/smoothing-spring-defaults
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/read-and-listen
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/condition-listener
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-scroll-use
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-scroll-create
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-scroll-x
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-snap
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'source-pan-snap-points'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-stay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-spring
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-config
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-snap-points
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-default
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pan-create
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-gesture-use
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-gesture-stay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-gesture-create
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pointer-use
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-pointer-create
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-combine-with
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/source-custom
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'source-custom-out'
+    optional: true
+- tapOn:
+    id: 'source-custom-set'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'source-custom-out'
+    optional: true
+- tapOn:
+    id: 'source-custom-settle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'source-custom-out'
+    optional: true
+- tapOn:
+    id: 'source-custom-snap'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'source-custom-out'
+    optional: true
+- tapOn:
+    id: 'source-custom-halt'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'source-custom-out'
+    optional: true
+- tapOn:
+    id: 'source-custom-kind'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'source-custom-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomMotion/source-utilities
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/env-safe-area-inset-top
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/env-safe-area-inset-right
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/env-safe-area-inset-bottom
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/env-safe-area-inset-left
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/env-keyboard-inset-height
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/keyboard-values
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/native-3d-transforms
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/native-drives-layout
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/native-in-gesture-physics
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-opacity-twin
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-backgroundColor-twin
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomMotion/transition-transform-twin
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000

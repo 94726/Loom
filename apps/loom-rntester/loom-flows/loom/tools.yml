@@ -1,0 +1,332 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/LoomTools/perf-start-stop
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-long-frames
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'perf-long-frames-out'
+    optional: true
+- tapOn:
+    id: 'perf-long-frames-start'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-long-frames-out'
+    optional: true
+- tapOn:
+    id: 'perf-long-frames-block'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-long-frames-out'
+    optional: true
+- tapOn:
+    id: 'perf-long-frames-take'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-long-frames-out'
+    optional: true
+- tapOn:
+    id: 'perf-long-frames-again'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-long-frames-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomTools/perf-launch-timings
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-memory-counters
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-memory-grows
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'perf-memory-grows-out'
+    optional: true
+- tapOn:
+    id: 'perf-memory-grows-add'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-memory-grows-out'
+    optional: true
+- tapOn:
+    id: 'perf-memory-grows-remove'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-memory-grows-out'
+    optional: true
+- tapOn:
+    id: 'perf-memory-grows-read'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'perf-memory-grows-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomTools/perf-marks
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-profiling-session
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-profiling-defaults
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-report-without-session
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-reporter
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'perf-reporter-ui'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomTools/perf-reporter-ui
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/jank-block-20
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/jank-block-80
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/jank-block-250
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/jank-budget
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'jank-budget-out'
+    optional: true
+- tapOn:
+    id: 'jank-budget-set'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-budget-out'
+    optional: true
+- tapOn:
+    id: 'jank-budget-block'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-budget-out'
+    optional: true
+- tapOn:
+    id: 'jank-budget-restore'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-budget-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomTools/jank-off
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'jank-off-out'
+    optional: true
+- tapOn:
+    id: 'jank-off-off'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-off-out'
+    optional: true
+- tapOn:
+    id: 'jank-off-block'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-off-out'
+    optional: true
+- tapOn:
+    id: 'jank-off-on'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-off-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomTools/jank-timer-and-raf
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/jank-render
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'jank-render-text'
+    optional: true
+- tapOn:
+    id: 'jank-render-run'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'jank-render-text'
+    optional: true
+- openLink: ${SCHEME}://example/LoomTools/jank-view-apply
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/devtools-events
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- tapOn:
+    id: 'devtools-events-write'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- tapOn:
+    id: 'devtools-events-read'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- tapOn:
+    id: 'devtools-events-clear'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- tapOn:
+    id: 'devtools-events-verbose'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- tapOn:
+    id: 'devtools-events-seen'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- tapOn:
+    id: 'devtools-events-available'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'devtools-events-count'
+    optional: true
+- assertVisible:
+    id: 'devtools-events-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomTools/devtools-list-signals
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/devtools-highlight
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/devtools-production-null
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/devtools-overlay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'devtools-overlay-bottom'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomTools/devtools-overlay-bottom
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/devtools-style-mistake
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/internals-entry
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/internals-signal-table
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomTools/perf-while-scrolling
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000

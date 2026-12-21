@@ -10,7 +10,7 @@ const baselines = process.env.LOOM_ORACLE_BASELINES ?? '/Volumes/Data/loom-oracl
 const reports = process.env.LOOM_ORACLE_REPORTS ?? '/Volumes/Data/loom-oracle-reports';
 const tolerance = 0.5;
 const [mode, platform, log] = process.argv.slice(2);
-if (!['record', 'diff'].includes(mode) || !platform || !log) {
+if (!['record', 'diff', 'parity'].includes(mode) || !platform || !log) {
   console.error('usage: oracle-diff.mjs record|diff <platform> <log>');
   process.exit(2);
 }
@@ -197,7 +197,21 @@ const stockB = process.env.LOOM_ORACLE_STOCK_B ? snapshotsOf(process.env.LOOM_OR
 
 const snapshots = snapshotsOf(log);
 const dir = path.join(baselines, platform);
-if (mode === 'record') {
+if (mode === 'parity') {
+  // An example with the parity rule against its '+suffix' twin in the same run (rules.json of the run).
+  const rules = JSON.parse(fs.readFileSync(process.argv[5], 'utf8'));
+  const rows = [];
+  for (const [key, rule] of Object.entries(rules)) {
+    if (rule?.rule !== 'parity' || !rule.twin?.startsWith('+')) continue;
+    const a = snapshots[`ex-${key}`] ?? snapshots[key];
+    const b = snapshots[`ex-${key}${rule.twin.slice(1)}`] ?? snapshots[`${key}${rule.twin.slice(1)}`];
+    rows.push({label: key, problems: a == null || b == null ? ['missing snapshot of the example or its twin'] : compare(b, a)});
+  }
+  const bad = rows.filter(r => r.problems.length > 0);
+  console.log(`${rows.length - bad.length}/${rows.length} twin pairs identical`);
+  for (const r of bad) console.log(`  ${r.label}: ${r.problems.slice(0, 3).join(' | ')}`);
+  process.exit(bad.length === 0 ? 0 : 1);
+} else if (mode === 'record') {
   fs.mkdirSync(dir, {recursive: true});
   for (const [label, snapshot] of Object.entries(snapshots)) {
     fs.writeFileSync(path.join(dir, label + '.json'), JSON.stringify(snapshot));

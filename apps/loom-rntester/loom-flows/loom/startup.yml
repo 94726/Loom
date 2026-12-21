@@ -1,0 +1,240 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/LoomStartup/api-status
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/api-flags
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/api-capture
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/api-disable
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/api-clear-all
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/api-variant
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/api-bad-calls
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-component
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-zero-delay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-sensitive
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-max-age
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-default-delay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-render-only-children
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/capture-twice
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/shell-default
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/shell-id
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/shell-ready-false
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/shell-color
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/shell-view-props
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/shell-nested
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'shell-nested-outer'
+    optional: true
+- assertVisible:
+    id: 'shell-nested-text'
+    optional: true
+- tapOn:
+    id: 'shell-nested-inner'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'shell-nested-outer'
+    optional: true
+- assertVisible:
+    id: 'shell-nested-text'
+    optional: true
+- openLink: ${SCHEME}://example/LoomStartup/shell-with-snapshot
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/screen-snapshot
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'screen-snapshot-sensitive'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'screen-snapshot-view-props'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomStartup/screen-snapshot-sensitive
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/screen-snapshot-view-props
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/screen-prerender
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'screen-prerender-paused'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'screen-prerender-skips-stored'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomStartup/screen-prerender-paused
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/screen-prerender-skips-stored
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-preset-fade
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-preset-zoom
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-preset-reveal
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-preset-slideUp
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-preset-options
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'splash-preset-options-logo'
+    optional: true
+- openLink: ${SCHEME}://example/LoomStartup/splash-keyframes
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-flat-and-transform
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-duration-delay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-default-duration
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-easing
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-hold
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-capture-delay
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-no-play
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-nested-targets
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/splash-target-props
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'splash-target-props-logo'
+    optional: true
+- openLink: ${SCHEME}://example/LoomStartup/splash-replayed-launch
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomStartup/launch-report
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'launch-report-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomStartup/launch-misses
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'launch-misses-text'
+    optional: true
+- openLink: ${SCHEME}://example/LoomStartup/launch-stable-first-render
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000

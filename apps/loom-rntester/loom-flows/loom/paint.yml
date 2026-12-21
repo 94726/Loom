@@ -1,0 +1,822 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: 'Components'
+    timeout: 30000
+- openLink: ${SCHEME}://example/LoomPaint/shape-rect
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-rect-defaults'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-rect-stroke'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-rect-defaults
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-rect-stroke
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-round-rect
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-round-rect-four'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-round-rect-capped'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-round-rect-four
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-round-rect-capped
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-oval
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-circle
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-circle-zero'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-circle-zero
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-line
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-line-no-stroke'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-line-no-stroke
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-arc
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-arc-pie'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-arc-full'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-arc-pie
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-arc-full
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-string
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-segments
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-cubic
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-arcs
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-evenodd
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-nonzero
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-text-weight-'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-text-family'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-text-missing-family'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-text-stroke'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-left
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-center
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-right
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-weight-100
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-weight-400
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-weight-900
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-family
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-missing-family
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-text-stroke
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-trim
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-path-trim-window'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-path-trim-moving'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'shape-path-trim-dash'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-trim-window
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-trim-moving
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-dash
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'shape-path-dash-offset'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-dots
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-dash-offset
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/shape-path-trim-dash
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-fill-color
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-widths
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-cap-butt
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-cap-round
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-cap-square
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-join-miter
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-join-round
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-join-bevel
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-stroke-gradient
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-shadow
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-glow
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-no-bleed
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-opacity
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-blend-normal
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-blend-plus
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-blend-screen
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-blend-multiply
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-gradient-linear
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'style-gradient-linear-diagonal'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/style-gradient-linear-diagonal
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-gradient-radial
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-gradient-sweep
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'style-gradient-sweep-start'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/style-gradient-sweep-start
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-gradient-moving
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-color-alpha
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-color-mix
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-numbers-native
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/style-numbers-size
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-translate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-rotate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-scale
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'group-scale-xy'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/group-scale-xy
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-origin
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-alpha
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-clip-rect
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-clip-roundRect
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-clip-circle
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-nested
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-tilt
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-flip
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/group-spin
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/bleed-one
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/bleed-four
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/bleed-max
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/above-children
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'above-children-text'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/behind-children
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'behind-children-text'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/paint-fps
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-list-nesting
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-single-item
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-size-change
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-on-text
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-on-scrollview
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-on-textinput
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-shared
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'paint-shared-a'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'paint-shared-b'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/paint-update
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'paint-update-state'
+    optional: true
+- tapOn:
+    id: 'paint-update-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'paint-update-state'
+    optional: true
+- tapOn:
+    id: 'paint-update-remove'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'paint-update-state'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/paint-offscreen
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-basic
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-shapes
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-box
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-color
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-rotate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-translate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-scale
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'svg-part-scale-pair'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-scale-pair
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-alpha
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-origin
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-trim
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-dash
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-part-fill-stroke
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/svg-bad-part
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'svg-bad-part-run'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'svg-bad-part-msg'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/svg-info
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'svg-info-out'
+    optional: true
+- tapOn:
+    id: 'svg-info-run'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'svg-info-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/svg-not-drawn
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/touch-follow
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/touch-velocity
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/touch-taps
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/touch-trail
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/touch-create
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/touch-entry-fields
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/noise
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/clock-values
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/press-shape
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'press-shape-log'
+    optional: true
+- tapOn:
+    id: 'press-shape-clear'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'press-shape-log'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/motion-source
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'motion-source-status'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/paint-with-pan
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-with-scroll
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/paint-to-image
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/tilt-pan
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/tilt-scroll
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/tilt-perspective-values
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-ripple
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'warp-ripple-center'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'warp-ripple-clock'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/warp-ripple-center
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-ripple-clock
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-wave
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'warp-wave-angle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/warp-wave-angle
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-pinch
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'warp-pinch-squeeze'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/warp-pinch-squeeze
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-swirl
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-shift
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-pixelate
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-curl
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'warp-curl-defaults'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'warp-curl-button'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'warp-curl-film'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'warp-curl-pressed'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/warp-curl-defaults
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-fps
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-defaults
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-touch
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'warp-touch-status'
+    optional: true
+- tapOn:
+    id: 'warp-touch-button'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'warp-touch-status'
+    optional: true
+- tapOn:
+    id: 'warp-touch-taps'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'warp-touch-status'
+    optional: true
+- openLink: ${SCHEME}://example/LoomPaint/warp-curl-film
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-with-paint
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-on-image-and-text
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- openLink: ${SCHEME}://example/LoomPaint/warp-replace
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: 'warp-replace-step'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'warp-replace-next'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- openLink: ${SCHEME}://example/LoomPaint/warp-in-scroll
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000

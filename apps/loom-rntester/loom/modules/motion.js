@@ -818,6 +818,27 @@ add('native-in-gesture-physics', 'release physics: stiffness, damping and mass d
   return <P />;
 });
 
+// ---- Animated twins of the transition cases, for the parity rule --------------------------------------------------------------
+function AnimatedTwin({id, prop}) {
+  const value = React.useRef(new Animated.Value(0)).current;
+  const [on, setOn] = React.useState(false);
+  const [done, setDone] = React.useState('');
+  const range = {opacity: [1, 0.2], backgroundColor: ['#4a90d9', '#d94a4a'], translateX: [0, 80]}[prop];
+  const out = value.interpolate({inputRange: [0, 1], outputRange: range});
+  const style = prop === 'opacity' ? {opacity: out} : prop === 'backgroundColor' ? {backgroundColor: out} : {transform: [{translateX: out}]};
+  return (
+    <View testID={`${id}-root`}>
+      <Animated.View testID={`${id}-target`} style={[box, style]} />
+      <T id={`${id}-state`}>{on ? 'B' : 'A'}</T>
+      <T id={`${id}-done`}>{done}</T>
+      <Btn id={`${id}-toggle`} title="Toggle" onPress={() => { const next = !on; setOn(next); Animated.timing(value, {toValue: next ? 1 : 0, duration: 300, useNativeDriver: prop !== 'backgroundColor'}).start(r => setDone(`finished ${r.finished}`)); }} />
+    </View>
+  );
+}
+add('transition-opacity-twin', 'transition opacity, Animated twin', () => <AnimatedTwin id="transition-opacity-twin" prop="opacity" />);
+add('transition-backgroundColor-twin', 'transition backgroundColor, Animated twin', () => <AnimatedTwin id="transition-backgroundColor-twin" prop="backgroundColor" />);
+add('transition-transform-twin', 'transition transform, Animated twin', () => <AnimatedTwin id="transition-transform-twin" prop="translateX" />);
+
 export default {
   moduleKey: 'LoomMotion',
   title: 'LOOM Motion',

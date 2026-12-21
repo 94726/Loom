@@ -11,6 +11,10 @@
 - Run the driver: the `anim-loom-api` screen of the Loom repository's `apps/loom-bench-app` animates 60 views with
   `animate()` and logs `[bench] anim-loom-api started=...`; `started=false` means the renderer
   offered no animation backend.
+- Run the Loom tab: `apps/loom-rntester` has a `LOOM` module per feature area. `node scripts/run-examples.mjs --tab loom
+  <android|ios> <stock|loom> <out dir>` opens every example, and `node scripts/loom-coverage.mjs` checks that every export,
+  prop, setting and documented heading has an example. Each example declares a pass rule: `parity` (it matches its React
+  Native twin), `baseline` (it matches a recorded Loom baseline) or `fallback` (it renders without errors on the stock flavor).
 - Build the library both ways: with `loom.renderer=true` (the Loom branch) and with
   `loom.renderer=false` (stock React Native, the Fabric branch).
 - A Loom build with `loom.renderer=false` defines `LOOM_RENDERER` as `0`; a stock build has no

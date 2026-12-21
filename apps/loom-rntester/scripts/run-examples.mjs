@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Opens every RNTester example through its deep link on one flavor, dumps the native view tree of each and checks the
 // app stays alive. Usage: node scripts/run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]
+// Flags: --tab loom runs the Loom tab's examples (key <module>/<name>) with their pass rules from loom/rules.js, written to
+// <out dir>/<flavor>-rules.json; --cold also restarts the app with clean data per example (startup cases).
+// Record the Loom baselines with LOOM_ORACLE_BASELINES=/Volumes/Data/loom-oracle-baselines/loom.
 // Then: node scripts/oracle-diff.mjs record|diff <android|ios> <out dir>/<flavor>-snapshots
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,7 +13,16 @@ import {fileURLToPath} from 'node:url';
 import {launchSmoke} from './launch-smoke.mjs';
 
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [platform, flavor, outDir, device = platform === 'android' ? 'emulator-5554' : 'booted'] = process.argv.slice(2);
+const flags = process.argv.slice(2);
+const flag = name => { const i = flags.indexOf(name); return i < 0 ? null : flags.splice(i, 2 - (name === '--cold' ? 1 : 0))[1] ?? true; };
+const tab = flag('--tab') ?? 'components';
+const cold = flag('--cold') === true;
+const [platform, flavor, outDir, device = platform === 'android' ? 'emulator-5554' : 'booted'] = flags;
+if (flavor?.includes(',')) {
+  // A flavor list runs once per flavor, in order.
+  for (const each of flavor.split(',')) execFileSync(process.execPath, [process.argv[1], ...process.argv.slice(2).map(a => (a === flavor ? each : a))], {stdio: 'inherit'});
+  process.exit(0);
+}
 const serial = device;
 if (!['android', 'ios'].includes(platform) || !['stock', 'loom'].includes(flavor) || !outDir) {
   console.error('usage: run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]');
@@ -19,7 +31,17 @@ if (!['android', 'ios'].includes(platform) || !['stock', 'loom'].includes(flavor
 const excluded = JSON.parse(fs.readFileSync(path.join(app, 'excluded-examples.json'), 'utf8'));
 const list = fs.readFileSync(path.join(app, `upstream/js/utils/RNTesterList.${platform}.js`), 'utf8');
 const examples = [];
-for (const match of list.matchAll(/key:\s*'([^']+)'[^}]*?require\('\.\.\/examples\/([^/']+)\//gs)) {
+const rules = {};
+if (tab === 'loom') {
+  const loomRules = (await import('node:module')).createRequire(import.meta.url)(path.join(app, 'loom/rules.js'));
+  for (const m of JSON.parse(execFileSync('node', [path.join(app, 'scripts/loom-names.mjs')], {encoding: 'utf8'}))) {
+    for (const name of m.examples) {
+      if (m.platforms[name] != null && m.platforms[name] !== platform) continue;
+      examples.push(`${m.moduleKey}/${name}`);
+      rules[`${m.moduleKey}/${name}`] = (loomRules[m.moduleKey] ?? []).find(([pattern]) => pattern.test(name))?.[1];
+    }
+  }
+} else for (const match of list.matchAll(/key:\s*'([^']+)'[^}]*?require\('\.\.\/examples\/([^/']+)\//gs)) {
   if (!(match[2] in excluded)) examples.push(match[1]);
 }
 const pkg = `com.loom.rntester.${flavor}`;
@@ -35,6 +57,7 @@ await launchSmoke(platform, flavor, serial);
 fs.mkdirSync(outDir, {recursive: true});
 const logFile = path.join(outDir, `${flavor}.log`);
 const snapshots = path.join(outDir, `${flavor}-snapshots`);
+if (tab === 'loom') fs.writeFileSync(path.join(outDir, `${flavor}-rules.json`), JSON.stringify(rules, null, 1));
 fs.rmSync(snapshots, {recursive: true, force: true});
 const remote = `/sdcard/Android/data/${pkg}/files/oracle`;
 fs.writeFileSync(logFile, '');
@@ -46,6 +69,7 @@ const results = {};
 for (const key of examples) {
   if (only != null && !only.includes(key)) continue;
   try {
+    if (cold && platform === 'android') adb('shell', 'pm', 'clear', pkg);
     if (platform === 'android') {
       adb('shell', 'am', 'force-stop', pkg);
       adb('logcat', '-c');
@@ -53,6 +77,7 @@ for (const key of examples) {
     } else {
       try { xcrun('terminate', serial, pkg); } catch {}
       fs.rmSync(iosRemote(), {recursive: true, force: true});
+      if (cold) for (const dir of ['Library', 'Caches']) fs.rmSync(path.join(xcrun('get_app_container', serial, pkg, 'data').trim(), dir, 'loom-snapshots'), {recursive: true, force: true});
     }
     open(`${scheme}://example/${key}`);
     await sleep(7000 + (settle[key] ?? 0));

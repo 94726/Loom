@@ -429,6 +429,63 @@ add('text-input-autogrow', 'multiline TextInput grows with its text', () => {
   return <C />;
 });
 
+// ---- plain React Native twins, for the parity rule -------------------------------------------------------------------------
+// The parent's width read with onLayout and kept in state: what `when` does with no extra pass.
+function WhenTwin({id, rows, base}) {
+  const [i, setI] = React.useState(0);
+  const [parent, setParent] = React.useState(0);
+  const [layout, setLayout] = React.useState('');
+  const widths = [300, 150, 520];
+  const style = {...fill, ...base};
+  for (const [bounds, extra] of rows) {
+    if ((bounds.minWidth == null || parent >= bounds.minWidth) && (bounds.maxWidth == null || parent <= bounds.maxWidth)) Object.assign(style, extra);
+  }
+  return (
+    <View testID={`${id}-root`}>
+      <View testID={`${id}-parent`} onLayout={e => setParent(e.nativeEvent.layout.width)} style={{width: widths[i], height: 120, backgroundColor: '#eee'}}>
+        <View testID={`${id}-target`} onLayout={e => setLayout(`${Math.round(e.nativeEvent.layout.width)}x${Math.round(e.nativeEvent.layout.height)}`)} style={style}><Text>{id}</Text></View>
+      </View>
+      <T id={`${id}-parent-width`}>{widths[i]}</T>
+      <T id={`${id}-layout`}>{layout}</T>
+      <Btn id={`${id}-next`} title="Resize parent" onPress={() => setI(x => (x + 1) % widths.length)} />
+    </View>
+  );
+}
+add('when-max-width-twin', 'when maxWidth, plain onLayout twin', () => <WhenTwin id="when-max-width-twin" base={{flexDirection: 'row', height: 40}} rows={[[{maxWidth: 400}, {flexDirection: 'column', height: 90}]]} />);
+add('when-min-width-twin', 'when minWidth, plain onLayout twin', () => <WhenTwin id="when-min-width-twin" base={{padding: 4}} rows={[[{minWidth: 400}, {padding: 32}]]} />);
+add('when-range-twin', 'when with minWidth and maxWidth, plain twin', () => <WhenTwin id="when-range-twin" base={{}} rows={[[{minWidth: 200, maxWidth: 350}, {backgroundColor: '#4ad94a'}]]} />);
+
+function MeasureTwin({id, text, style, width}) {
+  const [out, setOut] = React.useState('');
+  const [mounted, setMounted] = React.useState('');
+  return (
+    <View testID={`${id}-root`}>
+      <Text testID={`${id}-text`} style={[style, width ? {width} : null]} onTextLayout={e => { const lines = e.nativeEvent.lines; const w = Math.max(0, ...lines.map(l => l.width)); const h = lines.reduce((a, l) => a + l.height, 0); setOut(`${Math.round(w)}x${Math.round(h)} ${lines.length}`); }} onLayout={e => setMounted(`${Math.round(e.nativeEvent.layout.width)}x${Math.round(e.nativeEvent.layout.height)}`)}>{text}</Text>
+      <T id={`${id}-measured`}>{out}</T>
+      <T id={`${id}-mounted`}>{mounted}</T>
+    </View>
+  );
+}
+add('measure-single-twin', 'measureText one line, onTextLayout twin', () => <MeasureTwin id="measure-single-twin" text="Hello world" style={{fontSize: 16}} />);
+add('measure-wrap-twin', 'measureText wrapped, onTextLayout twin', () => <MeasureTwin id="measure-wrap-twin" text="The quick brown fox jumps over the lazy dog" style={{fontSize: 16}} width={120} />);
+add('input-signal-twin', 'TextInput value from React state, plain twin', () => {
+  const C = () => {
+    const [text, setText] = React.useState('');
+    const renders = React.useRef(0);
+    renders.current += 1;
+    return (
+      <View testID="input-signal-twin-root">
+        <TextInput testID="input-signal-twin-input" value={text} onChangeText={setText} style={{borderWidth: 1, padding: 8}} />
+        <Text testID="input-signal-twin-count">{`${text.length} characters`}</Text>
+        <T id="input-signal-twin-renders">{renders.current}</T>
+        <Btn id="input-signal-twin-reset" title="Reset" onPress={() => setText('')} />
+        <Btn id="input-signal-twin-fill" title="Fill" onPress={() => setText('from a button')} />
+      </View>
+    );
+  };
+  return <C />;
+});
+
 export default {
   moduleKey: 'LoomLayout',
   title: 'LOOM Layout and Text',

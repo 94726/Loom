@@ -118,13 +118,21 @@ function load(file) {
   new Function('module', 'exports', 'require', code)(module, module.exports, localRequire);
   return module.exports;
 }
+const rules = require(path.join(app, 'loom/rules.js'));
+const ruleProblems = [];
 for (const file of fs.existsSync(modulesDir) ? fs.readdirSync(modulesDir).filter(f => f.endsWith('.js') && !f.includes('.shared.')) : []) {
   const exported = load(path.join(modulesDir, file)).default;
   for (const example of exported.examples) examples.add(`${exported.moduleKey}/${example.name}`);
+  const entries = rules[exported.moduleKey] ?? [];
+  for (const example of exported.examples) {
+    const hit = entries.find(([pattern]) => pattern.test(example.name));
+    if (hit == null) ruleProblems.push(`no pass rule: ${exported.moduleKey}/${example.name}`);
+    else if (hit[1].twin?.startsWith('+') && !exported.examples.some(e => e.name === example.name + hit[1].twin.slice(1))) ruleProblems.push(`no twin ${example.name}${hit[1].twin.slice(1)} for ${exported.moduleKey}/${example.name}`);
+  }
 }
 const scripts = new Set(coverage.scripts ?? []);
 
-const problems = [];
+const problems = [...ruleProblems];
 for (const item of items) {
   if (item in coverage.ignore) continue;
   const ids = coverage.items[item];
