@@ -21,3 +21,7 @@ When only a flex child's padding or border changes, Fabric keeps the child's old
 ## A `PlatformColor` that resolves to nothing
 
 On Android, a `PlatformColor` whose `resource_paths` all fail to resolve throws while the view is created: `ColorValue: None of the paths in the resource_paths array resolved to a color resource`. The exception is thrown on the UI thread and ends the app. Loom draws the colour transparent, as it does for a colour with no value, and in development it logs the same message with the component path as a `console.error`, so the bad name is still visible.
+
+## An update sent from a view's first mount at a cold launch
+
+On iOS, a native component can send an event while its view is first mounted, such as safe-area insets reported as its view controller appears. At a cold launch, JavaScript receives the event and React commits the props it leads to, but Fabric's layout on screen keeps the old values: a header padded by the reported top inset of 62 points stays at 0, under the status bar. The step in Fabric's mount that loses the update is not identified yet. Loom shows the committed props, so the padding appears.

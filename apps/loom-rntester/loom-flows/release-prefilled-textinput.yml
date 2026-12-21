@@ -1,7 +1,7 @@
+# header-inset
+# prelaunch
 appId: ${APP_ID}
 ---
-- launchApp:
-    stopApp: true
 - extendedWaitUntil:
     visible: 'Components'
     timeout: 30000

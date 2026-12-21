@@ -16,12 +16,20 @@ for flavor in stock loom; do
     xcrun simctl terminate $udid $app >/dev/null 2>&1
     snaps=$(xcrun simctl get_app_container $udid $app data)/Documents/oracle
     rm -rf "$snaps"
+    # A flow marked `prelaunch` starts from an app launched outside Maestro: a Maestro launch makes stock lose the
+    # header's safe-area inset (see known-stock-bugs.json).
+    grep -q '^# prelaunch' $f && xcrun simctl launch $udid $app >/dev/null
     timeout 400 maestro --device $udid test -e APP_ID=$app -e SCHEME=$scheme $f > $out/$(basename $n)-$flavor.maestro 2>&1
     status=$?
     # The flow's end state, laid out for `pixels.mjs diff` (shots/<flavor>/<flow>/0.png).
     shot=$out/shots/$flavor/$(echo $n | tr / _)
     mkdir -p "$shot"; xcrun simctl io $udid screenshot --type=png "$shot/0.png" >/dev/null 2>&1
-    echo "$flavor $n maestro=$status"
+    if [ $status = 0 ] && grep -q '^# header-inset' $f; then node scripts/header-inset.mjs "$snaps" || status=5; fi
+    if [ $status != 0 ] && [ $flavor = stock ] && node -e "process.exit(require('./known-stock-bugs.json')['$(basename $n)'] ? 0 : 1)"; then
+      echo "$flavor $n maestro=$status (expected stock failure, see known-stock-bugs.json)"
+    else
+      echo "$flavor $n maestro=$status"
+    fi
     rm -rf "$log"; mkdir -p "$log"; cp -R "$snaps"/. "$log" 2>/dev/null
     if [ $flavor = stock ]; then node scripts/oracle-diff.mjs record ios $log; else node scripts/oracle-diff.mjs diff ios $log | head -4; fi
   done
