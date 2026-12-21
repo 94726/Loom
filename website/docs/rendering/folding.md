@@ -88,6 +88,7 @@ The full list:
 - a `key` below the root;
 - a file whose `View` and `Text` the Unistyles Babel plugin replaces, when the Unistyles version has no Loom adapter (every file under its `root`, a file that imports `react-native-unistyles`, and the paths and imports it is given): it carries no block descriptors;
 - a file whose elements another library creates, through a JSX import source other than React's (NativeWind 4, Emotion) or a JSX pragma;
+- an element handed to another component (as its children or a prop), returned from a render function, stored in a variable or an object, or passed to a function: it stays the real element, so a library that reads or clones it sees what React Native gives it, and its own children still fold. React Native's own components that never read their children (`View`, `ScrollView`, the list components, `Pressable`, the `Animated` components and the like) are the exception: what they are handed folds;
 - a tree whose `View` or `Text` is another module's component, unless that component has a `loomHost` (Unistyles and Uniwind through Loom's adapters, see [Supporting Loom](/docs/libraries/wrapping-view-text)): it renders unfolded with that component.
 
 In development each unfolded tree is reported with the reason and its file and line.
