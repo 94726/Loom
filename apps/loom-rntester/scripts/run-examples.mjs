@@ -40,6 +40,8 @@ const remote = `/sdcard/Android/data/${pkg}/files/oracle`;
 fs.writeFileSync(logFile, '');
 // Each example runs in a fresh process: no state, events or pending work of an earlier example can leak into its dump.
 const only = process.env.ONLY?.split(',');
+// Examples that load from the network: the extra time (ms) after which all their load events have fired.
+const settle = JSON.parse(fs.readFileSync(path.join(app, 'settle-examples.json'), 'utf8'));
 const results = {};
 for (const key of examples) {
   if (only != null && !only.includes(key)) continue;
@@ -53,7 +55,7 @@ for (const key of examples) {
       fs.rmSync(iosRemote(), {recursive: true, force: true});
     }
     open(`${scheme}://example/${key}`);
-    await sleep(7000);
+    await sleep(7000 + (settle[key] ?? 0));
     open(`${scheme}://probe/dump/ex-${key}`);
     await sleep(1500);
     // The dump answers once every measure has: wait for it rather than for a fixed time (a slow device or a frame-bound measure takes longer).

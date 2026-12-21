@@ -78,11 +78,25 @@ function flatten(nodes, out = new Map()) {
 const animatedSubtrees = JSON.parse(fs.readFileSync(new URL('../animated-subtrees.json', import.meta.url), 'utf8'));
 // Examples whose stock run crashes the app: there is no stock tree to compare, and what Loom renders instead is documented.
 const stockCrashes = JSON.parse(fs.readFileSync(new URL('../known-stock-crashes.json', import.meta.url), 'utf8'));
+// Load logs print each event's time and a URL carries a timestamp: the times are not compared.
+const timeless = text => (typeof text === 'string' ? text.replace(/\(\+\d+ms\)/g, '(+ms)').replace(/t=\d+/g, 't=') : text);
+// Examples whose content from some node on is fed by the network (a load log, remote images): their load events and sizes differ
+// between two Stock runs. From a listed node on, that node, its later siblings and their subtrees are not compared, and the
+// frames of the ancestors whose size they set are not either.
+const networkFrom = JSON.parse(fs.readFileSync(new URL('../network-subtrees.json', import.meta.url), 'utf8'));
 const close = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
 
 function compare(stock, loom) {
   const problems = [];
   const moving = animatedSubtrees[(stock.label ?? '').replace(/^ex-/, '')] ?? [];
+  const net = networkFrom[(stock.label ?? '').replace(/^ex-/, '')] ?? [];
+  const inNetwork = key => net.some(from => {
+    const cut = from.lastIndexOf('/');
+    const parent = from.slice(0, cut);
+    const index = Number(from.slice(cut + 1));
+    return key.startsWith(parent + '/') && Number(key.slice(parent.length + 1).split('/')[0]) >= index;
+  });
+  const setsNetworkSize = key => net.some(from => from.startsWith(key + '/'));
   const isMoving = (key) => moving.some((prefix) => key === prefix || key.startsWith(prefix + '/'));
   const crashed = (stock.label ?? '').replace(/^ex-/, '') in stockCrashes && !stock.views;
   const a = flatten(stock.views ? [stock.views] : []);
@@ -91,7 +105,7 @@ function compare(stock, loom) {
   const chrome = [...a.values(), ...b.values()].filter(v => typeof v.type === 'string' && v.type.startsWith('_UI')).map(v => v.path);
   const inChrome = key => chrome.some(prefix => key === prefix || key.startsWith(prefix + '/'));
   for (const [key, node] of a) {
-    if (inChrome(key)) continue;
+    if (inChrome(key) || inNetwork(key)) continue;
     const other = b.get(key);
     if (other == null) {
       problems.push(`${key} ${node.type}: missing under Loom`);
@@ -100,11 +114,11 @@ function compare(stock, loom) {
     if (node.type !== other.type && node.text === undefined) {
       problems.push(`${key}: type ${node.type} vs ${other.type}`);
     }
-    if (node.text !== other.text) problems.push(`${key}: text ${JSON.stringify(node.text)} vs ${JSON.stringify(other.text)}`);
+    if (timeless(node.text) !== timeless(other.text)) problems.push(`${key}: text ${JSON.stringify(node.text)} vs ${JSON.stringify(other.text)}`);
     // Fabric never lays out a display:none view (it stays hidden at a stale recycled position), so only its size is compared.
     const noLayout = (v) => v.visibility === 4 && v.frame?.[2] === 0 && v.frame?.[3] === 0;
     const sameFrame = (x, y) => (noLayout(node) && noLayout(other) ? x[2] === y[2] && x[3] === y[3] : close(x, y));
-    if (!node.animated && !isMoving(key) && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
+    if (!node.animated && !isMoving(key) && !setsNetworkSize(key) && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
     }
     for (const field of ['label', 'testID', 'alpha', 'visibility', 'inset']) {
@@ -117,7 +131,7 @@ function compare(stock, loom) {
     if (JSON.stringify(node.handlers) !== JSON.stringify(other.handlers)) problems.push(`${key} ${node.type}: handlers differ`);
   }
   for (const [key, node] of b) {
-    if (inChrome(key)) continue;
+    if (inChrome(key) || inNetwork(key)) continue;
     if (!a.has(key)) problems.push(`${key} ${node.type}: extra under Loom`);
   }
   // What JS reads of each node: frame (measureInWindow), measure and getBoundingClientRect. A folded region has no fibers
@@ -165,6 +179,14 @@ function compare(stock, loom) {
   return problems;
 }
 
+// A field that differs between two Stock runs is not a Loom difference: LOOM_ORACLE_STOCK_B names a second Stock run, and the
+// problems found between the baseline and that run (identified without their values) are left out of the Loom diff.
+const problemId = problem => {
+  const [, head = '', rest = problem] = problem.match(/^((?:js )?\S+)(.*)$/s) ?? [];
+  return head + rest.replace(/"(?:[^"\\]|\\.)*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/-?\d+(\.\d+)?/g, '');
+};
+const stockB = process.env.LOOM_ORACLE_STOCK_B ? snapshotsOf(process.env.LOOM_ORACLE_STOCK_B) : {};
+
 const snapshots = snapshotsOf(log);
 const dir = path.join(baselines, platform);
 if (mode === 'record') {
@@ -179,13 +201,22 @@ if (mode === 'record') {
     process.exit(4);
   }
   const rows = [];
+  let masked = 0;
   for (const [label, loom] of Object.entries(snapshots)) {
     const file = path.join(dir, label + '.json');
     if (!fs.existsSync(file)) {
       rows.push({label, problems: ['no stock baseline']});
       continue;
     }
-    rows.push({label, problems: compare(JSON.parse(fs.readFileSync(file, 'utf8')), loom)});
+    const stock = JSON.parse(fs.readFileSync(file, 'utf8'));
+    let problems = compare(stock, loom);
+    if (stockB[label] != null) {
+      const unstable = new Set(compare(stock, stockB[label]).map(problemId));
+      const kept = problems.filter(p => !unstable.has(problemId(p)));
+      masked += problems.length - kept.length;
+      problems = kept;
+    }
+    rows.push({label, problems});
   }
   fs.mkdirSync(reports, {recursive: true});
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -196,7 +227,7 @@ if (mode === 'record') {
   // Snapshots are matched by name: a stock baseline Loom never produced (every one of them under a full run) is reported apart.
   const stockOnly = process.env.ONLY || !fs.existsSync(dir) ? [] : fs.readdirSync(dir).filter(f => f.endsWith('.json') && !(f.slice(0, -5) in snapshots)).map(f => f.slice(0, -5));
   const bad = rows.filter(r => r.problems.length > 0);
-  console.log(`${rows.length - bad.length}/${rows.length} snapshots identical; report ${path.join(reports, 'latest.html')}`);
+  console.log(`${rows.length - bad.length}/${rows.length} snapshots identical (${masked} differences also differ between two Stock runs and are not counted); report ${path.join(reports, 'latest.html')}`);
   for (const r of bad) console.log(`  ${r.label}: ${r.problems.slice(0, 3).join(' | ')}`);
   if (stockOnly.length > 0) console.log(`  unmatched: ${stockOnly.length} stock baselines without a Loom snapshot: ${stockOnly.join(', ')}`);
   process.exit(bad.length === 0 && stockOnly.length === 0 ? 0 : 1);
