@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Button, Text, View} from 'react-native';
+import {Button, Pressable, Text, View} from 'react-native';
 import {defineChannel, defineProp, defineStyle} from 'react-native-loom';
 
 // Target: 40 examples, written: 43. Definitions are process-wide and a name can be defined once: each case defines its own names the first time it
@@ -78,6 +78,19 @@ P('prop-invalid-name', 'defineProp with an invalid name throws', () => definePro
 P('prop-invalid-option', 'defineProp with expand that is not a function throws', () => defineProp('lrBadExpand', {expand: 3}), {});
 P('prop-expand-throws', 'an expand that throws does not break the render', () => defineProp('lrThrows', {expand: () => { throw new Error('boom'); }}), {lrThrows: 1});
 P('prop-expand-throws-update', 'an expand that throws on an update reaches the boundary of its view', () => defineProp('lrThrowsLater', {expand: v => { if (v === 2) throw new Error('boom'); return {style: {opacity: 0.8}}; }}), t => ({lrThrowsLater: t ? 2 : 1}));
+add('prop-expand-throws-folded-host', 'an expand that throws on a prop a host function maps (a folded Pressable) reaches the boundary', () => {
+  const outcome = once('prop-expand-throws-folded-host', () => defineProp('lrThrowsHost', {expand: () => { throw new Error('boom'); }}));
+  return (
+    <View testID="prop-expand-throws-folded-host-root">
+      <Boundary id="prop-expand-throws-folded-host">
+        <Pressable testID="prop-expand-throws-folded-host-target" lrThrowsHost={1} style={box}>
+          <Text>press</Text>
+        </Pressable>
+      </Boundary>
+      <T id="prop-expand-throws-folded-host-outcome">{outcome}</T>
+    </View>
+  );
+});
 P('prop-expand-text', 'defineProp expand on a Text', () => defineProp('lrTextTone', {on: 'Text', expand: v => ({style: {color: v}})}), {});
 add('prop-text-target', 'a defined prop applies to Text', () => {
   const outcome = once('prop-text-target', () => defineProp('lrTone', {expand: v => ({style: {color: v}})}));

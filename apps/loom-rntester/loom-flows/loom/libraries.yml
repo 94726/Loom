@@ -1465,6 +1465,38 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'prop-expand-throws-out'
     optional: true
+- tapOn:
+    id: 'prop-expand-throws-folded-host'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-out'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-folded-host-outcome'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-out'
+    optional: true
 - extendedWaitUntil:
     visible:
       id: 'prop-expand-throws-caught'
@@ -1626,6 +1658,104 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'prop-expand-throws-update-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomLibraries/prop-expand-throws-folded-host
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-outcome'
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-out'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-theme'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'prop-expand-throws-folded-host-caught'
+    timeout: 8000
+- tapOn:
+    id: 'prop-expand-throws-folded-host-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-outcome'
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-out'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-theme'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-folded-host-send'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-outcome'
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-out'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-theme'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-folded-host-dark'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-outcome'
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-out'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-theme'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-folded-host-light'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-outcome'
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-out'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-folded-host-theme'
     optional: true
 - openLink: ${SCHEME}://example/LoomLibraries/prop-expand-text
 - runFlow: ../helpers/confirm-open.yml

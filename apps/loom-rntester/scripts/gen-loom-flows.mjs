@@ -48,6 +48,9 @@ const EXTRA = {
   'prop-expand-throws': [
     '- extendedWaitUntil:', '    visible:', "      id: 'prop-expand-throws-caught'", '    timeout: 8000',
   ],
+  'prop-expand-throws-folded-host': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'prop-expand-throws-folded-host-caught'", '    timeout: 8000',
+  ],
   'prop-expand-throws-update': [
     '- tapOn:', "    id: 'prop-expand-throws-update-toggle'",
     '- extendedWaitUntil:', '    visible:', "      id: 'prop-expand-throws-update-caught'", '    timeout: 8000',
