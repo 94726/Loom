@@ -58,7 +58,7 @@ function measuresOf(node) {
   }));
 }
 
-function wrapHandlers(fiber, path) {
+function wrapHandlers(fiber, target) {
   const props = fiber.memoizedProps;
   if (props == null || typeof props !== 'object') {
     return;
@@ -67,11 +67,11 @@ function wrapHandlers(fiber, path) {
     const handler = props[name];
     if (/^on[A-Z]/.test(name) && typeof handler === 'function' && handler.__probe !== true) {
       const wrapped = (...args) => {
-        const key = path + ':' + name;
+        const key = target + ':' + name;
         eventCounts.set(key, (eventCounts.get(key) ?? 0) + 1);
-        eventLog.push({order: order++, type: name, target: path});
+        eventLog.push({order: order++, type: name, target});
         if (name === 'onTextLayout' && args[0]?.nativeEvent?.lines != null) {
-          textLines.push(...args[0].nativeEvent.lines.map(l => ({path, text: l.text, x: l.x, y: l.y, width: l.width, height: l.height, ascender: l.ascender, descender: l.descender, capHeight: l.capHeight, xHeight: l.xHeight})));
+          textLines.push(...args[0].nativeEvent.lines.map(l => ({path: target, text: l.text, x: l.x, y: l.y, width: l.width, height: l.height, ascender: l.ascender, descender: l.descender, capHeight: l.capHeight, xHeight: l.xHeight})));
         }
         return handler(...args);
       };
@@ -105,16 +105,21 @@ function underAnimated(fiber) {
   return false;
 }
 
-async function describe(fiber, path) {
+async function describe(fiber, path, parentTarget = '') {
   const props = fiber.memoizedProps ?? {};
   const node = {path, type: fiber.type ?? '#text'};
   if (fiber.tag === TEXT_TAG) {
     node.text = fiber.memoizedProps;
     return node;
   }
-  wrapHandlers(fiber, path);
   if (underAnimated(fiber)) node.animated = true;
   node.frame = await frameOf(fiber);
+  // Events are keyed by the target's native identity, which folding does not move (its JS path does): its testID or
+  // nativeID, else its type and window frame; a node with no view of its own (a nested text span) by its nearest
+  // measured ancestor's.
+  const identity = props.testID ?? props.nativeID ?? (node.frame != null ? `${node.type}@${node.frame.join(',')}` : null);
+  const target = identity ?? `${parentTarget}>${node.type}`;
+  wrapHandlers(fiber, target);
   const measured = await measuresOf(fiber);
   if (measured === HUNG) {
     node.measure = HUNG;
@@ -136,7 +141,7 @@ async function describe(fiber, path) {
   const children = hostChildren(fiber, []);
   node.children = [];
   for (let i = 0; i < children.length; i++) {
-    node.children.push(await describe(children[i], path + '/' + i));
+    node.children.push(await describe(children[i], path + '/' + i, target));
   }
   return node;
 }

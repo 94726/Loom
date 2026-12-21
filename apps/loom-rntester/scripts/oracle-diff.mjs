@@ -121,7 +121,7 @@ function compare(stock, loom) {
     if (!node.animated && !isMoving(key) && !setsNetworkSize(key) && node.frame && other.frame && !sameFrame(node.frame, other.frame)) {
       problems.push(`${key} ${node.type}: frame [${node.frame}] vs [${other.frame}]`);
     }
-    for (const field of ['label', 'testID', 'alpha', 'visibility', 'inset']) {
+    for (const field of ['label', 'testID', 'alpha', 'visibility', 'inset', 'image']) {
       if ((node.animated || isMoving(key)) && field === 'alpha') continue;
       if (JSON.stringify(node[field]) !== JSON.stringify(other[field])) {
         problems.push(`${key}: ${field} ${JSON.stringify(node[field])} vs ${JSON.stringify(other[field])}`);
@@ -161,17 +161,7 @@ function compare(stock, loom) {
       if (tree.type === loomTrees[i].type) compareReads(tree, loomTrees[i]);
     });
   }
-  // A target's JS path moves when a sibling folds into a template, so targets are matched by what they received:
-  // each target's sorted handler counts, compared as a multiset.
-  const eventTargets = (counts) => {
-    const byTarget = {};
-    for (const [key, count] of Object.entries(counts ?? {})) {
-      const at = key.lastIndexOf(':');
-      (byTarget[key.slice(0, at)] ??= []).push(`${key.slice(at + 1)}=${count}`);
-    }
-    return JSON.stringify(Object.values(byTarget).map(names => names.sort().join(',')).sort());
-  };
-  if (eventTargets(stock.events?.counts) !== eventTargets(loom.events?.counts)) {
+  if (JSON.stringify(stock.events?.counts) !== JSON.stringify(loom.events?.counts)) {
     problems.push(`event counts ${JSON.stringify(stock.events?.counts)} vs ${JSON.stringify(loom.events?.counts)}`);
   }
   const lines = (s) => s.textLayout ?? [];

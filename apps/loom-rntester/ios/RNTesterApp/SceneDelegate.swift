@@ -161,6 +161,9 @@ enum NativeProbe {
     if let id = view.accessibilityIdentifier, !id.isEmpty { node["testID"] = id }
     if view.alpha != 1 { node["alpha"] = Double(view.alpha) }
     if view.isHidden { node["visibility"] = 4 }
+    if let imageView = view as? UIImageView {
+      node["image"] = imageView.image.map { [round2($0.size.width), round2($0.size.height)] } ?? []
+    }
     var childOffset = offset
     // A scroll container's children are reported in content space: the scroll offset is run-dependent and recorded apart.
     if let scroll = view as? UIScrollView {
