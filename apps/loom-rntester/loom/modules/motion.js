@@ -267,8 +267,10 @@ function VT({id, enter, exit, update, share, name}) {
     </View>
   );
 }
-registerViewTransitionClass('loomSlow', {duration: 600, easing: 'ease-in-out'});
-registerViewTransitionClass('loomLate', {delay: 150});
+safe(() => {
+  registerViewTransitionClass('loomSlow', {duration: 600, easing: 'ease-in-out'});
+  registerViewTransitionClass('loomLate', {delay: 150});
+});
 add('view-transition-default', 'ViewTransition: enter, exit and update', () => <VT id="view-transition-default" />);
 add('view-transition-none', 'ViewTransition: none turns each kind off', () => <VT id="view-transition-none" enter="none" exit="none" update="none" />);
 add('view-transition-class-slow', 'ViewTransition: a registered class', () => <VT id="view-transition-class-slow" update="loomSlow" enter="loomLate" exit="loomSlow" />);
