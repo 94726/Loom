@@ -104,6 +104,9 @@ How JavaScript is scheduled depends on the mode ([Choosing a mode](/docs/start/m
 - **A snapshot is read before JavaScript.** It is read and parsed when the surface starts (on
   Android, before the runtime exists). On iOS it is replayed in time-boxed slices on the main
   thread, so JavaScript starts while the replay is mounted.
+- **JavaScript can run before the scene has a key window.** On iOS the first native module reads happen
+  at process start, a few milliseconds before the window exists. Window-derived state (safe area,
+  status bar, traits) is read when it is asked for or rebuilt on activation, never latched once.
 
 ## How Loom changes React Native's source
 
