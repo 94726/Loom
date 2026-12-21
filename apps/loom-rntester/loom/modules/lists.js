@@ -57,6 +57,7 @@ function RowProbe() {
 }
 function InterruptControls({setData}) {
   const [discarded, setDiscarded] = React.useState('');
+  const [unplaced, setUnplaced] = React.useState('');
   return (
     <>
       <Button
@@ -67,10 +68,14 @@ function InterruptControls({setData}) {
           interrupted.commits = 0;
           React.startTransition(() => setData(d => d.map(x => ({...x, title: `${x.title}a`}))));
           setTimeout(() => setData(d => d.map(x => ({...x, title: `${x.title}b`}))), 8);
-          setTimeout(() => setDiscarded(String(interrupted.renders - interrupted.commits)), 1500);
+          setTimeout(() => {
+            setDiscarded(String(interrupted.renders - interrupted.commits));
+            setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 0));
+          }, 1500);
         }}
       />
       <Text testID="render-interrupted-discarded">{discarded}</Text>
+      <Text testID="render-interrupted-unplaced">{unplaced}</Text>
     </>
   );
 }
@@ -97,8 +102,17 @@ function Thrower({bad}) {
   if (bad) throw new Error('row render failed');
   return null;
 }
+function UnplacedCount() {
+  const [value, setValue] = React.useState('');
+  React.useEffect(() => {
+    const timer = setTimeout(() => setValue(String(globalThis.__LOOM_UNPLACED__ ?? 0)), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  return <Text testID="render-sibling-throws-unplaced">{value}</Text>;
+}
 add('render-sibling-throws', 'a sibling that throws after a bound row view was created', {
   n: 12,
+  children: () => <UnplacedCount />,
   renderRow: ({item, index}) => (
     <RowBoundary>
       <Row item={item} />

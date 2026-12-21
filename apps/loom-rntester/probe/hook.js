@@ -1,3 +1,5 @@
+// Loom's dev checks (a list cell referencing a tag no commit created) also run in the Release builds the sweeps use.
+global.__LOOM_CHECKS__ = true;
 // Installs a minimal DevTools hook before any renderer loads, so the probe can walk committed fibers under
 // either renderer. Must be imported first.
 const roots = new Set();

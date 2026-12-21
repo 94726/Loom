@@ -246,7 +246,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-discarded'
     optional: true
 - tapOn:
-    id: 'render-interrupted-row-'
+    id: 'render-interrupted-unplaced'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
@@ -272,6 +272,9 @@ appId: ${APP_ID}
       id: 'render-interrupted-discarded'
       text: '[1-9][0-9]*'
     timeout: 8000
+- assertVisible:
+    id: 'render-interrupted-unplaced'
+    text: '0'
 - tapOn:
     id: 'render-interrupted-to-index-offset'
     optional: true
@@ -723,6 +726,33 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-interrupted-discarded'
     optional: true
+- tapOn:
+    id: 'render-sibling-throws-unplaced'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-discarded'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'render-sibling-throws-unplaced'
+      text: '0'
+    timeout: 8000
+- assertVisible:
+    id: 'render-sibling-throws-caught'
 - tapOn:
     id: 'render-sibling-throws-to-index-offset'
     optional: true

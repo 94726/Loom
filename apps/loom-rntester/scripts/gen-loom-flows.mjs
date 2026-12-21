@@ -43,6 +43,11 @@ const EXTRA = {
   'render-interrupted': [
     '- tapOn:', "    id: 'render-interrupted-restart'",
     '- extendedWaitUntil:', '    visible:', "      id: 'render-interrupted-discarded'", "      text: '[1-9][0-9]*'", '    timeout: 8000',
+    '- assertVisible:', "    id: 'render-interrupted-unplaced'", "    text: '0'",
+  ],
+  'render-sibling-throws': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'render-sibling-throws-unplaced'", "      text: '0'", '    timeout: 8000',
+    '- assertVisible:', "    id: 'render-sibling-throws-caught'",
   ],
 };
 const files = fs.readdirSync(modulesDir).filter(f => f.endsWith('.js') && !f.includes('.shared.'));
