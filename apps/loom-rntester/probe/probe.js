@@ -232,7 +232,7 @@ globalThis.setTimeout = function (callback, delay, ...args) {
   return realSetTimeout(callback, delay, ...args);
 };
 const freezeFor = url => {
-  const match = /^rntester(?:-legacy)?:\/\/example\/([^/?]+)/.exec(url ?? '');
+  const match = /^rntester(?:-legacy|-native)?:\/\/example\/([^/?]+)/.exec(url ?? '');
   if (match != null) freezeTimers = match[1] in frozenExamples;
 };
 
@@ -240,24 +240,24 @@ const freezeFor = url => {
 export function installProbe() {
   const handle = url => {
     freezeFor(url);
-    if (/^rntester(?:-legacy)?:\/\/probe\/screens/.test(url ?? '')) {
+    if (/^rntester(?:-legacy|-native)?:\/\/probe\/screens/.test(url ?? '')) {
       emitScreens();
       return;
     }
-    if (/^rntester(?:-legacy)?:\/\/probe\/flex-basis/.test(url ?? '')) {
+    if (/^rntester(?:-legacy|-native)?:\/\/probe\/flex-basis/.test(url ?? '')) {
       globalThis.__showFlexBasisRepro?.();
       return;
     }
-    if (/^rntester(?:-legacy)?:\/\/probe\/touchable/.test(url ?? '')) {
+    if (/^rntester(?:-legacy|-native)?:\/\/probe\/touchable/.test(url ?? '')) {
       globalThis.__showTouchableCases?.();
       return;
     }
-    const pointer = /^rntester(?:-legacy)?:\/\/probe\/pointer\/(.+)$/.exec(url ?? '');
+    const pointer = /^rntester(?:-legacy|-native)?:\/\/probe\/pointer\/(.+)$/.exec(url ?? '');
     if (pointer != null) {
       globalThis.__showPointerExample?.(pointer[1]);
       return;
     }
-    const match = /^rntester(?:-legacy)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
+    const match = /^rntester(?:-legacy|-native)?:\/\/probe\/dump\/?(.*)$/.exec(url ?? '');
     if (match != null) {
       setTimeout(() => {
         const label = match[1] || 'dump';
