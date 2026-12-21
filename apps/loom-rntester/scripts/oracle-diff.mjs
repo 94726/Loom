@@ -203,6 +203,8 @@ if (mode === 'record') {
   const rows = [];
   let masked = 0;
   for (const [label, loom] of Object.entries(snapshots)) {
+    // `ready` marks the probe's launch, not a screen.
+    if (label === 'ready') continue;
     const file = path.join(dir, label + '.json');
     if (!fs.existsSync(file)) {
       rows.push({label, problems: ['no stock baseline']});

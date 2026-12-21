@@ -218,6 +218,12 @@ const realSetTimeout = globalThis.setTimeout;
 let freezeTimers = false;
 globalThis.setTimeout = function (callback, delay, ...args) {
   if (freezeTimers && delay >= 1000) return 0;
+  if (delay >= 1000 && typeof callback === 'function') {
+    // Armed before the example's URL arrived (a fast first render): it still never fires while the example is open.
+    return realSetTimeout(() => {
+      if (!freezeTimers) callback(...args);
+    }, delay);
+  }
   return realSetTimeout(callback, delay, ...args);
 };
 const freezeFor = url => {

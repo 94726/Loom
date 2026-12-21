@@ -79,7 +79,9 @@ for (const key of examples) {
     fs.mkdirSync(into, {recursive: true});
     if (platform === 'android') {
       adb('pull', remote + '/.', into);
-      fs.appendFileSync(logFile, execFileSync('adb', ['-s', serial, 'logcat', '-d'], {encoding: 'utf8', maxBuffer: 256e6}));
+      const log = execFileSync('adb', ['-s', serial, 'logcat', '-d'], {encoding: 'utf8', maxBuffer: 256e6});
+      fs.appendFileSync(logFile, log);
+      if (log.includes(`Unable to find requested module with key: '${key}'`)) throw new Error('the deep link finds no module');
     } else {
       fs.cpSync(iosRemote(), into, {recursive: true});
     }
