@@ -143,3 +143,10 @@ export function ListCase({
     </View>
   );
 }
+
+// The suffixes of the buttons and outputs a case exposes, for the generated flows.
+export function listControls(vary = {}) {
+  const sets = Object.entries(vary).flatMap(([prop, values]) => [...values.map((_, i) => `set-${prop}-${i}`), `reset-${prop}`]);
+  return ['size-1', 'size-200', 'prepend', 'append', 'remove', 'edit', 'shuffle', 'extra', 'toggle-mount', ...sets];
+}
+export const LIST_OUTS = ['count', 'events'];

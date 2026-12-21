@@ -9,37 +9,138 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'info-renderer'
+    optional: true
+- assertVisible:
+    id: 'info-js-renderer'
+    optional: true
+- assertVisible:
+    id: 'info-js-fold'
+    optional: true
+- assertVisible:
+    id: 'info-main-thread'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/measure
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
     id: 'measure-out'
-    optional: true
 - tapOn:
     id: 'measure-run'
-    optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
     id: 'measure-out'
-    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/set-native-props
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'native-renders'
+    optional: true
+- tapOn:
+    id: 'native-apply'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'native-renders'
+    optional: true
+- tapOn:
+    id: 'native-render'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'native-renders'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/on-layout
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'layout-events'
+    optional: true
+- assertVisible:
+    id: 'layout-count'
+    optional: true
+- tapOn:
+    id: 'layout-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'layout-events'
+    optional: true
+- assertVisible:
+    id: 'layout-count'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/display-modes
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- tapOn:
+    id: 'display-next'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: 'display-next'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
 - openLink: ${SCHEME}://example/LoomRenderer/urgent-update
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'urgent-count'
+    optional: true
+- assertVisible:
+    id: 'urgent-log'
+    optional: true
+- assertVisible:
+    id: 'urgent-count'
+    optional: true
+- assertVisible:
+    id: 'urgent-log'
+    optional: true
+- tapOn:
+    id: 'urgent-press'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'urgent-count'
+    optional: true
+- assertVisible:
+    id: 'urgent-log'
+    optional: true
+- assertVisible:
+    id: 'urgent-count'
+    optional: true
+- assertVisible:
+    id: 'urgent-log'
+    optional: true
+- tapOn:
+    id: 'urgent-press'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'urgent-count'
+    optional: true
+- assertVisible:
+    id: 'urgent-log'
+    optional: true
+- assertVisible:
+    id: 'urgent-count'
+    optional: true
+- assertVisible:
+    id: 'urgent-log'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/large-update-1k
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
@@ -52,32 +153,89 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'style-note'
+    optional: true
+- assertVisible:
+    id: 'style-note'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/pointer-events
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'pointer-log'
+    optional: true
+- assertVisible:
+    id: 'pointer-log'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/which-renderer-runs
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'which-runs-native'
+    optional: true
+- assertVisible:
+    id: 'which-runs-js'
+    optional: true
+- assertVisible:
+    id: 'which-runs-fold'
+    optional: true
+- assertVisible:
+    id: 'which-runs-probe'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/same-state-effects
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/same-context
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
     id: 'same-context-value'
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
     optional: true
 - tapOn:
     id: 'same-context-change'
-    optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
     id: 'same-context-value'
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
     optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/same-refs
 - runFlow: ../helpers/confirm-open.yml
@@ -85,81 +243,196 @@ appId: ${APP_ID}
     timeout: 2000
 - assertVisible:
     id: 'same-refs-out'
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
     optional: true
 - tapOn:
     id: 'same-refs-read'
-    optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
     id: 'same-refs-out'
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
     optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/same-error-boundary
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/same-suspense
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
-- tapOn:
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
     id: 'same-suspense-content'
     optional: true
-- waitForAnimationToEnd:
-    timeout: 1500
-- tapOn:
+- assertVisible:
     id: 'same-suspense-fallback'
     optional: true
+- tapOn:
+    id: 'same-suspense-content'
 - waitForAnimationToEnd:
     timeout: 1500
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
+    optional: true
+- tapOn:
+    id: 'same-suspense-fallback'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
+    optional: true
 - tapOn:
     id: 'same-suspense-show'
-    optional: true
 - waitForAnimationToEnd:
     timeout: 1500
+- assertVisible:
+    id: 'same-boundary-caught'
+    optional: true
+- assertVisible:
+    id: 'same-boundary-ok'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-content'
+    optional: true
+- assertVisible:
+    id: 'same-suspense-fallback'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/fewer-fibers
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'fibers-n'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/signal-vs-state
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
     id: 'signal-vs-state-state'
+- assertVisible:
+    id: 'signal-vs-state-signal'
+    optional: true
+- assertVisible:
+    id: 'signal-vs-state-signal'
     optional: true
 - tapOn:
     id: 'signal-vs-state-signal'
-    optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
     id: 'signal-vs-state-state'
+- assertVisible:
+    id: 'signal-vs-state-signal'
+    optional: true
+- assertVisible:
+    id: 'signal-vs-state-signal'
     optional: true
 - tapOn:
     id: 'signal-vs-state-both'
-    optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
     id: 'signal-vs-state-state'
+- assertVisible:
+    id: 'signal-vs-state-signal'
+    optional: true
+- assertVisible:
+    id: 'signal-vs-state-signal'
     optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/keep-fast-non-urgent
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'nonurgent-n'
+    optional: true
+- assertVisible:
+    id: 'nonurgent-deferred'
+    optional: true
+- assertVisible:
+    id: 'nonurgent-pending'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/keep-fast-split-loop
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'split-loop-done'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/keep-fast-worker
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'worker-out'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/keep-fast-cheap-items
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'cheap-items-renders'
+    optional: true
+- assertVisible:
+    id: 'cheap-items-n'
+    optional: true
 - openLink: ${SCHEME}://example/LoomRenderer/keep-fast-animate-no-js
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
@@ -168,3 +441,6 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertVisible:
+    id: 'mode-main-flag'
+    optional: true

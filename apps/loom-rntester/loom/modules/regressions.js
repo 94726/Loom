@@ -23,7 +23,11 @@ function Reported({id, children, style, toggle}) {
     </View>
   );
 }
-const R = (name, title, props) => add(name, title, () => <Reported id={name} {...props} />);
+const R = (name, title, props) => {
+  add(name, title, () => <Reported id={name} {...props} />);
+  examples[examples.length - 1].outs = ['layout'];
+  if (props.toggle) examples[examples.length - 1].controls = ['toggle'];
+};
 
 // ---- known Fabric bugs ----------------------------------------------------------------------------------------------------
 R('bug-space-around-absolute', 'space-around with only absolute children reports a finite height', {style: {justifyContent: 'space-around', minHeight: 20}, children: <View style={{...chip, position: 'absolute'}} />});

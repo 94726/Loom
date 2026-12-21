@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {startTransition, useDeferredValue} from 'react';
-import {Button, Platform, Text, View} from 'react-native';
+import {Button, Platform, ScrollView, Text, View} from 'react-native';
 import {Loom, useLoomSignal, useLoomComputed, useScrollSource} from 'react-native-loom';
 
 // Module 1, renderer basics. Every example runs in every flavor; under stock it shows the fallback values.

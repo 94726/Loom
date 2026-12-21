@@ -32,6 +32,6 @@ function load(file) {
 const dir = path.join(app, 'loom/modules');
 const out = fs.readdirSync(dir).filter(f => f.endsWith('.js') && !f.includes('.shared.')).map(file => {
   const m = load(path.join(dir, file)).default;
-  return {file, moduleKey: m.moduleKey, examples: m.examples.map(e => e.name), platforms: Object.fromEntries(m.examples.filter(e => e.platform).map(e => [e.name, e.platform]))};
+  return {file, moduleKey: m.moduleKey, examples: m.examples.map(e => e.name), sources: Object.fromEntries(m.examples.map(e => [e.name, String(e.render)])), controls: Object.fromEntries(m.examples.filter(e => e.controls).map(e => [e.name, e.controls])), outs: Object.fromEntries(m.examples.filter(e => e.outs).map(e => [e.name, e.outs])), platforms: Object.fromEntries(m.examples.filter(e => e.platform).map(e => [e.name, e.platform]))};
 });
 console.log(JSON.stringify(out));

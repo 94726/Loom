@@ -2,7 +2,7 @@
 // Opens every RNTester example through its deep link on one flavor, dumps the native view tree of each and checks the
 // app stays alive. Usage: node scripts/run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]
 // Flags: --tab loom runs the Loom tab's examples (key <module>/<name>) with their pass rules from loom/rules.js, written to
-// <out dir>/<flavor>-rules.json; --cold also restarts the app with clean data per example (startup cases).
+// <out dir>/<flavor>-rules.json; --per module opens each module's screen once (all its examples on it) instead of one example per launch; --cold also restarts the app with clean data per example (startup cases).
 // Record the Loom baselines with LOOM_ORACLE_BASELINES=/Volumes/Data/loom-oracle-baselines/loom.
 // Then: node scripts/oracle-diff.mjs record|diff <android|ios> <out dir>/<flavor>-snapshots
 import fs from 'node:fs';
@@ -17,6 +17,7 @@ const flags = process.argv.slice(2);
 const flag = name => { const i = flags.indexOf(name); return i < 0 ? null : flags.splice(i, 2 - (name === '--cold' ? 1 : 0))[1] ?? true; };
 const tab = flag('--tab') ?? 'components';
 const cold = flag('--cold') === true;
+const perModule = flag('--per') === 'module';
 const [platform, flavor, outDir, device = platform === 'android' ? 'emulator-5554' : 'booted'] = flags;
 if (flavor?.includes(',')) {
   // A flavor list runs once per flavor, in order.
@@ -35,10 +36,11 @@ const rules = {};
 if (tab === 'loom') {
   const loomRules = (await import('node:module')).createRequire(import.meta.url)(path.join(app, 'loom/rules.js'));
   for (const m of JSON.parse(execFileSync('node', [path.join(app, 'scripts/loom-names.mjs')], {encoding: 'utf8'}))) {
+    if (perModule) examples.push(m.moduleKey);
     for (const name of m.examples) {
       if (m.platforms[name] != null && m.platforms[name] !== platform) continue;
-      examples.push(`${m.moduleKey}/${name}`);
-      rules[`${m.moduleKey}/${name}`] = (loomRules[m.moduleKey] ?? []).find(([pattern]) => pattern.test(name))?.[1];
+      if (!perModule) examples.push(`${m.moduleKey}/${name}`);
+      if (!perModule) rules[`${m.moduleKey}/${name}`] = (loomRules[m.moduleKey] ?? []).find(([pattern]) => pattern.test(name))?.[1];
     }
   }
 } else for (const match of list.matchAll(/key:\s*'([^']+)'[^}]*?require\('\.\.\/examples\/([^/']+)\//gs)) {
@@ -68,6 +70,7 @@ const settle = JSON.parse(fs.readFileSync(path.join(app, 'settle-examples.json')
 const results = {};
 for (const key of examples) {
   if (only != null && !only.includes(key)) continue;
+  const startedAt = Date.now();
   try {
     if (cold && platform === 'android') adb('shell', 'pm', 'clear', pkg);
     if (platform === 'android') {
@@ -110,7 +113,10 @@ for (const key of examples) {
     } else {
       fs.cpSync(iosRemote(), into, {recursive: true});
     }
-    results[key] = alive ? 'ok' : 'crashed';
+    const reports = path.join(os.homedir(), 'Library/Logs/DiagnosticReports');
+    const crashReport = platform === 'ios' && fs.existsSync(reports) && fs.readdirSync(reports).some(name => /^RNTesterApp-.*\.ips$/.test(name) && fs.statSync(path.join(reports, name)).mtimeMs > startedAt);
+    const fatal = crashReport || platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('FATAL EXCEPTION');
+    results[key] = alive && !fatal ? 'ok' : 'crashed';
   } catch (error) {
     results[key] = `error: ${String(error.message).split('\n')[0]}`;
   }

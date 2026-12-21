@@ -32,6 +32,17 @@ const supported = () => {
   }
 };
 
+// A throw from library code while the view is written reaches React as a render error: the boundary reports it.
+class Boundary extends React.Component {
+  state = {error: null};
+  static getDerivedStateFromError(error) {
+    return {error};
+  }
+  render() {
+    return this.state.error ? <T id={`${this.props.id}-caught`}>{String(this.state.error.message)}</T> : this.props.children;
+  }
+}
+
 // A view that takes `props` and reports the outcome of its definition.
 function Prop({id, define, props, children, style}) {
   const outcome = once(id, define);
@@ -39,7 +50,7 @@ function Prop({id, define, props, children, style}) {
   const live = typeof props === 'function' ? props(toggle) : props;
   return (
     <View testID={`${id}-root`}>
-      <View testID={`${id}-target`} style={[box, style]} {...live}>{children}</View>
+      <Boundary id={id}><View testID={`${id}-target`} style={[box, style]} {...live}>{children}</View></Boundary>
       <T id={`${id}-outcome`}>{outcome}</T>
       <Btn id={`${id}-toggle`} title="Change value" onPress={() => setToggle(t => !t)} />
     </View>

@@ -8,7 +8,7 @@ import {
   useLoomStore,
 } from 'react-native-loom';
 import {ViewTransition} from 'react';
-import {ListCase, Row, heights, makeData, supported} from './lists.shared';
+import {LIST_OUTS, ListCase, Row, heights, makeData, listControls, supported} from './lists.shared';
 
 // Target: 120 examples, written: 119 (RNTester's FlatListExample has about 40). Every case shows a fixed-height list with the same
 // controls: resize, prepend, append, remove, reverse, edit, extraData, remount, rapid changes, and per-prop value
@@ -38,8 +38,9 @@ const scrollControls = id => ctx => (
 const cases = [];
 // name, title, config, twin?: also register a FlatList twin
 function add(name, title, config, {twin = false, platform} = {}) {
-  cases.push({name, title: `LOOM: ${title}`, platform, render: () => <ListCase id={name} {...config} />});
-  if (twin) cases.push({name: `${name}-flatlist`, title: `LOOM: ${title} (FlatList twin)`, platform, render: () => <ListCase id={`${name}-flatlist`} twin {...config} />});
+  const controls = listControls(config.vary);
+  cases.push({name, title: `LOOM: ${title}`, platform, controls, outs: LIST_OUTS, render: () => <ListCase id={name} {...config} />});
+  if (twin) cases.push({name: `${name}-flatlist`, title: `LOOM: ${title} (FlatList twin)`, platform, controls, outs: LIST_OUTS, render: () => <ListCase id={`${name}-flatlist`} twin {...config} />});
 }
 
 // ---- data -----------------------------------------------------------------------------------------------------
@@ -132,7 +133,7 @@ const viewableLog = ctx => ({onViewableItemsChanged: ({viewableItems, changed}) 
 add('viewable', 'onViewableItemsChanged', {n: 40, props: viewableLog}, {twin: true});
 add('viewable-percent', 'viewabilityConfig itemVisiblePercentThreshold', {n: 40, props: ctx => ({...viewableLog(ctx), viewabilityConfig: {itemVisiblePercentThreshold: 50}}), vary: {viewabilityConfig: [{itemVisiblePercentThreshold: 100}, {itemVisiblePercentThreshold: 1}]}}, {twin: true});
 add('viewable-area', 'viewabilityConfig viewAreaCoveragePercentThreshold', {n: 40, props: ctx => ({...viewableLog(ctx), viewabilityConfig: {viewAreaCoveragePercentThreshold: 50}})}, {twin: true});
-add('viewable-min-time', 'viewabilityConfig minimumViewTime', {n: 40, props: ctx => ({...viewableLog(ctx), viewabilityConfig: {minimumViewTime: 500}})}, {twin: true});
+add('viewable-min-time', 'viewabilityConfig minimumViewTime', {n: 40, props: ctx => ({...viewableLog(ctx), viewabilityConfig: {itemVisiblePercentThreshold: 50, minimumViewTime: 500}})}, {twin: true});
 add('items-shown', 'onItemsShown', {n: 60, props: ctx => ({onItemsShown: keys => ctx.log(`shown ${keys.length}`)})});
 
 // ---- reordering -----------------------------------------------------------------------------------------------
