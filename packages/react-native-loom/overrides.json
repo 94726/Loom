@@ -658,6 +658,13 @@
     },
     {
       "type": "patch",
+      "file": "React/CoreModules/RCTStatusBarManager.mm",
+      "area": "startup",
+      "layer": "ios",
+      "baseHash": "bc794c694661b483078e141351b6dc66f29ecfe63348db895b8aefd9e5296ed8"
+    },
+    {
+      "type": "patch",
       "file": "React/CoreModules/RCTTiming.mm",
       "area": "startup",
       "layer": "ios",
