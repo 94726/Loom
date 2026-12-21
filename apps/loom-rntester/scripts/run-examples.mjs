@@ -114,7 +114,10 @@ for (const key of examples) {
       fs.cpSync(iosRemote(), into, {recursive: true});
     }
     const reports = path.join(os.homedir(), 'Library/Logs/DiagnosticReports');
-    const crashReport = platform === 'ios' && fs.existsSync(reports) && fs.readdirSync(reports).some(name => /^RNTesterApp-.*\.ips$/.test(name) && fs.statSync(path.join(reports, name)).mtimeMs > startedAt);
+    const hasReport = () => fs.existsSync(reports) && fs.readdirSync(reports).some(name => /^RNTesterApp-.*\.ips$/.test(name) && fs.statSync(path.join(reports, name)).mtimeMs > startedAt);
+    // The report of a crash is written a moment after the process dies: wait for it before the next example's window opens.
+    for (let wait = 0; platform === 'ios' && !alive && !hasReport() && wait < 8; wait++) execFileSync('sleep', ['0.25']);
+    const crashReport = platform === 'ios' && hasReport();
     const fatal = crashReport || platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('FATAL EXCEPTION');
     const warned = platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('that no commit created');
     results[key] = alive && !fatal ? (warned ? 'a cell references a tag no commit created' : 'ok') : 'crashed';

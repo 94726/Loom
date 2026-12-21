@@ -1450,6 +1450,26 @@ appId: ${APP_ID}
     id: 'prop-expand-throws-out'
     optional: true
 - tapOn:
+    id: 'prop-expand-throws-update'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-out'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'prop-expand-throws-caught'
+    timeout: 8000
+- tapOn:
     id: 'prop-expand-throws-toggle'
     optional: true
 - waitForAnimationToEnd:
@@ -1516,6 +1536,96 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'prop-expand-throws-out'
+    optional: true
+- openLink: ${SCHEME}://example/LoomLibraries/prop-expand-throws-update
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'prop-expand-throws-update-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-out'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-update-toggle'
+- extendedWaitUntil:
+    visible:
+      id: 'prop-expand-throws-update-caught'
+    timeout: 8000
+- tapOn:
+    id: 'prop-expand-throws-update-toggle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-update-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-out'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-update-send'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-update-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-out'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-update-dark'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-update-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-out'
+    optional: true
+- tapOn:
+    id: 'prop-expand-throws-update-light'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'prop-expand-throws-update-root'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-target'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-outcome'
+    optional: true
+- assertVisible:
+    id: 'prop-expand-throws-update-out'
     optional: true
 - openLink: ${SCHEME}://example/LoomLibraries/prop-expand-text
 - runFlow: ../helpers/confirm-open.yml

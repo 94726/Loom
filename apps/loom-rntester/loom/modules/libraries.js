@@ -77,6 +77,7 @@ P('prop-no-options', 'defineProp with no options', () => defineProp('lrPlain'), 
 P('prop-invalid-name', 'defineProp with an invalid name throws', () => defineProp(''), {});
 P('prop-invalid-option', 'defineProp with expand that is not a function throws', () => defineProp('lrBadExpand', {expand: 3}), {});
 P('prop-expand-throws', 'an expand that throws does not break the render', () => defineProp('lrThrows', {expand: () => { throw new Error('boom'); }}), {lrThrows: 1});
+P('prop-expand-throws-update', 'an expand that throws on an update reaches the boundary of its view', () => defineProp('lrThrowsLater', {expand: v => { if (v === 2) throw new Error('boom'); return {style: {opacity: 0.8}}; }}), t => ({lrThrowsLater: t ? 2 : 1}));
 P('prop-expand-text', 'defineProp expand on a Text', () => defineProp('lrTextTone', {on: 'Text', expand: v => ({style: {color: v}})}), {});
 add('prop-text-target', 'a defined prop applies to Text', () => {
   const outcome = once('prop-text-target', () => defineProp('lrTone', {expand: v => ({style: {color: v}})}));
