@@ -40,6 +40,21 @@ function literalIds(source, name) {
 }
 // Assertions a generated flow cannot derive: the example's own pass condition.
 const EXTRA = {
+  'propsig': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'propsig-value'", "      text: '2'", '    timeout: 5000',
+  ],
+  'ctxsig': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'ctxsig-value'", "      text: '2'", '    timeout: 5000',
+  ],
+  'hooksig': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'hooksig-value'", "      text: '2'", '    timeout: 5000',
+  ],
+  'storepath': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'storepath-value'", "      text: 'Bob'", '    timeout: 5000',
+  ],
+  'stylearray': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'stylearray-value'", "      text: 'width 80'", '    timeout: 5000',
+  ],
   'render-interrupted': [
     '- tapOn:', "    id: 'render-interrupted-restart'",
     '- extendedWaitUntil:', '    visible:', "      id: 'render-interrupted-discarded'", "      text: '[1-9][0-9]*'", '    timeout: 8000',

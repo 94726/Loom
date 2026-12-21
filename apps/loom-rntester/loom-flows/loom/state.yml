@@ -2549,6 +2549,117 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'once-runs'
     optional: true
+- openLink: ${SCHEME}://example/LoomState/propsig
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/propsig'
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
+- assertVisible:
+    id: 'propsig-value'
+- tapOn:
+    id: 'propsig-set'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'propsig-value'
+- extendedWaitUntil:
+    visible:
+      id: 'propsig-value'
+      text: '2'
+    timeout: 5000
+- openLink: ${SCHEME}://example/LoomState/ctxsig
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/ctxsig'
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
+- assertVisible:
+    id: 'ctxsig-value'
+- tapOn:
+    id: 'ctxsig-set'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'ctxsig-value'
+- extendedWaitUntil:
+    visible:
+      id: 'ctxsig-value'
+      text: '2'
+    timeout: 5000
+- openLink: ${SCHEME}://example/LoomState/hooksig
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/hooksig'
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
+- assertVisible:
+    id: 'hooksig-value'
+- tapOn:
+    id: 'hooksig-set'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'hooksig-value'
+- extendedWaitUntil:
+    visible:
+      id: 'hooksig-value'
+      text: '2'
+    timeout: 5000
+- openLink: ${SCHEME}://example/LoomState/storepath
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/storepath'
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
+- assertVisible:
+    id: 'storepath-value'
+- tapOn:
+    id: 'storepath-set'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'storepath-value'
+- extendedWaitUntil:
+    visible:
+      id: 'storepath-value'
+      text: 'Bob'
+    timeout: 5000
+- openLink: ${SCHEME}://example/LoomState/stylearray
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'loom-example-LoomState/stylearray'
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
+- assertVisible:
+    id: 'stylearray-value'
+- tapOn:
+    id: 'stylearray-box'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'stylearray-value'
+- tapOn:
+    id: 'stylearray-set'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'stylearray-value'
+- extendedWaitUntil:
+    visible:
+      id: 'stylearray-value'
+      text: 'width 80'
+    timeout: 5000
 - openLink: ${SCHEME}://example/LoomState/component-passing-signals
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:

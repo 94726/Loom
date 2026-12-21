@@ -1056,6 +1056,74 @@ function CombinationStoreAndSignalAndState() {
   );
 }
 
+// ---- signals reach any View or Text, whichever renderer runs ---------------------------------------------------
+
+function FallbackLabel({text}) {
+  return <Text testID="propsig-value">{text}</Text>;
+}
+function FallbackProp() {
+  const count = useLoomSignal(1);
+  return (
+    <Frame id="state-fallback-prop">
+      <FallbackLabel text={count} />
+      <Btn id="propsig-set" title="Set" onPress={() => count.value++} />
+    </Frame>
+  );
+}
+
+const FallbackContext = React.createContext(null);
+function FallbackContextLabel() {
+  const sig = React.useContext(FallbackContext);
+  return <Text testID="ctxsig-value">{sig}</Text>;
+}
+function FallbackInContext() {
+  const count = useLoomSignal(1);
+  return (
+    <Frame id="state-fallback-context">
+      <FallbackContext.Provider value={count}>
+        <FallbackContextLabel />
+      </FallbackContext.Provider>
+      <Btn id="ctxsig-set" title="Set" onPress={() => count.value++} />
+    </Frame>
+  );
+}
+
+function useFallbackCounter() {
+  const sig = useLoomSignal(1);
+  return [sig, () => sig.value++];
+}
+function FallbackFromHook() {
+  const [sig, bump] = useFallbackCounter();
+  return (
+    <Frame id="state-fallback-hook">
+      <Text testID="hooksig-value">{sig}</Text>
+      <Btn id="hooksig-set" title="Set" onPress={bump} />
+    </Frame>
+  );
+}
+
+function FallbackStorePath() {
+  const store = useLoomStore({user: {name: 'Ada'}});
+  return (
+    <Frame id="state-fallback-store">
+      <Text testID="storepath-value">{store.user.name}</Text>
+      <Btn id="storepath-set" title="Set" onPress={() => (store.user.name = 'Bob')} />
+    </Frame>
+  );
+}
+
+function FallbackStyleArray() {
+  const width = useLoomSignal(40);
+  const [measured, setMeasured] = React.useState(0);
+  return (
+    <Frame id="state-fallback-style">
+      <View testID="stylearray-box" onLayout={event => setMeasured(Math.round(event.nativeEvent.layout.width))} style={[{height: 20, backgroundColor: '#4a90d9'}, {width}]} />
+      <Out id="stylearray-value">{`width ${measured}`}</Out>
+      <Btn id="stylearray-set" title="Set" onPress={() => (width.value = 80)} />
+    </Frame>
+  );
+}
+
 const plainOrLoom = (name, title, render) => [
   {name, title: `LOOM: ${title}`, render: () => render(false)},
   {name: `${name}-plain`, title: `LOOM: ${title} (useState twin)`, render: () => render(true)},
@@ -1089,6 +1157,11 @@ const examples = [
   {name: 'store-global', title: 'LOOM: createStore at module scope with a name', render: StoreGlobal},
   {name: 'component-props', title: 'LOOM: loomComponent props arrive as signals', render: LoomComponentProps},
   {name: 'component-runs-once', title: 'LOOM: loomComponent body runs once', render: BodyRunsOnce},
+  {name: 'propsig', title: 'LOOM: a signal passed as a prop to a Text', render: FallbackProp},
+  {name: 'ctxsig', title: 'LOOM: a signal read from context into a Text', render: FallbackInContext},
+  {name: 'hooksig', title: 'LOOM: a signal returned by a custom hook into a Text', render: FallbackFromHook},
+  {name: 'storepath', title: 'LOOM: a store member path in a Text', render: FallbackStorePath},
+  {name: 'stylearray', title: 'LOOM: a signal as a style array leaf', render: FallbackStyleArray},
   {name: 'component-passing-signals', title: 'LOOM: passing a signal to a child', render: PassingSignals},
   {name: 'reading-binding', title: 'LOOM: a read in a View or Text is a binding', render: ReadingBinding},
   {name: 'reading-tracked', title: 'LOOM: a read in the body is a tracked render', render: ReadingTracked},
