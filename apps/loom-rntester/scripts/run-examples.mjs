@@ -116,7 +116,8 @@ for (const key of examples) {
     const reports = path.join(os.homedir(), 'Library/Logs/DiagnosticReports');
     const crashReport = platform === 'ios' && fs.existsSync(reports) && fs.readdirSync(reports).some(name => /^RNTesterApp-.*\.ips$/.test(name) && fs.statSync(path.join(reports, name)).mtimeMs > startedAt);
     const fatal = crashReport || platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('FATAL EXCEPTION');
-    results[key] = alive && !fatal ? 'ok' : 'crashed';
+    const warned = platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('that no commit created');
+    results[key] = alive && !fatal ? (warned ? 'a cell references a tag no commit created' : 'ok') : 'crashed';
   } catch (error) {
     results[key] = `error: ${String(error.message).split('\n')[0]}`;
   }

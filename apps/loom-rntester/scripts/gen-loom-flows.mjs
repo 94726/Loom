@@ -38,6 +38,13 @@ function literalIds(source, name) {
   }
   return {controls: [...controls], outs: [...outs]};
 }
+// Assertions a generated flow cannot derive: the example's own pass condition.
+const EXTRA = {
+  'render-interrupted': [
+    '- tapOn:', "    id: 'render-interrupted-restart'",
+    '- extendedWaitUntil:', '    visible:', "      id: 'render-interrupted-discarded'", "      text: '[1-9][0-9]*'", '    timeout: 8000',
+  ],
+};
 const files = fs.readdirSync(modulesDir).filter(f => f.endsWith('.js') && !f.includes('.shared.'));
 const names = JSON.parse(require('node:child_process').execFileSync('node', [path.join(app, 'scripts/loom-names.mjs')], {encoding: 'utf8'}));
 for (const file of files) {
@@ -72,6 +79,7 @@ for (const file of files) {
       lines.push('- tapOn:', `    id: '${id}'`, '- waitForAnimationToEnd:', '    timeout: 1500');
       assertOuts();
     }
+    lines.push(...(EXTRA[name] ?? []));
     for (const id of optionalControls.slice(0, 12)) {
       lines.push('- tapOn:', `    id: '${id}'`, '    optional: true', '- waitForAnimationToEnd:', '    timeout: 1500');
       assertOuts();

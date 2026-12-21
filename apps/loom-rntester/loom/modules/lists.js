@@ -44,25 +44,45 @@ function add(name, title, config, {twin = false, platform} = {}) {
 }
 
 // ---- renders React throws away: a row's host views register with their cell only once the commit creates them ----------
-function SlowRow({item}) {
-  const title = React.useDeferredValue(item.title);
+const interrupted = {renders: 0, commits: 0};
+// Counts the row's renders and commits, and takes a couple of milliseconds so a render yields to the timer below.
+function RowProbe() {
+  interrupted.renders += 1;
+  React.useLayoutEffect(() => {
+    interrupted.commits += 1;
+  });
   const until = Date.now() + 2;
   while (Date.now() < until);
-  return <Row item={{...item, title}} />;
+  return null;
 }
-add('render-interrupted', 'rows whose render a transition restart interrupts', {
+function InterruptControls({setData}) {
+  const [discarded, setDiscarded] = React.useState('');
+  return (
+    <>
+      <Button
+        testID="render-interrupted-restart"
+        title="Restart"
+        onPress={() => {
+          interrupted.renders = 0;
+          interrupted.commits = 0;
+          React.startTransition(() => setData(d => d.map(x => ({...x, title: `${x.title}a`}))));
+          setTimeout(() => setData(d => d.map(x => ({...x, title: `${x.title}b`}))), 8);
+          setTimeout(() => setDiscarded(String(interrupted.renders - interrupted.commits)), 1500);
+        }}
+      />
+      <Text testID="render-interrupted-discarded">{discarded}</Text>
+    </>
+  );
+}
+add('render-interrupted', 'rows whose render a restart interrupts keep their bindings', {
   n: 30,
-  renderRow: ({item}) => <SlowRow item={item} />,
-  children: ctx => (
-    <Button
-      testID="render-interrupted-restart"
-      title="Restart twice"
-      onPress={() => {
-        React.startTransition(() => ctx.setData(d => d.map(x => ({...x, title: `${x.title}a`}))));
-        React.startTransition(() => ctx.setData(d => d.map(x => ({...x, title: `${x.title}b`}))));
-      }}
-    />
+  renderRow: ({item}) => (
+    <View testID={`render-interrupted-row-${item.id}`} style={{height: item.h, paddingHorizontal: 12, justifyContent: 'center'}}>
+      <Text>{item.title}</Text>
+      <RowProbe />
+    </View>
   ),
+  children: ctx => <InterruptControls setData={ctx.setData} />,
 });
 class RowBoundary extends React.Component {
   state = {error: null};
@@ -73,15 +93,16 @@ class RowBoundary extends React.Component {
     return this.state.error ? <Text testID="render-sibling-throws-caught">{String(this.state.error.message)}</Text> : this.props.children;
   }
 }
-function MaybeThrowingRow({item, bad}) {
+function Thrower({bad}) {
   if (bad) throw new Error('row render failed');
-  return <Row item={item} />;
+  return null;
 }
-add('render-sibling-throws', 'a row that throws while its siblings render', {
+add('render-sibling-throws', 'a sibling that throws after a bound row view was created', {
   n: 12,
   renderRow: ({item, index}) => (
     <RowBoundary>
-      <MaybeThrowingRow item={item} bad={index === 3} />
+      <Row item={item} />
+      <Thrower bad={index === 3} />
     </RowBoundary>
   ),
 });
