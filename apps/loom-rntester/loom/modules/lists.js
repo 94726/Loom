@@ -55,11 +55,14 @@ function RowProbe() {
   while (Date.now() < until);
   return null;
 }
-function InterruptControls({setData}) {
+const inlineBox = {height: 240};
+// Inline LoomList with an inline renderItem, so react-native-loom/babel compiles the row's host views into bindings.
+function InterruptedList() {
+  const [data, setData] = React.useState(() => makeData(30, heights.uniform));
   const [discarded, setDiscarded] = React.useState('');
   const [unplaced, setUnplaced] = React.useState('');
   return (
-    <>
+    <View testID="render-interrupted-root">
       <Button
         testID="render-interrupted-restart"
         title="Restart"
@@ -76,19 +79,26 @@ function InterruptControls({setData}) {
       />
       <Text testID="render-interrupted-discarded">{discarded}</Text>
       <Text testID="render-interrupted-unplaced">{unplaced}</Text>
-    </>
+      {supported ? (
+        <View style={inlineBox}>
+          <LoomList
+            data={data}
+            keyExtractor={it => it.id}
+            renderItem={({item}) => (
+              <View style={{height: 40, paddingHorizontal: 12, justifyContent: 'center'}}>
+                <Text>{item.title}</Text>
+                <RowProbe />
+              </View>
+            )}
+          />
+        </View>
+      ) : (
+        <Text testID="render-interrupted-fallback">LoomList needs the Loom renderer.</Text>
+      )}
+    </View>
   );
 }
-add('render-interrupted', 'rows whose render a restart interrupts keep their bindings', {
-  n: 30,
-  renderRow: ({item}) => (
-    <View testID={`render-interrupted-row-${item.id}`} style={{height: item.h, paddingHorizontal: 12, justifyContent: 'center'}}>
-      <Text>{item.title}</Text>
-      <RowProbe />
-    </View>
-  ),
-  children: ctx => <InterruptControls setData={ctx.setData} />,
-});
+cases.push({name: 'render-interrupted', title: 'LOOM: rows whose render a restart interrupts keep their bindings', render: () => <InterruptedList />});
 class RowBoundary extends React.Component {
   state = {error: null};
   static getDerivedStateFromError(error) {
@@ -102,24 +112,38 @@ function Thrower({bad}) {
   if (bad) throw new Error('row render failed');
   return null;
 }
-function UnplacedCount() {
-  const [value, setValue] = React.useState('');
+function SiblingThrowsList() {
+  const data = React.useMemo(() => makeData(12, heights.uniform), []);
+  const [unplaced, setUnplaced] = React.useState('');
   React.useEffect(() => {
-    const timer = setTimeout(() => setValue(String(globalThis.__LOOM_UNPLACED__ ?? 0)), 1500);
+    const timer = setTimeout(() => setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 0)), 1500);
     return () => clearTimeout(timer);
   }, []);
-  return <Text testID="render-sibling-throws-unplaced">{value}</Text>;
+  return (
+    <View testID="render-sibling-throws-root">
+      <Text testID="render-sibling-throws-unplaced">{unplaced}</Text>
+      {supported ? (
+        <View style={inlineBox}>
+          <LoomList
+            data={data}
+            keyExtractor={it => it.id}
+            renderItem={({item, index}) => (
+              <RowBoundary>
+                <View style={{height: 40, paddingHorizontal: 12, justifyContent: 'center'}}>
+                  <Text>{item.title}</Text>
+                </View>
+                <Thrower bad={index === 3} />
+              </RowBoundary>
+            )}
+          />
+        </View>
+      ) : (
+        <Text testID="render-sibling-throws-fallback">LoomList needs the Loom renderer.</Text>
+      )}
+    </View>
+  );
 }
-add('render-sibling-throws', 'a sibling that throws after a bound row view was created', {
-  n: 12,
-  children: () => <UnplacedCount />,
-  renderRow: ({item, index}) => (
-    <RowBoundary>
-      <Row item={item} />
-      <Thrower bad={index === 3} />
-    </RowBoundary>
-  ),
-});
+cases.push({name: 'render-sibling-throws', title: 'LOOM: a sibling that throws after a bound row view was created', render: () => <SiblingThrowsList />});
 
 // ---- data -----------------------------------------------------------------------------------------------------
 add('data-basic', 'data: 20 rows', {n: 20}, {twin: true});
