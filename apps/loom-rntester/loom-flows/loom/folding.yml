@@ -9,6 +9,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-static-a'
     optional: true
@@ -22,6 +24,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-card-footer'
     optional: true
@@ -29,6 +33,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-pressable-title'
     optional: true
@@ -45,6 +51,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-pressable-ripple-presses'
     optional: true
@@ -52,6 +60,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-spread-a'
     optional: true
@@ -59,6 +69,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-string-a'
     optional: true
@@ -69,6 +81,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - tapOn:
     id: 'fold-key-reverse'
     optional: true
@@ -78,6 +92,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-observed-child'
     optional: true
@@ -99,6 +115,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-ref-out'
     optional: true
@@ -114,6 +132,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-state-parent'
     optional: true
@@ -137,6 +157,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-containers-text'
     optional: true
@@ -144,6 +166,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-fn-note'
     optional: true
@@ -151,6 +175,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-template-count'
     optional: true
@@ -174,6 +200,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'fold-root-extras-a'
     optional: true

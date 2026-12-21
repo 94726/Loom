@@ -67,10 +67,13 @@ fs.writeFileSync(logFile, '');
 const only = process.env.ONLY?.split(',');
 // Examples that load from the network: the extra time (ms) after which all their load events have fired.
 const settle = JSON.parse(fs.readFileSync(path.join(app, 'settle-examples.json'), 'utf8'));
+// A card of RNTester's home list: when the dump holds it, the deep link did not open the example.
+const HOME_MARKER = 'A set test cases for the Fabric Interop Layer.';
 const results = {};
 for (const key of examples) {
   if (only != null && !only.includes(key)) continue;
   const startedAt = Date.now();
+  let opened = true;
   try {
     if (cold && platform === 'android') adb('shell', 'pm', 'clear', pkg);
     if (platform === 'android') {
@@ -95,8 +98,13 @@ for (const key of examples) {
       } catch {}
       const done = fs.readdirSync(probe).some(name => {
         try {
-          const json = JSON.parse(fs.readFileSync(path.join(probe, name), 'utf8'));
-          return json.label === `ex-${key}` && (json.trees != null || json.error != null);
+          const raw = fs.readFileSync(path.join(probe, name), 'utf8');
+          const json = JSON.parse(raw);
+          if (json.label === `ex-${key}` && (json.trees != null || json.error != null)) {
+            opened = !raw.includes(HOME_MARKER);
+            return true;
+          }
+          return false;
         } catch { return false; }
       });
       fs.rmSync(probe, {recursive: true, force: true});
@@ -120,7 +128,7 @@ for (const key of examples) {
     const crashReport = platform === 'ios' && hasReport();
     const fatal = crashReport || platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('FATAL EXCEPTION');
     const warned = platform === 'android' && fs.readFileSync(logFile, 'utf8').split(`example/${key}`).pop().includes('that no commit created');
-    results[key] = alive && !fatal ? (warned ? 'a cell references a tag no commit created' : 'ok') : 'crashed';
+    results[key] = alive && !fatal && !opened ? 'not-opened' : alive && !fatal ? (warned ? 'a cell references a tag no commit created' : 'ok') : 'crashed';
   } catch (error) {
     results[key] = `error: ${String(error.message).split('\n')[0]}`;
   }

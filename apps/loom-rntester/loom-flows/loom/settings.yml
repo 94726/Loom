@@ -9,6 +9,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-asyncText-root'
     optional: true
@@ -127,6 +129,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-asyncTextFirstDraw-root'
     optional: true
@@ -245,6 +249,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-asyncTextResize-root'
     optional: true
@@ -363,6 +369,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-earlyCreate-root'
     optional: true
@@ -481,6 +489,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-parallelText-root'
     optional: true
@@ -599,6 +609,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-jankReporter-root'
     optional: true
@@ -717,6 +729,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-jankBudgetMs-root'
     optional: true
@@ -835,6 +849,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-profileWorker-root'
     optional: true
@@ -953,6 +969,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-asyncMeasure-root'
     optional: true
@@ -1071,6 +1089,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-deferHiddenViews-root'
     optional: true
@@ -1205,6 +1225,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-computeAhead-root'
     optional: true
@@ -1323,6 +1345,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-inlineCommits-root'
     optional: true
@@ -1441,6 +1465,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-presentFirst-root'
     optional: true
@@ -1559,6 +1585,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-propCheck-root'
     optional: true
@@ -1693,6 +1721,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-transitions-root'
     optional: true
@@ -1841,6 +1871,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-textGlyphBounds-text'
 - assertVisible:
@@ -1973,6 +2005,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-transitions-instant-state'
 - assertVisible:
@@ -2084,6 +2118,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-invalid-writes-root'
     optional: true
@@ -2219,6 +2255,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-unknown-key-root'
     optional: true
@@ -2354,6 +2392,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-all-root'
     optional: true
@@ -2472,6 +2512,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'setting-top-of-index-root'
     optional: true
@@ -2590,6 +2632,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-renderer-values'
 - assertVisible:
@@ -2665,6 +2709,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-jsRenderer-root'
     optional: true
@@ -2732,6 +2778,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-jsFold-root'
     optional: true
@@ -2799,6 +2847,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-jsOnMainThread-root'
     optional: true
@@ -2866,6 +2916,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-worker-root'
     optional: true
@@ -2933,6 +2985,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-version-root'
     optional: true
@@ -3000,6 +3054,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-renderer-values-root'
     optional: true
@@ -3067,6 +3123,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'info-read-only-out'
 - assertVisible:
@@ -3141,6 +3199,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'startup-setting-snapshot-root'
     optional: true
@@ -3191,6 +3251,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'startup-setting-snapshotTrace-root'
     optional: true
@@ -3241,6 +3303,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'startup-setting-snapshotIgnoreSystemScheme-root'
     optional: true
@@ -3291,6 +3355,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'startup-settings-read-root'
     optional: true
@@ -3341,6 +3407,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'mode-report-out'
 - assertVisible:
@@ -3435,6 +3503,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'mode-tap-latency-root'
     optional: true
@@ -3536,6 +3606,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'mode-slow-js-root'
     optional: true
@@ -3637,6 +3709,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'store-set-key-out'
 - assertVisible:

@@ -9,6 +9,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-status-rows'
     optional: true
@@ -76,6 +78,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-flags-rows'
     optional: true
@@ -143,6 +147,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-capture-rows'
     optional: true
@@ -210,6 +216,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-disable-rows'
     optional: true
@@ -277,6 +285,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-clear-all-rows'
     optional: true
@@ -344,6 +354,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-variant-rows'
     optional: true
@@ -411,6 +423,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'api-bad-calls-rows'
     optional: true
@@ -478,6 +492,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-component-rows'
     optional: true
@@ -545,6 +561,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-zero-delay-rows'
     optional: true
@@ -612,6 +630,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-sensitive-rows'
     optional: true
@@ -679,6 +699,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-max-age-rows'
     optional: true
@@ -746,6 +768,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-default-delay-rows'
     optional: true
@@ -813,6 +837,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-render-only-children-rows'
     optional: true
@@ -880,6 +906,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'capture-twice-rows'
     optional: true
@@ -947,6 +975,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-default-rows'
     optional: true
@@ -1014,6 +1044,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-id-rows'
     optional: true
@@ -1081,6 +1113,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-ready-false-rows'
     optional: true
@@ -1148,6 +1182,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-color-rows'
     optional: true
@@ -1215,6 +1251,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-view-props-rows'
     optional: true
@@ -1282,6 +1320,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-nested-outer'
 - assertVisible:
@@ -1385,6 +1425,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'shell-with-snapshot-rows'
     optional: true
@@ -1452,6 +1494,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'screen-snapshot-rows'
     optional: true
@@ -1551,6 +1595,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'screen-snapshot-sensitive-rows'
     optional: true
@@ -1618,6 +1664,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'screen-snapshot-view-props-rows'
     optional: true
@@ -1685,6 +1733,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'screen-prerender-rows'
     optional: true
@@ -1784,6 +1834,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'screen-prerender-paused-rows'
     optional: true
@@ -1851,6 +1903,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'screen-prerender-skips-stored-rows'
     optional: true
@@ -1918,6 +1972,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-preset-fade-rows'
     optional: true
@@ -1985,6 +2041,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-preset-zoom-rows'
     optional: true
@@ -2052,6 +2110,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-preset-reveal-rows'
     optional: true
@@ -2119,6 +2179,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-preset-slideUp-rows'
     optional: true
@@ -2186,6 +2248,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-preset-options-logo'
 - assertVisible:
@@ -2261,6 +2325,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-keyframes-rows'
     optional: true
@@ -2328,6 +2394,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-flat-and-transform-rows'
     optional: true
@@ -2395,6 +2463,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-duration-delay-rows'
     optional: true
@@ -2462,6 +2532,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-default-duration-rows'
     optional: true
@@ -2529,6 +2601,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-easing-rows'
     optional: true
@@ -2596,6 +2670,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-hold-rows'
     optional: true
@@ -2663,6 +2739,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-capture-delay-rows'
     optional: true
@@ -2730,6 +2808,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-no-play-rows'
     optional: true
@@ -2797,6 +2877,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-nested-targets-rows'
     optional: true
@@ -2864,6 +2946,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-target-props-logo'
 - assertVisible:
@@ -2939,6 +3023,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'splash-replayed-launch-rows'
     optional: true
@@ -3006,6 +3092,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'launch-report-out'
 - assertVisible:
@@ -3081,6 +3169,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'launch-misses-text'
 - assertVisible:
@@ -3156,6 +3246,8 @@ appId: ${APP_ID}
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
+- assertNotVisible:
+    text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
     id: 'launch-stable-first-render-rows'
     optional: true
