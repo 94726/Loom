@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Button, I18nManager, Image, Modal, RefreshControl, ScrollView, Text, View} from 'react-native';
+import {Button, FlatList, I18nManager, Image, Modal, RefreshControl, ScrollView, Text, View} from 'react-native';
 import {
   LoomList,
   registerListAdapter,
@@ -105,7 +105,7 @@ class RowBoundary extends React.Component {
     return {error};
   }
   render() {
-    return this.state.error ? <Text testID="render-sibling-throws-caught">{String(this.state.error.message)}</Text> : this.props.children;
+    return this.state.error ? <Text testID={this.props.caughtId ?? 'render-sibling-throws-caught'}>{String(this.state.error.message)}</Text> : this.props.children;
   }
 }
 function Thrower({bad}) {
@@ -144,6 +144,27 @@ function SiblingThrowsList() {
   );
 }
 cases.push({name: 'render-sibling-throws', title: 'LOOM: a sibling that throws after a bound row view was created', render: () => <SiblingThrowsList />});
+
+function MissingFieldList() {
+  const data = React.useMemo(() => makeData(8, heights.uniform).map(it => (it.n === 3 ? it : {...it, a: {b: it.title}})), []);
+  const List = supported ? LoomList : FlatList;
+  return (
+    <RowBoundary caughtId="missing-field-throws-caught">
+      <View testID="missing-field-throws-root" style={inlineBox}>
+        <List
+          data={data}
+          keyExtractor={it => it.id}
+          renderItem={({item}) => (
+            <View style={{height: 40, paddingHorizontal: 12, justifyContent: 'center'}}>
+              <Text>{item.a.b}</Text>
+            </View>
+          )}
+        />
+      </View>
+    </RowBoundary>
+  );
+}
+cases.push({name: 'missing-field-throws', title: 'LOOM: a shown row element that reads a missing field throws, as under Fabric', render: () => <MissingFieldList />});
 
 // ---- data -----------------------------------------------------------------------------------------------------
 add('data-basic', 'data: 20 rows', {n: 20}, {twin: true});

@@ -45,6 +45,9 @@ const EXTRA = {
     '- extendedWaitUntil:', '    visible:', "      id: 'render-interrupted-discarded'", "      text: '[1-9][0-9]*'", '    timeout: 8000',
     '- assertVisible:', "    id: 'render-interrupted-unplaced'", "    text: '0'",
   ],
+  'missing-field-throws': [
+    '- extendedWaitUntil:', '    visible:', "      id: 'missing-field-throws-caught'", '    timeout: 8000',
+  ],
   'render-sibling-throws': [
     '- extendedWaitUntil:', '    visible:', "      id: 'render-sibling-throws-unplaced'", "      text: '0'", '    timeout: 8000',
     '- assertVisible:', "    id: 'render-sibling-throws-caught'",

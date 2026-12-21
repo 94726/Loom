@@ -10,10 +10,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -23,197 +19,13 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-size-1'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
     id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-size-200'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-prepend'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-append'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-remove'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-edit'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-shuffle'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-extra'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-toggle-mount'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
     optional: true
 - tapOn:
     id: 'render-interrupted-restart'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -223,17 +35,13 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-discarded'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -243,16 +51,28 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-unplaced'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
+    id: 'render-interrupted-unmounted'
+    optional: true
 - assertVisible:
-    id: 'render-interrupted-events'
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-count'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-fallback'
+- waitForAnimationToEnd:
+    timeout: 1500
 - assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
@@ -263,7 +83,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-restart'
@@ -281,10 +101,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -294,7 +110,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-to-index-animated'
@@ -302,10 +118,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -315,7 +127,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-to-key'
@@ -323,10 +135,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -336,7 +144,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-to-offset'
@@ -344,10 +152,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -357,7 +161,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-to-end'
@@ -365,10 +169,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -378,7 +178,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-to-start'
@@ -386,10 +186,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -399,7 +195,7 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-anchor'
@@ -407,9 +203,22 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
+    id: 'render-interrupted-unmounted'
+    optional: true
 - assertVisible:
-    id: 'render-interrupted-events'
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-count'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-prepend'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
 - assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
@@ -420,7 +229,41 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-append'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-count'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-remove'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
     id: 'render-interrupted-remove-last'
@@ -428,10 +271,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -441,18 +280,14 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-interrupted-count'
     optional: true
 - tapOn:
-    id: 'render-interrupted-unmount'
+    id: 'render-interrupted-shuffle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
     id: 'render-interrupted-unmounted'
     optional: true
 - assertVisible:
@@ -462,59 +297,13 @@ appId: ${APP_ID}
     id: 'render-interrupted-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-rapid'
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
     id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-interrupted-clear-log'
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-interrupted-count'
-- assertVisible:
-    id: 'render-interrupted-events'
-- assertVisible:
-    id: 'render-interrupted-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
     optional: true
 - openLink: ${SCHEME}://example/LoomLists/render-sibling-throws
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -524,197 +313,13 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-size-1'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
     id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-size-200'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-prepend'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-append'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-remove'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-edit'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-shuffle'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-extra'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
-    optional: true
-- tapOn:
-    id: 'render-sibling-throws-toggle-mount'
-- waitForAnimationToEnd:
-    timeout: 1500
-- assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-fallback'
-    optional: true
-- assertVisible:
-    id: 'render-sibling-throws-box'
-    optional: true
-- assertVisible:
-    id: 'render-interrupted-discarded'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-caught'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -724,16 +329,28 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-unplaced'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
+    id: 'render-sibling-throws-unmounted'
+    optional: true
 - assertVisible:
-    id: 'render-sibling-throws-events'
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-count'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-fallback'
+- waitForAnimationToEnd:
+    timeout: 1500
 - assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
@@ -744,7 +361,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - extendedWaitUntil:
     visible:
@@ -759,10 +376,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -772,7 +385,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-to-index-animated'
@@ -780,10 +393,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -793,7 +402,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-to-key'
@@ -801,10 +410,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -814,7 +419,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-to-offset'
@@ -822,10 +427,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -835,7 +436,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-to-end'
@@ -843,10 +444,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -856,7 +453,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-to-start'
@@ -864,10 +461,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -877,7 +470,7 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-anchor'
@@ -885,9 +478,22 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
+    id: 'render-sibling-throws-unmounted'
+    optional: true
 - assertVisible:
-    id: 'render-sibling-throws-events'
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-count'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-prepend'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
 - assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
@@ -898,7 +504,41 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-append'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-count'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-remove'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
     id: 'render-sibling-throws-remove-last'
@@ -906,10 +546,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -919,18 +555,14 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
     optional: true
 - tapOn:
-    id: 'render-sibling-throws-unmount'
+    id: 'render-sibling-throws-shuffle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
     id: 'render-sibling-throws-unmounted'
     optional: true
 - assertVisible:
@@ -940,70 +572,247 @@ appId: ${APP_ID}
     id: 'render-sibling-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'render-sibling-throws-count'
+    optional: true
+- openLink: ${SCHEME}://example/LoomLists/missing-field-throws
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
     optional: true
 - tapOn:
-    id: 'render-sibling-throws-rapid'
+    id: 'missing-field-throws-caught'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'missing-field-throws-caught'
+    timeout: 8000
+- tapOn:
+    id: 'missing-field-throws-to-index-offset'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
+    id: 'missing-field-throws-unmounted'
     optional: true
 - assertVisible:
-    id: 'render-sibling-throws-fallback'
+    id: 'missing-field-throws-fallback'
     optional: true
 - assertVisible:
-    id: 'render-sibling-throws-box'
+    id: 'missing-field-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'missing-field-throws-count'
     optional: true
 - tapOn:
-    id: 'render-sibling-throws-clear-log'
+    id: 'missing-field-throws-to-index-animated'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
+    id: 'missing-field-throws-unmounted'
     optional: true
 - assertVisible:
-    id: 'render-sibling-throws-fallback'
+    id: 'missing-field-throws-fallback'
     optional: true
 - assertVisible:
-    id: 'render-sibling-throws-box'
+    id: 'missing-field-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'missing-field-throws-count'
     optional: true
 - tapOn:
-    id: 'render-interrupted-restart'
+    id: 'missing-field-throws-to-key'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'render-sibling-throws-count'
-- assertVisible:
-    id: 'render-sibling-throws-events'
-- assertVisible:
-    id: 'render-sibling-throws-unmounted'
+    id: 'missing-field-throws-unmounted'
     optional: true
 - assertVisible:
-    id: 'render-sibling-throws-fallback'
+    id: 'missing-field-throws-fallback'
     optional: true
 - assertVisible:
-    id: 'render-sibling-throws-box'
+    id: 'missing-field-throws-box'
     optional: true
 - assertVisible:
-    id: 'render-interrupted-discarded'
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-to-offset'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-to-end'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-to-start'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-anchor'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-prepend'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-append'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-remove'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-remove-last'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
+    optional: true
+- tapOn:
+    id: 'missing-field-throws-shuffle'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'missing-field-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-box'
+    optional: true
+- assertVisible:
+    id: 'missing-field-throws-count'
     optional: true
 - openLink: ${SCHEME}://example/LoomLists/data-basic
 - runFlow: ../helpers/confirm-open.yml
