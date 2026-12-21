@@ -54,6 +54,13 @@ while scrolling. Reason: `formatDate` gets item data but is not compiled for Loo
 The same reason is listed in the DevTools **Compiler** tab
 ([Debugging](/docs/state/debugging#compiler)).
 
+## Missing fields
+
+Inside a `LoomList` row, a bound read of a field that is missing shows as empty. Reading `item.user.name`
+when `user` is missing renders nothing for that text, where the same code in a `FlatList` row throws a
+`TypeError`. A branch the row renders only to hide it (`item.photo && <Photo uri={item.photo.uri} />`) never throws
+for an item without the data. Outside a `LoomList`, reads behave exactly as written.
+
 ## State per item
 
 State that belongs to an item (liked, expanded, a selected option, a download's progress) goes in a

@@ -146,7 +146,7 @@ function SiblingThrowsList() {
 cases.push({name: 'render-sibling-throws', title: 'LOOM: a sibling that throws after a bound row view was created', render: () => <SiblingThrowsList />});
 
 function MissingFieldList() {
-  const data = React.useMemo(() => makeData(8, heights.uniform).map(it => (it.n === 3 ? it : {...it, a: {b: it.title}})), []);
+  const data = React.useMemo(() => makeData(8, heights.uniform).map(it => (it.n === 0 ? it : {...it, a: {b: it.title}})), []);
   const List = supported ? LoomList : FlatList;
   return (
     <RowBoundary caughtId="missing-field-throws-caught">
