@@ -14,7 +14,8 @@ cd "$APP/ios"
 for flavor in ${@:-stock loom}; do
   case $flavor in
     stock) ID=com.loom.rntester.stock; SCHEME=rntester-legacy; export LOOM_RNTESTER_STOCK=1; unset LOOM_RENDERER LOOM_JS LOOM_COMPILE_FROM_SOURCE ;;
-    loom) ID=com.loom.rntester.loom; SCHEME=rntester; unset LOOM_RNTESTER_STOCK; export LOOM_RENDERER=true LOOM_JS=background LOOM_COMPILE_FROM_SOURCE=true ;;
+    loom) ID=com.loom.rntester.loom; SCHEME=rntester; unset LOOM_RNTESTER_STOCK LOOM_JS_RENDERER; export LOOM_RENDERER=true LOOM_JS=background LOOM_COMPILE_FROM_SOURCE=true ;;
+    native) ID=com.loom.rntester.native; SCHEME=rntester-native; unset LOOM_RNTESTER_STOCK; export LOOM_RENDERER=true LOOM_JS=background LOOM_COMPILE_FROM_SOURCE=true LOOM_JS_RENDERER=fabric ;;
     *) echo "unknown flavor $flavor" >&2; exit 1 ;;
   esac
   pod install

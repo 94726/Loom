@@ -20,7 +20,8 @@ for flavor in ${@:-stock loom}; do
   rm -rf app/build/generated/assets/react app/build/generated/res/react
   case $flavor in
     stock) env LOOM_RNTESTER_STOCK=1 LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=stock $COMMON ;;
-    loom) LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=loom -Ploom.renderer=true -Ploom.js=background -Ploom.compileFromSource=true ${LOOM_RNTESTER_PROFILE:+-Ploom.profile=true} $COMMON ;;
+    loom) env -u LOOM_JS_RENDERER LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=loom -Ploom.renderer=true -Ploom.js=background -Ploom.compileFromSource=true ${LOOM_RNTESTER_PROFILE:+-Ploom.profile=true} $COMMON ;;
+    native) LOOM_JS_RENDERER=fabric LOOM_RNTESTER_OUT=$OUT ./gradlew :app:assembleRelease -PrntesterFlavor=native -Ploom.renderer=true -Ploom.js=background -Ploom.compileFromSource=true $COMMON ;;
     *) echo "unknown flavor $flavor" >&2; exit 1 ;;
   esac
   NAME=rntester-$flavor${LOOM_RNTESTER_PROFILE:+-profile}-$ARCH.apk

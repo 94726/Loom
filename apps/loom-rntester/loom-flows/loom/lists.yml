@@ -5,6 +5,929 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Components'
     timeout: 30000
+- openLink: ${SCHEME}://example/LoomLists/render-interrupted
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-size-1'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-size-200'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-prepend'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-append'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-remove'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-edit'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-shuffle'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-extra'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-toggle-mount'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-restart'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-to-index-offset'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-to-index-animated'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-to-key'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-to-offset'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-to-end'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-to-start'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-anchor'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-remove-last'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-unmount'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-rapid'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-clear-log'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-interrupted-count'
+- assertVisible:
+    id: 'render-interrupted-events'
+- assertVisible:
+    id: 'render-interrupted-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-interrupted-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- openLink: ${SCHEME}://example/LoomLists/render-sibling-throws
+- runFlow: ../helpers/confirm-open.yml
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-size-1'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-size-200'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-prepend'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-append'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-remove'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-edit'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-shuffle'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-extra'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-toggle-mount'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-caught'
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-to-index-offset'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-to-index-animated'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-to-key'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-to-offset'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-to-end'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-to-start'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-anchor'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-remove-last'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-unmount'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-rapid'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-sibling-throws-clear-log'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-restart'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-sibling-throws-count'
+- assertVisible:
+    id: 'render-sibling-throws-events'
+- assertVisible:
+    id: 'render-sibling-throws-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - openLink: ${SCHEME}://example/LoomLists/data-basic
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
@@ -8186,6 +9109,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-size-1'
 - waitForAnimationToEnd:
@@ -8202,6 +9128,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-size-200'
@@ -8220,6 +9149,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-prepend'
 - waitForAnimationToEnd:
@@ -8236,6 +9168,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-append'
@@ -8254,6 +9189,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-remove'
 - waitForAnimationToEnd:
@@ -8270,6 +9208,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-edit'
@@ -8288,6 +9229,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-shuffle'
 - waitForAnimationToEnd:
@@ -8304,6 +9248,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-extra'
@@ -8322,6 +9269,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-toggle-mount'
 - waitForAnimationToEnd:
@@ -8338,6 +9288,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-to-index-offset'
@@ -8357,6 +9310,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-to-index-animated'
     optional: true
@@ -8374,6 +9330,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-to-key'
@@ -8393,6 +9352,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-to-offset'
     optional: true
@@ -8410,6 +9372,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-to-end'
@@ -8429,6 +9394,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-to-start'
     optional: true
@@ -8446,6 +9414,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-anchor'
@@ -8465,6 +9436,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-remove-last'
     optional: true
@@ -8482,6 +9456,9 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - tapOn:
     id: 'render-info-unmount'
@@ -8501,6 +9478,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-rapid'
     optional: true
@@ -8519,6 +9499,9 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'render-info-box'
     optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
 - tapOn:
     id: 'render-info-clear-log'
     optional: true
@@ -8536,6 +9519,30 @@ appId: ${APP_ID}
     optional: true
 - assertVisible:
     id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
+    optional: true
+- tapOn:
+    id: 'render-interrupted-restart'
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: 'render-info-count'
+- assertVisible:
+    id: 'render-info-events'
+- assertVisible:
+    id: 'render-info-unmounted'
+    optional: true
+- assertVisible:
+    id: 'render-info-fallback'
+    optional: true
+- assertVisible:
+    id: 'render-info-box'
+    optional: true
+- assertVisible:
+    id: 'render-sibling-throws-caught'
     optional: true
 - openLink: ${SCHEME}://example/LoomLists/item-type
 - runFlow: ../helpers/confirm-open.yml

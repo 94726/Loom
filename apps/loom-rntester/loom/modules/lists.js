@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {I18nManager, Image, Modal, RefreshControl, ScrollView, Text, View} from 'react-native';
+import {Button, I18nManager, Image, Modal, RefreshControl, ScrollView, Text, View} from 'react-native';
 import {
   LoomList,
   registerListAdapter,
@@ -42,6 +42,49 @@ function add(name, title, config, {twin = false, platform} = {}) {
   cases.push({name, title: `LOOM: ${title}`, platform, controls, outs: LIST_OUTS, render: () => <ListCase id={name} {...config} />});
   if (twin) cases.push({name: `${name}-flatlist`, title: `LOOM: ${title} (FlatList twin)`, platform, controls, outs: LIST_OUTS, render: () => <ListCase id={`${name}-flatlist`} twin {...config} />});
 }
+
+// ---- renders React throws away: a row's host views register with their cell only once the commit creates them ----------
+function SlowRow({item}) {
+  const title = React.useDeferredValue(item.title);
+  const until = Date.now() + 2;
+  while (Date.now() < until);
+  return <Row item={{...item, title}} />;
+}
+add('render-interrupted', 'rows whose render a transition restart interrupts', {
+  n: 30,
+  renderRow: ({item}) => <SlowRow item={item} />,
+  children: ctx => (
+    <Button
+      testID="render-interrupted-restart"
+      title="Restart twice"
+      onPress={() => {
+        React.startTransition(() => ctx.setData(d => d.map(x => ({...x, title: `${x.title}a`}))));
+        React.startTransition(() => ctx.setData(d => d.map(x => ({...x, title: `${x.title}b`}))));
+      }}
+    />
+  ),
+});
+class RowBoundary extends React.Component {
+  state = {error: null};
+  static getDerivedStateFromError(error) {
+    return {error};
+  }
+  render() {
+    return this.state.error ? <Text testID="render-sibling-throws-caught">{String(this.state.error.message)}</Text> : this.props.children;
+  }
+}
+function MaybeThrowingRow({item, bad}) {
+  if (bad) throw new Error('row render failed');
+  return <Row item={item} />;
+}
+add('render-sibling-throws', 'a row that throws while its siblings render', {
+  n: 12,
+  renderRow: ({item, index}) => (
+    <RowBoundary>
+      <MaybeThrowingRow item={item} bad={index === 3} />
+    </RowBoundary>
+  ),
+});
 
 // ---- data -----------------------------------------------------------------------------------------------------
 add('data-basic', 'data: 20 rows', {n: 20}, {twin: true});

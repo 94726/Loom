@@ -20,12 +20,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
-        // -PrntesterFlavor=stock|loom installs com.loom.rntester.stock / com.loom.rntester.loom side by side.
+        // -PrntesterFlavor=stock|loom|native installs com.loom.rntester.stock / .loom / .native (Loom's native renderer under the Fabric JS renderer) side by side.
         if (project.hasProperty("rntesterFlavor")) {
             applicationIdSuffix ".${project.property("rntesterFlavor")}"
         }
         // Both flavors stay installed: each owns one of the schemes RNTester accepts, so a deep link opens one app.
-        manifestPlaceholders = [linkScheme: project.findProperty("rntesterFlavor") == "stock" ? "rntester-legacy" : "rntester"]
+        manifestPlaceholders = [linkScheme: project.findProperty("rntesterFlavor") == "stock" ? "rntester-legacy" : project.findProperty("rntesterFlavor") == "native" ? "rntester-native" : "rntester"]
         externalNativeBuild {
             cmake {
                 cppFlags "-Wno-error=deprecated-declarations"

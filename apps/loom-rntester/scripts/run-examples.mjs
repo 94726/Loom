@@ -25,7 +25,7 @@ if (flavor?.includes(',')) {
   process.exit(0);
 }
 const serial = device;
-if (!['android', 'ios'].includes(platform) || !['stock', 'loom'].includes(flavor) || !outDir) {
+if (!['android', 'ios'].includes(platform) || !['stock', 'loom', 'native'].includes(flavor) || !outDir) {
   console.error('usage: run-examples.mjs <android|ios> <stock|loom> <out dir> [serial|udid]');
   process.exit(2);
 }
@@ -47,7 +47,7 @@ if (tab === 'loom') {
   if (!(match[2] in excluded)) examples.push(match[1]);
 }
 const pkg = `com.loom.rntester.${flavor}`;
-const scheme = flavor === 'stock' ? 'rntester-legacy' : 'rntester';
+const scheme = flavor === 'stock' ? 'rntester-legacy' : flavor === 'native' ? 'rntester-native' : 'rntester';
 const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const xcrun = (...args) => execFileSync('xcrun', ['simctl', ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
