@@ -1141,6 +1141,9 @@ function hydrateBlock(instance, desc, props, handle, digestProps) {
   instance.pseudo = null;
   instance.instances = [];
   instance.refs = null;
+  instance.hosts = null;
+  instance.hostSubs = null;
+  instance.hostState = null;
   instance.texts = null;
   instance.table = null;
   instance.hydrated = true;
