@@ -233,8 +233,8 @@ TextAttributes BaseTextInputProps::getEffectiveTextAttributes(
    */
   result.backgroundColor = clearColor();
   result.opacity = 1;
-  result.paddingLeft = {};
-  result.paddingRight = {};
+  result.setBox(&TextBoxAttributes::paddingLeft, std::optional<Float>{});
+  result.setBox(&TextBoxAttributes::paddingRight, std::optional<Float>{});
 
   return result;
 }
