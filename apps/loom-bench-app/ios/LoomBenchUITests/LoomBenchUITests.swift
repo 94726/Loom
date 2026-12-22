@@ -217,7 +217,9 @@ final class LoomBenchUITests: XCTestCase {
     let third = any(app, "rtl-r-2")
     XCTAssertTrue(first.waitForExistence(timeout: 10) && third.waitForExistence(timeout: 10), "reorder rows missing")
     XCTAssertGreaterThan(first.frame.midX, third.frame.midX, "row 0 is not at the right in RTL")
-    first.press(forDuration: 0.9, thenDragTo: third)
+    // Past the middle of the third row (its left side in RTL): a drop on the exact middle may count as either side.
+    first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+      .press(forDuration: 0.9, thenDragTo: third.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
     let expected = "1,2,0,3,4,5,6,7"
     let done = NSPredicate(format: "label == %@", expected)
     expectation(for: done, evaluatedWith: order, handler: nil)
