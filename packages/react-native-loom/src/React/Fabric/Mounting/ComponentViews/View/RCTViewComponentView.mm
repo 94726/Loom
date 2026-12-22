@@ -108,6 +108,27 @@ static BOOL RCTViewIsInteractiveAccessibilityElement(UIView *view, const ViewPro
 }
 #endif
 
+// How many views unmount their clipped subviews, and whether some class walks the subviews in its own way:
+// with neither, a ScrollView has nothing to clip. Main thread.
+NSInteger RCTLoomClippingViews = 0;
+BOOL RCTLoomClippingOverridden = NO;
+
+// Sets the flag when the view's class walks its subviews in its own way. Checked once per class, for component views
+// and for the content they host (a legacy view behind the interop view, a library's native view).
+void RCTLoomNoteClippingOf(UIView *view)
+{
+  static std::unordered_set<const void *> seen;
+  Class viewClass = view.class;
+  if (RCTLoomClippingOverridden || viewClass == nil || !seen.insert((__bridge const void *)viewClass).second) {
+    return;
+  }
+  SEL walk = NSSelectorFromString(@"updateClippedSubviewsWithClipRect:relativeToView:");
+  IMP own = class_getMethodImplementation(viewClass, walk);
+  RCTLoomClippingOverridden = own != class_getMethodImplementation(UIView.class, walk) &&
+      own != class_getMethodImplementation(RCTViewComponentView.class, walk) &&
+      own != class_getMethodImplementation(NSClassFromString(@"RCTScrollViewComponentView"), walk);
+}
+
 @implementation RCTViewComponentView {
   UIColor *_backgroundColor;
   CALayer *_backgroundColorLayer;
@@ -151,6 +172,13 @@ static BOOL RCTViewIsInteractiveAccessibilityElement(UIView *view, const ViewPro
   return self;
 }
 
+- (void)dealloc
+{
+  if (_removeClippedSubviews) {
+    RCTLoomClippingViews--;
+  }
+}
+
 - (facebook::react::Props::Shared)props
 {
   return _props;
@@ -158,6 +186,7 @@ static BOOL RCTViewIsInteractiveAccessibilityElement(UIView *view, const ViewPro
 
 - (void)setContentView:(UIView *)contentView
 {
+  RCTLoomNoteClippingOf(contentView);
   if (_contentView) {
     [_contentView removeFromSuperview];
   }
@@ -381,6 +410,7 @@ static BOOL RCTLayerTransformCollapsesAxis(CALayer *layer)
     // `_removeClippedSubviews` but keeps `_props`.
     if (_removeClippedSubviews != newViewProps.removeClippedSubviews) {
       _removeClippedSubviews = newViewProps.removeClippedSubviews;
+      RCTLoomClippingViews += _removeClippedSubviews ? 1 : -1;
       [self _updateRemoveClippedSubviewsState];
     }
   }
@@ -935,6 +965,9 @@ static BOOL RCTEdgeInsetsEqualWithThreshold(UIEdgeInsets lhs, UIEdgeInsets rhs, 
   _propKeysManagedByAnimated_DO_NOT_USE_THIS_IS_BROKEN = nil;
   _eventEmitter.reset();
   _isJSResponder = NO;
+  if (_removeClippedSubviews) {
+    RCTLoomClippingViews--;
+  }
   _removeClippedSubviews = NO;
   _reactSubviews = nil;
   _layoutMetrics = EmptyLayoutMetrics;
