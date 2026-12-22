@@ -8,8 +8,5 @@
   "NewArchitecture": "demo of the NativeComponentExample sample native component",
   "ContentURLAndroid": "needs a content provider only RNTester's Android app ships",
   "PhotoPickerAndroid": "needs system photo picker content on the device",
-  "PushNotificationIOS": "needs notification entitlements",
-  "ResizeObserver": "registered only when the ResizeObserver API exists, which this RNTester build lacks: the deep link finds no module",
-  "IntersectionObserver": "registered only when the IntersectionObserver API exists, which this RNTester build lacks: the deep link finds no module",
-  "MutationObserver": "registered only when the MutationObserver API exists, which this RNTester build lacks: the deep link finds no module"
+  "PushNotificationIOS": "needs notification entitlements"
 }

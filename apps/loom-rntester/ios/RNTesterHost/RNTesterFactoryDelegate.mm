@@ -6,8 +6,33 @@
 #import <React/RCTConstants.h>
 #import <ReactCommon/RCTTurboModuleManager.h>
 #import <NativeCxxModuleExample/NativeCxxModuleExample.h>
+#import <react/featureflags/ReactNativeFeatureFlags.h>
+#import <react/featureflags/ReactNativeFeatureFlagsOverridesOSSStable.h>
+
+namespace {
+class ObserverFlags : public facebook::react::ReactNativeFeatureFlagsOverridesOSSStable {
+ public:
+  bool enableIntersectionObserverByDefault() override
+  {
+    return true;
+  }
+  bool enableMutationObserverByDefault() override
+  {
+    return true;
+  }
+  bool enableResizeObserverByDefault() override
+  {
+    return true;
+  }
+};
+} // namespace
 
 @implementation RNTesterFactoryDelegate
+
++ (void)enableObservers
+{
+  facebook::react::ReactNativeFeatureFlags::dangerouslyForceOverride(std::make_unique<ObserverFlags>());
+}
 
 // W3C pointer events are off by default, as in an app that has not opted in; the pointer flow launches with `-loomW3CPointerEvents YES`.
 + (void)initialize

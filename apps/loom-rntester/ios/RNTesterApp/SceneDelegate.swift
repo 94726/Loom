@@ -27,6 +27,7 @@ class SceneDelegate: RNTesterFactoryDelegate, UIWindowSceneDelegate {
     }
     dependencyProvider = RCTAppDependencyProvider()
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
+    RNTesterFactoryDelegate.enableObservers()
     rootViewFactory = reactNativeFactory?.rootViewFactory
     window = UIWindow(windowScene: windowScene)
     
