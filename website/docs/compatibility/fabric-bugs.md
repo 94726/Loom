@@ -41,3 +41,7 @@ ReactNativeFeatureFlags.dangerouslyForceOverride(
 ```
 
 A library that posts a frame callback of its own on every frame, such as a frame counter, keeps the app awake whatever these flags say.
+
+## Decoded images kept when Android asks for memory
+
+React Native never tells its image library that the system is short of memory, so an app in the background keeps every decoded image it has shown until the system ends its process. Loom drops the decoded images no view is showing when Android reports pressure: 195 MB became 146 MB in React Native's test app after a visit to its image screen. Images on screen stay as they are, and the others are decoded from the disk cache when they are needed again. An app that shares the image library with native code and creates `FrescoModule` with `clearOnDestroy = false` is left alone.
