@@ -1664,6 +1664,20 @@
     },
     {
       "type": "patch",
+      "file": "ReactCommon/react/renderer/attributedstring/AttributedString.cpp",
+      "area": "misc",
+      "layer": "core",
+      "baseHash": "4ac6418601ff41a7b95420edfe96e4657af221fb4fcc6360764506e52bb26603"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/react/renderer/attributedstring/AttributedString.h",
+      "area": "misc",
+      "layer": "core",
+      "baseHash": "ce1e0578301cff1e8082879777b8a8efb5cee5ab28c7f0b0610961d922c61c51"
+    },
+    {
+      "type": "patch",
       "file": "ReactCommon/react/renderer/attributedstring/conversions.h",
       "area": "misc",
       "baseHash": "d564fb8ca6e2d59669363a75cf68d75000fc22a1060c4ceae17e1407ac794b83",
