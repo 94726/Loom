@@ -25,3 +25,19 @@ On Android, a `PlatformColor` whose `resource_paths` all fail to resolve throws 
 ## An update sent from a view's first mount at a cold launch
 
 On iOS, a native component can send an event while its view is first mounted, such as safe-area insets reported as its view controller appears. At a cold launch, JavaScript receives the event and React commits the props it leads to, but Fabric's layout on screen keeps the old values: a header padded by the reported top inset of 62 points stays at 0, under the status bar. The step in Fabric's mount that loses the update is not identified yet. Loom shows the committed props, so the padding appears.
+
+## An idle Android app that wakes on every frame
+
+React Native's Android timer manager asks for a frame, runs, and asks for the next one, whether or not the app has a timer. An app that shows a still screen wakes its main thread 60 times a second. Loom asks for a frame only when a timer is due, and otherwise sleeps until shortly before the next one. A timer still runs on the first frame after its time.
+
+Two more loops in React Native do the same, and React Native has a flag to stop each. They are off by default, and Loom keeps that default. With both on, an idle app on Loom does not wake at all: 0 wake-ups in 10 seconds in React Native's own test app, against 604 without Loom and the same flags. Turn them on in `MainApplication.kt`, right after `loadReactNative`:
+
+```kotlin
+ReactNativeFeatureFlags.dangerouslyForceOverride(
+    object : ReactNativeFeatureFlagsProvider by ReactNativeFeatureFlagsOverrides_RNOSS_Stable_Android() {
+      override fun disableIdleEventDispatchFrameCallbackRearmAndroid() = true
+      override fun disableIdleMountItemFrameCallbackRearmAndroid() = true
+    })
+```
+
+A library that posts a frame callback of its own on every frame, such as a frame counter, keeps the app awake whatever these flags say.

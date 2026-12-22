@@ -1070,6 +1070,13 @@
     },
     {
       "type": "patch",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/modules/core/JavaTimerManager.kt",
+      "area": "misc",
+      "baseHash": "75a5d13c8a1a2817955c8cbe34c3480d5c2b14b1edaf8549ec971d1271a862f8",
+      "layer": "android"
+    },
+    {
+      "type": "patch",
       "file": "ReactAndroid/src/main/java/com/facebook/react/modules/core/ReactChoreographer.kt",
       "area": "threading",
       "layer": "android",
@@ -1470,6 +1477,12 @@
       "type": "test",
       "file": "ReactAndroid/src/test/java/com/facebook/react/fabric/mounting/LoomViewApplierTest.kt",
       "area": "mounting",
+      "layer": "android"
+    },
+    {
+      "type": "test",
+      "file": "ReactAndroid/src/test/java/com/facebook/react/modules/core/JavaTimerManagerTest.kt",
+      "area": "misc",
       "layer": "android"
     },
     {
