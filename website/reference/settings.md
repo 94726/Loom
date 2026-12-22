@@ -176,9 +176,9 @@ to be mounted. `measure` stays synchronous.
 
 ### `presentFirst`
 
-After the UI thread has applied results, hand the frame to the render server right away (at most once
-per 16 ms) instead of when the run loop turn ends, so work queued behind the apply, such as another
-library's setup, does not hold up what was just mounted.
+After the UI thread has applied a surface's first content, hand the frame to the render server right
+away instead of when the run loop turn ends, so work queued behind the apply, such as another library's
+setup, does not hold up what was just mounted. Later updates are committed with the run loop turn.
 
 <p class="api-meta">boolean · default <code>true</code> · iOS (only where the host provides <code>presentNow</code>) · config key <code>presentFirst</code> · override <code>NSUserDefaults</code> <code>LoomPresentFirst</code>; <code>debug.loom.presentfirst</code></p>
 
