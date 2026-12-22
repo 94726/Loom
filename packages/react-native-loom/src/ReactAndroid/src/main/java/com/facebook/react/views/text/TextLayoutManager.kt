@@ -1811,14 +1811,16 @@ internal object TextLayoutManager {
             )
       }
       if (profile != null) {
-        it.profileEnabled = true
-        it.profileSpannableBuildNanos = profile.spannableBuildNanos
-        it.profilePaintSetupNanos = profile.paintSetupNanos
-        it.profileLayoutCreateNanos = profile.layoutCreateNanos
-        it.profileIsBoringNanos = profile.isBoringNanos
-        it.profileBoringMakeNanos = profile.boringMakeNanos
-        it.profileLayoutKind = profile.layoutKind
-        it.profileSimplePlainTextFastPath = simpleText != null
+        it.profile =
+            PreparedLayoutTimings().apply {
+              spannableBuildNanos = profile.spannableBuildNanos
+              paintSetupNanos = profile.paintSetupNanos
+              layoutCreateNanos = profile.layoutCreateNanos
+              isBoringNanos = profile.isBoringNanos
+              boringMakeNanos = profile.boringMakeNanos
+              layoutKind = profile.layoutKind
+              simplePlainTextFastPath = simpleText != null
+            }
       }
     }
   }
@@ -2237,7 +2239,8 @@ internal object TextLayoutManager {
       height: Float,
       heightYogaMeasureMode: YogaMeasureMode,
   ): Long {
-    val startedAt = if (preparedLayout.profileEnabled) System.nanoTime() else 0L
+    val profile = preparedLayout.profile
+    val startedAt = if (profile != null) System.nanoTime() else 0L
     val layout = preparedLayout.layout
     val text = layout.text as Spanned
     val maximumNumberOfLines = preparedLayout.maximumNumberOfLines
@@ -2246,8 +2249,8 @@ internal object TextLayoutManager {
         calculateWidth(layout, text, width, widthYogaMeasureMode, calculatedLineCount)
     val calculatedHeight =
         calculateHeight(layout, height, heightYogaMeasureMode, calculatedLineCount)
-    if (startedAt != 0L) {
-      preparedLayout.profileMeasurementResultNanos = System.nanoTime() - startedAt
+    if (profile != null) {
+      profile.measurementResultNanos = System.nanoTime() - startedAt
     }
     return YogaMeasureOutput.make(calculatedWidth.pxToDp(), calculatedHeight.pxToDp())
   }
