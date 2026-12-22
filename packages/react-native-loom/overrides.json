@@ -236,6 +236,13 @@
     },
     {
       "type": "patch",
+      "file": "Libraries/Network/RCTNetworkTask.mm",
+      "area": "misc",
+      "baseHash": "e03970ac8e9aef506739a54bd1d475f387a15ed30abd7e15ec13f6d712182289",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
       "file": "Libraries/Performance/Systrace.js",
       "area": "profiling",
       "layer": "core",
@@ -1627,6 +1634,20 @@
       "area": "dom",
       "layer": "ios",
       "baseHash": "43bd4db179fbc21a8c7df3f6b9127c74aa7dc4ea4cc09b9d58c7716f0ec29e4a"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/react/networking/NetworkReporter.cpp",
+      "area": "misc",
+      "baseHash": "9f2c2220daa327091a2069d67edd719927bdfece4ac9a533a841e6e4f21cddf3",
+      "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "ReactCommon/react/networking/NetworkReporter.h",
+      "area": "misc",
+      "baseHash": "09fcd932e0c0240604fa76277913bf715ad89b764f9f5bac83aae689249b3029",
+      "layer": "core"
     },
     {
       "type": "patch",
