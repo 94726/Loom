@@ -3704,205 +3704,205 @@ appId: ${APP_ID}
 - assertVisible:
     id: 'line-spacing-nested-outer'
     optional: true
-- openLink: ${SCHEME}://example/LoomRegressions/async-text-paragraphs
+- openLink: ${SCHEME}://example/LoomRegressions/text-draw-paragraphs
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
-    id: 'loom-example-LoomRegressions/async-text-paragraphs'
+    id: 'loom-example-LoomRegressions/text-draw-paragraphs'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
-    id: 'async-text-paragraphs-root'
+    id: 'text-draw-paragraphs-root'
     optional: true
 - assertVisible:
-    id: 'async-text-paragraphs-target'
+    id: 'text-draw-paragraphs-target'
     optional: true
 - assertVisible:
-    id: 'async-text-paragraphs-layout'
+    id: 'text-draw-paragraphs-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
 - tapOn:
-    id: 'async-text-paragraphs-toggle'
+    id: 'text-draw-paragraphs-toggle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-paragraphs-root'
+    id: 'text-draw-paragraphs-root'
     optional: true
 - assertVisible:
-    id: 'async-text-paragraphs-target'
+    id: 'text-draw-paragraphs-target'
     optional: true
 - assertVisible:
-    id: 'async-text-paragraphs-layout'
+    id: 'text-draw-paragraphs-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
 - tapOn:
-    id: 'async-text-resize-toggle'
+    id: 'text-draw-resize-toggle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-paragraphs-root'
+    id: 'text-draw-paragraphs-root'
     optional: true
 - assertVisible:
-    id: 'async-text-paragraphs-target'
+    id: 'text-draw-paragraphs-target'
     optional: true
 - assertVisible:
-    id: 'async-text-paragraphs-layout'
+    id: 'text-draw-paragraphs-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
-- openLink: ${SCHEME}://example/LoomRegressions/async-text-resize
+- openLink: ${SCHEME}://example/LoomRegressions/text-draw-resize
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
-    id: 'loom-example-LoomRegressions/async-text-resize'
+    id: 'loom-example-LoomRegressions/text-draw-resize'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
 - assertVisible:
-    id: 'async-text-resize-root'
+    id: 'text-draw-resize-root'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-target'
+    id: 'text-draw-resize-target'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-layout'
+    id: 'text-draw-resize-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-first-text'
+    id: 'text-draw-first-text'
     optional: true
 - tapOn:
-    id: 'async-text-resize-toggle'
+    id: 'text-draw-resize-toggle'
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
 - assertVisible:
-    id: 'async-text-resize-root'
+    id: 'text-draw-resize-root'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-target'
+    id: 'text-draw-resize-target'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-layout'
+    id: 'text-draw-resize-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-first-text'
+    id: 'text-draw-first-text'
     optional: true
-- openLink: ${SCHEME}://example/LoomRegressions/async-text-first-draw
+- openLink: ${SCHEME}://example/LoomRegressions/text-draw-first-draw
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
-    id: 'loom-example-LoomRegressions/async-text-first-draw'
+    id: 'loom-example-LoomRegressions/text-draw-first-draw'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
-    id: 'async-text-first-draw-root'
+    id: 'text-draw-first-draw-root'
     optional: true
 - assertVisible:
-    id: 'async-text-first-draw-target'
+    id: 'text-draw-first-draw-target'
     optional: true
 - assertVisible:
-    id: 'async-text-first-draw-layout'
+    id: 'text-draw-first-draw-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
 - tapOn:
-    id: 'async-text-first-draw-toggle'
+    id: 'text-draw-first-draw-toggle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-first-draw-root'
+    id: 'text-draw-first-draw-root'
     optional: true
 - assertVisible:
-    id: 'async-text-first-draw-target'
+    id: 'text-draw-first-draw-target'
     optional: true
 - assertVisible:
-    id: 'async-text-first-draw-layout'
+    id: 'text-draw-first-draw-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
 - tapOn:
-    id: 'async-text-resize-toggle'
+    id: 'text-draw-resize-toggle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-first-draw-root'
+    id: 'text-draw-first-draw-root'
     optional: true
 - assertVisible:
-    id: 'async-text-first-draw-target'
+    id: 'text-draw-first-draw-target'
     optional: true
 - assertVisible:
-    id: 'async-text-first-draw-layout'
+    id: 'text-draw-first-draw-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
-- openLink: ${SCHEME}://example/LoomRegressions/async-text-image-and-text
+- openLink: ${SCHEME}://example/LoomRegressions/text-draw-image-and-text
 - runFlow: ../helpers/confirm-open.yml
 - waitForAnimationToEnd:
     timeout: 2000
 - assertVisible:
-    id: 'loom-example-LoomRegressions/async-text-image-and-text'
+    id: 'loom-example-LoomRegressions/text-draw-image-and-text'
 - assertNotVisible:
     text: 'A set test cases for the Fabric Interop Layer.'
 - assertVisible:
-    id: 'async-text-image-and-text-root'
+    id: 'text-draw-image-and-text-root'
     optional: true
 - assertVisible:
-    id: 'async-text-image-and-text-target'
+    id: 'text-draw-image-and-text-target'
     optional: true
 - assertVisible:
-    id: 'async-text-image-and-text-layout'
+    id: 'text-draw-image-and-text-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
 - tapOn:
-    id: 'async-text-image-and-text-toggle'
+    id: 'text-draw-image-and-text-toggle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-image-and-text-root'
+    id: 'text-draw-image-and-text-root'
     optional: true
 - assertVisible:
-    id: 'async-text-image-and-text-target'
+    id: 'text-draw-image-and-text-target'
     optional: true
 - assertVisible:
-    id: 'async-text-image-and-text-layout'
+    id: 'text-draw-image-and-text-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true
 - tapOn:
-    id: 'async-text-resize-toggle'
+    id: 'text-draw-resize-toggle'
     optional: true
 - waitForAnimationToEnd:
     timeout: 1500
 - assertVisible:
-    id: 'async-text-image-and-text-root'
+    id: 'text-draw-image-and-text-root'
     optional: true
 - assertVisible:
-    id: 'async-text-image-and-text-target'
+    id: 'text-draw-image-and-text-target'
     optional: true
 - assertVisible:
-    id: 'async-text-image-and-text-layout'
+    id: 'text-draw-image-and-text-layout'
     optional: true
 - assertVisible:
-    id: 'async-text-resize-text'
+    id: 'text-draw-resize-text'
     optional: true

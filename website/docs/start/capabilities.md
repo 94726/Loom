@@ -18,7 +18,7 @@ page is extra, and you opt into each feature when you need it.
   [Instant updates](/docs/rendering/instant-updates)
 - **Large updates that don't freeze the screen.** Updates inside a transition are split across
   frames. [Large updates](/docs/rendering/large-updates)
-- **Text drawn off the main thread.** [Asynchronous text](/docs/rendering/async-text)
+- **Text laid out off the main thread.** [Asynchronous text](/docs/rendering/async-text)
 
 ## State that updates views directly
 

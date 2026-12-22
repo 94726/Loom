@@ -265,25 +265,25 @@ add('line-spacing-line-height-keeps', 'with lineHeight each line keeps its heigh
   <Text testID="line-spacing-lh-target2" style={{fontSize: 16, lineHeight: 30, lineSpacing: 10}}>{'a\nb\nc'}</Text>
 ));
 
-// ---- async text -----------------------------------------------------------------------------------------------------------------
-add('async-text-paragraphs', 'many paragraphs draw correctly with async text on', () => (
-  <ScrollView testID="async-text-scroll" style={{height: 220}}>{Array.from({length: 40}, (_, i) => <Text key={i} testID={`async-text-${i}`} style={{fontSize: 14 + (i % 3), padding: 4}}>{`Paragraph ${i}: the quick brown fox jumps over the lazy dog, again and again until it wraps.`}</Text>)}</ScrollView>
+// ---- text drawing ------------------------------------------------------------------------------------------------------------
+add('text-draw-paragraphs', 'many paragraphs draw correctly', () => (
+  <ScrollView testID="text-draw-scroll" style={{height: 220}}>{Array.from({length: 40}, (_, i) => <Text key={i} testID={`text-draw-${i}`} style={{fontSize: 14 + (i % 3), padding: 4}}>{`Paragraph ${i}: the quick brown fox jumps over the lazy dog, again and again until it wraps.`}</Text>)}</ScrollView>
 ));
-add('async-text-resize', 'a paragraph resized once draws at its new size', () => {
+add('text-draw-resize', 'a paragraph resized once draws at its new size', () => {
   const C = () => {
     const [w, setW] = React.useState(200);
     return (
-      <View testID="async-text-resize-root">
-        <View style={{width: w}}><Text testID="async-text-resize-text" style={{fontSize: 16}}>This paragraph is resized from wide to narrow and back.</Text></View>
-        <Btn id="async-text-resize-toggle" title="Resize" onPress={() => setW(x => (x === 200 ? 100 : 200))} />
+      <View testID="text-draw-resize-root">
+        <View style={{width: w}}><Text testID="text-draw-resize-text" style={{fontSize: 16}}>This paragraph is resized from wide to narrow and back.</Text></View>
+        <Btn id="text-draw-resize-toggle" title="Resize" onPress={() => setW(x => (x === 200 ? 100 : 200))} />
       </View>
     );
   };
   return <C />;
 });
-add('async-text-first-draw', 'the first paragraph of the screen draws', () => <Text testID="async-text-first-text" style={{fontSize: 22}}>First paragraph on screen</Text>);
-add('async-text-image-and-text', 'text next to an image draws with the image', () => (
-  <View testID="async-text-image-root" style={{flexDirection: 'row', alignItems: 'center'}}><Image source={{uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs='}} style={{width: 24, height: 24}} /><Text testID="async-text-image-text" style={{fontSize: 16}}> beside an image</Text></View>
+add('text-draw-first-draw', 'the first paragraph of the screen draws', () => <Text testID="text-draw-first-text" style={{fontSize: 22}}>First paragraph on screen</Text>);
+add('text-draw-image-and-text', 'text next to an image draws with the image', () => (
+  <View testID="text-draw-image-root" style={{flexDirection: 'row', alignItems: 'center'}}><Image source={{uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs='}} style={{width: 24, height: 24}} /><Text testID="text-draw-image-text" style={{fontSize: 16}}> beside an image</Text></View>
 ));
 
 export default {

@@ -33,13 +33,12 @@ between nodes, and `LoomPerformance.memoryCounters()` reports how many the rende
 `measureText` from JavaScript uses the same services, synchronously, so its result is the size a mounted
 `Text` gets.
 
-## Asynchronous text on iOS
+## Painting on iOS
 
-When a paragraph's text changes inside a box of the same size, iOS draws the new text on a background
-queue and swaps it in when it's ready, instead of drawing in `drawRect:` on the main thread. A one-off
-resize can redraw in the background too (`asyncTextResize`), and so can a view's first drawing
-(`asyncTextFirstDraw`), where the text then appears a frame after its view. The settings are read on
-every draw, so a change applies to the next one. See [Asynchronous text](/docs/rendering/async-text).
+iOS paints text in `drawRect:` on the main thread, from the layout made off the main thread. A frame
+that has used up its budget when a paragraph asks to be painted leaves it to the start of the next frame,
+keeping the previous drawing until then; an animating size change, selectable text, pressed links and
+inline views are painted in the same frame.
 
 ## Asynchronous text on Android
 

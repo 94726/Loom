@@ -49,9 +49,6 @@ const Anim = ({id}) => {
 const Paragraphs = ({id}) => (
   <View testID={`${id}-paragraphs`}>{Array.from({length: 8}, (_, i) => <Text key={i} testID={`${id}-p-${i}`} style={{fontSize: 14}}>Paragraph {i} with enough words to wrap onto a second line in a narrow column.</Text>)}</View>
 );
-S('asyncText', 'asyncText', bools, <Paragraphs id="setting-asyncText" />);
-S('asyncTextFirstDraw', 'asyncTextFirstDraw', bools, <Paragraphs id="setting-asyncTextFirstDraw" />);
-S('asyncTextResize', 'asyncTextResize', bools, <Paragraphs id="setting-asyncTextResize" />);
 S('earlyCreate', 'earlyCreate', bools, <Paragraphs id="setting-earlyCreate" />);
 S('parallelText', 'parallelText (compile-time, read-only unless built in)', bools);
 S('jankReporter', 'jankReporter', bools);
@@ -90,8 +87,8 @@ add('setting-invalid-writes', 'writing an invalid value to a setting', () => {
       <View testID="setting-invalid-root">
         <Btn id="setting-invalid-run" title="Write invalid values" onPress={() => {
           const before = attempt(() => Loom.jankBudgetMs);
-          const r = [attempt(() => { Loom.jankBudgetMs = 'slow'; }), attempt(() => { Loom.transitions = 'yes'; }), attempt(() => { Loom.asyncText = 3; })];
-          setOut(`${before} -> ${attempt(() => Loom.jankBudgetMs)} ${attempt(() => Loom.transitions)} ${attempt(() => Loom.asyncText)} ${r.join('|')}`);
+          const r = [attempt(() => { Loom.jankBudgetMs = 'slow'; }), attempt(() => { Loom.transitions = 'yes'; }), attempt(() => { Loom.earlyCreate = 3; })];
+          setOut(`${before} -> ${attempt(() => Loom.jankBudgetMs)} ${attempt(() => Loom.transitions)} ${attempt(() => Loom.earlyCreate)} ${r.join('|')}`);
         }} />
         <T id="setting-invalid-out">{out}</T>
       </View>
@@ -112,14 +109,14 @@ add('setting-unknown-key', 'writing an unknown setting key', () => {
   return <C />;
 });
 add('setting-all', 'every setting listed with its current value', () => {
-  const keys = ['asyncText', 'asyncTextFirstDraw', 'asyncTextResize', 'earlyCreate', 'parallelText', 'jankReporter', 'jankBudgetMs', 'profileWorker', 'asyncMeasure', 'deferHiddenViews', 'computeAhead', 'inlineCommits', 'presentFirst', 'propCheck', 'transitions', 'textGlyphBounds'];
+  const keys = ['earlyCreate', 'parallelText', 'jankReporter', 'jankBudgetMs', 'profileWorker', 'asyncMeasure', 'deferHiddenViews', 'computeAhead', 'inlineCommits', 'presentFirst', 'propCheck', 'transitions', 'textGlyphBounds'];
   return (
     <ScrollView testID="setting-all-scroll" style={{height: 320}}>
       {keys.map(k => <T key={k} id={`setting-all-${k}`}>{`${k}=${attempt(() => Loom[k])}`}</T>)}
     </ScrollView>
   );
 });
-add('setting-top-of-index', 'a setting written before the first render is in effect for it', () => <View testID="setting-top-root"><T id="setting-top-first-draw">{`asyncTextFirstDraw=${attempt(() => Loom.asyncTextFirstDraw)}`}</T></View>);
+add('setting-top-of-index', 'a setting written before the first render is in effect for it', () => <View testID="setting-top-root"><T id="setting-top-early-create">{`earlyCreate=${attempt(() => Loom.earlyCreate)}`}</T></View>);
 
 // Build info and startup settings
 const info = (name, key) => add(`info-${name}`, `Loom.${key}`, () => <View testID={`info-${name}-root`}><T id={`info-${name}-value`}>{`${key}=${attempt(() => Loom[key])}`}</T></View>);

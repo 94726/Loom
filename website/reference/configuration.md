@@ -68,11 +68,8 @@ of that pod only. The prebuilt is
 `release-profiling` core for Release. The internal `RCT_LOOM_*_IOS` variables are derived from the
 switches; do not set them.
 
-iOS draws paragraph text on a background queue when it changes inside a box of the same size
-([Asynchronous text on iOS](/docs/rendering/async-text)).
-
 Runtime settings are on [Settings](/reference/settings#runtime-settings). `NSUserDefaults` keys, also accepted as launch
-arguments such as `-LoomAsyncText NO`, are the overrides with the highest precedence short of JavaScript.
+arguments such as `-LoomEarlyCreate NO`, are the overrides with the highest precedence short of JavaScript.
 
 ## Compile-time options
 

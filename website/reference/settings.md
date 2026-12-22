@@ -14,7 +14,7 @@ if (Loom.renderer === 'loom') {
 ```
 
 `Loom` is one object, `LoomSettings & LoomBuildInfo`. Settings are read and written while the app runs,
-and a change applies to work that starts afterwards: the next text draw, the next commit. Under stock
+and a change applies to work that starts afterwards: the next commit. Under stock
 React Native, `renderer` is `'fabric'`, settings report their defaults, and writes do nothing (with a
 development warning).
 
@@ -92,15 +92,15 @@ and read by the renderer, the hosts and JavaScript:
 ```js
 import {Loom} from 'react-native-loom';
 
-Loom.asyncText = false;
+Loom.earlyCreate = false;
 Loom.jankBudgetMs = 30;
 Loom.jsOnMainThread; // read-only build info
 Loom.jsRenderer; // 'loom' | 'fabric', what the bundle contains, read-only
 ```
 
 Each setting is a native atomic read with a relaxed load, so a read costs what a constant would. A
-write applies to work that starts afterwards: the next text draw, the next commit. Nothing is done
-per node. Settings that matter mostly at startup (`earlyCreate`, `asyncTextFirstDraw`) should be
+write applies to work that starts afterwards: the next commit. Nothing is done
+per node. Settings that matter mostly at startup (`earlyCreate`) should be
 written at the top of `index.js`, before the first screen renders. The startup setting `jsFold` and the read-only build info cannot be written from JavaScript at all; set them natively.
 
 ### Reading the settings
@@ -120,7 +120,7 @@ At startup the host resolves each setting in this order, each step replacing the
 
 ```xml
 <application ...>
-  <meta-data android:name="loom.asyncText" android:value="false" />
+  <meta-data android:name="loom.earlyCreate" android:value="false" />
   <meta-data android:name="loom.jankBudgetMs" android:value="30" />
 </application>
 ```
@@ -129,7 +129,7 @@ At startup the host resolves each setting in this order, each step replacing the
 <!-- Info.plist -->
 <key>Loom</key>
 <dict>
-  <key>asyncText</key><false/>
+  <key>earlyCreate</key><false/>
   <key>jankBudgetMs</key><integer>30</integer>
 </dict>
 ```
@@ -145,30 +145,6 @@ Rules for the JS object:
   refused as read-only.
 - Under stock React Native (`loom.renderer=false`) `Loom` still imports. `renderer` is `'fabric'`,
   the other settings report their defaults, and writes do nothing (with a development warning).
-
-### `asyncText`
-
-Draw paragraph text on a background queue when it changes inside a box of the same size; see
-[Asynchronous text on iOS](/docs/rendering/async-text). With it off, drawings run in `drawRect:` and the
-text counters report `syncDisabled`. Read on every draw, so a change applies to the next one. Android's
-background text recording (Android 10 and later) has its own switch, read at launch:
-`adb shell setprop debug.loom.async_text 0` turns it off.
-
-<p class="api-meta">boolean · default <code>true</code> · iOS · config key <code>asyncText</code> · override <code>NSUserDefaults</code> <code>LoomAsyncText</code>, launch argument <code>-LoomAsyncText NO</code></p>
-
-### `asyncTextFirstDraw`
-
-Draw a paragraph's first appearance in the background too, so its text appears a frame after the
-view. Applies to views that draw for the first time after the write; set it at the top of
-`index.js` to cover the first screen.
-
-<p class="api-meta">boolean · default <code>true</code> (build default <code>LOOM_IOS_ASYNC_TEXT_FIRST_DRAW</code>) · iOS · config key <code>asyncTextFirstDraw</code> · override <code>NSUserDefaults</code> <code>LoomAsyncTextFirstDraw</code></p>
-
-### `asyncTextResize`
-
-Redraw a one-off resize (a commit, not an animation) in the background. Applies to the next resize.
-
-<p class="api-meta">boolean · default <code>true</code> · iOS · config key <code>asyncTextResize</code> · override <code>NSUserDefaults</code> <code>LoomAsyncTextResize</code></p>
 
 ### `earlyCreate`
 

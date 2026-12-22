@@ -1,52 +1,14 @@
 # Asynchronous text
 
-Drawing text is one of the most expensive things the main thread does on iOS: React Native lays
-out and rasterizes every paragraph in `drawRect:` on the main thread, every time its text changes.
-Loom moves that work to a background queue in the common case, and keeps it on the main thread
-where moving it would show.
+What is asynchronous is the work before the pixels. On iOS, paragraph text is measured and laid out off
+the main thread. On Android it is also recorded off the main thread.
 
 ## iOS
 
-### What draws where
-
-| A paragraph…                                                                           | Drawn                                 | What you see                              |
-| -------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
-| changes its text but keeps its size (a label, a counter, a row's content)              | in the background                     | the new text, a frame later      |
-| appears for the first time                                                             | in the background                     | the text, a frame after the view |
-| changes size (new text that is longer or wraps differently, LayoutAnimation, resizing) | on the main thread, in the same frame | exactly what React Native draws           |
-| is selectable, has a pressed link, or contains inline views                            | on the main thread                    | exactly what React Native draws           |
-| is redrawn by UIKit (trait or display-scale change)                                    | on the main thread                    | exactly what React Native draws           |
-
-Transform and opacity animations never redraw text, so they are unaffected.
-
-The previous drawing stays on screen until the new one is ready, and it is only kept while the
-view still has the size it was drawn for, so text is never shown stretched, clipped or out of
-place. Background drawings use an 8-bit bitmap unless the text uses a color outside sRGB
-(Display P3), matching what UIKit's own backing stores do.
-
-### Cost
-
-Moving the drawing off the main thread cuts main-thread time when many labels change at once.
-
-### Switching it off
-
-Asynchronous text is on with the Loom renderer. `Loom.asyncText` switches it while the app runs. Three switches, read once at launch from
-`NSUserDefaults` (so they also work as launch arguments):
-
-- **`LoomAsyncText`** (default `YES`): `NO` draws all text synchronously, as React Native does.
-- **`LoomAsyncTextFirstDraw`** (default `YES`): `NO` draws a paragraph's first appearance synchronously, so text never appears a frame after its view.
-- **`LoomAsyncTextResize`** (default `YES`): `NO` redraws a one-off resize synchronously.
-
-```bash
-# launch arguments, e.g. in an Xcode scheme
--LoomAsyncText NO
--LoomAsyncTextFirstDraw NO
-```
-
-```swift
-// or from the app, before React Native starts
-UserDefaults.standard.set(false, forKey: "LoomAsyncTextFirstDraw")
-```
+UIKit paints the text on the main thread, as in React Native. A frame that has already spent its time
+when text asks to be painted leaves the painting to the next frame, so it does not make the frame that
+mounts the text late; the previous text stays up until then. A size change that is animating, selectable
+text, pressed links and inline views are always painted in the same frame.
 
 ## Android
 
