@@ -54,6 +54,10 @@ const withKit = resolved => {
         const file = ['unistyles', 'nativewind', 'uniwind', 'tamagui'].includes(kit) ? `ui/${kit}.tsx` : 'ui/none.ts';
         return {type: 'sourceFile', filePath: path.resolve(__dirname, file)};
       }
+      // Stock has no Loom; the screens use its exports only when they exist.
+      if (!loom && moduleName === 'react-native-loom') {
+        return {type: 'empty'};
+      }
       return (previous || context.resolveRequest)(context, moduleName, platform);
     },
   };
