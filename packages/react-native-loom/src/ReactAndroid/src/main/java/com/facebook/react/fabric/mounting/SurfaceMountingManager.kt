@@ -978,7 +978,7 @@ internal constructor(
   private fun updatePropsTyped(viewState: ViewState, reactTag: Int, table: LoomPropsTable, slot: Int) {
     val manager = viewState.viewManager
     val view = viewState.view
-    val applier = manager?.let { LoomPropApplier.of(it) }
+    val applier = manager?.let { viewState.applier ?: LoomPropApplier.of(it).also { found -> viewState.applier = found } }
     if (manager == null || view == null || applier == null || applier.needsMap ||
         (ReactNativeFeatureFlags.overrideBySynchronousMountPropsAtMountingAndroid() &&
             tagToSynchronousMountProps.containsKey(reactTag))) {
@@ -1021,8 +1021,10 @@ internal constructor(
     if (getNullableViewState(reactTag)?.view != null) {
       return true
     }
-    Systrace.beginSection(
-        Systrace.TRACE_TAG_REACT, "SurfaceMountingManager::createViewFromTable($componentName)")
+    if (BuildConfig.LOOM_TRACE_SECTIONS) {
+      Systrace.beginSection(
+          Systrace.TRACE_TAG_REACT, "SurfaceMountingManager::createViewFromTable($componentName)")
+    }
     try {
       val viewState = ViewState(reactTag).apply { this.stateWrapper = stateWrapper }
       registryLock.write { tagToViewState[reactTag] = viewState }
@@ -1033,9 +1035,12 @@ internal constructor(
       applier.apply(viewManager, view, table, slot)
       viewState.view = view
       viewState.viewManager = viewManager
+      viewState.applier = applier
       watchModalWindow(view)
     } finally {
-      Systrace.endSection(Systrace.TRACE_TAG_REACT)
+      if (BuildConfig.LOOM_TRACE_SECTIONS) {
+        Systrace.endSection(Systrace.TRACE_TAG_REACT)
+      }
     }
     return true
   }
@@ -1743,6 +1748,8 @@ internal constructor(
   ) {
     var currentProps: ReactStylesDiffMap? = null
     var stateWrapper: StateWrapper? = null
+    /** `LoomPropApplier.of(viewManager)`, once looked up. UI thread. */
+    var applier: LoomPropApplier? = null
     @Volatile var eventEmitter: EventEmitterWrapper? = null
     @Volatile var pendingEventQueue: Queue<PendingViewEvent>? = null
 
