@@ -20,6 +20,9 @@ if linkage != nil
 end
 
 target 'LoomCompatApp' do
+  # The Nitro (Swift) pods import React-FabricImage, which has no module map when pods are static.
+  pod 'React-FabricImage', :path => Pathname.new(RN_PATH).relative_path_from(Pathname.new(__dir__)).to_s + "/ReactCommon", :modular_headers => true
+
   config = use_native_modules!
 
   use_react_native!(
