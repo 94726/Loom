@@ -162,6 +162,8 @@ export const SCREEN_TAB: Record<string, TabName> = {
   'rea-layout': 'ProfileTab',
   'layout-anim': 'ProfileTab',
   trackcost: 'ProfileTab',
+  'pressable-list': 'ProfileTab',
+  'pointer-load': 'ProfileTab',
   longlist: 'ProfileTab',
   'longlist-center': 'ProfileTab',
   'll-feed': 'ProfileTab',
