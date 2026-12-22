@@ -27,6 +27,7 @@ export const sidebar = {
         {text: 'Asynchronous text', link: '/docs/rendering/async-text'},
         {text: 'Nested text decoration', link: '/docs/rendering/nested-text'},
         {text: 'Line spacing', link: '/docs/rendering/line-spacing'},
+        {text: 'Observers', link: '/docs/rendering/observers'},
       ],
     },
     {

@@ -657,6 +657,13 @@
     },
     {
       "type": "patch",
+      "file": "React/CoreModules/RCTAppState.mm",
+      "area": "modules",
+      "layer": "ios",
+      "baseHash": "5bf39a0ad1c7399ce1f51b0a36094b0b7101f38ca1502eb137533666035f9773"
+    },
+    {
+      "type": "patch",
       "file": "React/CoreModules/RCTDeviceInfo.mm",
       "area": "startup",
       "layer": "ios",
@@ -1053,6 +1060,13 @@
       "area": "fabric-compat",
       "layer": "android",
       "baseHash": "beef1ae84c1ae7dcd0a4ec8e40c95f152eb2f47017f0ba2153e70481f2504538"
+    },
+    {
+      "type": "patch",
+      "file": "ReactAndroid/src/main/java/com/facebook/react/modules/appstate/AppStateModule.kt",
+      "area": "modules",
+      "layer": "android",
+      "baseHash": "5775445088d426edbb335ebc291df9deaa4d1fd6fe0380dfe0dafbf8ee8b71f4"
     },
     {
       "type": "patch",
@@ -1575,6 +1589,13 @@
     },
     {
       "type": "patch",
+      "file": "ReactCommon/react/nativemodule/defaults/React-defaultsnativemodule.podspec",
+      "area": "dom",
+      "baseHash": "f80bdb5bf381634f1b3bfcdba26bab742dc5f33ccbc6f768621b99dae439a0b7",
+      "layer": "ios"
+    },
+    {
+      "type": "patch",
       "file": "ReactCommon/react/nativemodule/dom/NativeDOM.cpp",
       "area": "dom",
       "layer": "core",
@@ -1907,12 +1928,6 @@
     },
     {
       "type": "platform",
-      "file": "ReactCommon/react/renderer/loom/binding/LoomTemplateProps.h",
-      "area": "js-renderer",
-      "layer": "core"
-    },
-    {
-      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomCommitReader.cpp",
       "area": "js-renderer",
       "layer": "core"
@@ -1949,6 +1964,18 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomObservers.cpp",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomObservers.h",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomPointerEvents.cpp",
       "area": "renderer-core",
       "layer": "core"
@@ -1957,6 +1984,12 @@
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/binding/LoomPointerEvents.h",
       "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/binding/LoomTemplateProps.h",
+      "area": "js-renderer",
       "layer": "core"
     },
     {
@@ -2053,6 +2086,18 @@
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/core/LoomNodeArena.h",
       "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/core/LoomObserverSignals.cpp",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/core/LoomObserverSignals.h",
+      "area": "js-renderer",
       "layer": "core"
     },
     {
@@ -3009,20 +3054,6 @@
       "area": "types",
       "baseHash": "cadc9a5ae7a88836de871811abe97f5b47902b18a35272443eaf52d058b5ca96",
       "layer": "core"
-    },
-    {
-      "type": "patch",
-      "file": "ReactAndroid/src/main/java/com/facebook/react/modules/appstate/AppStateModule.kt",
-      "area": "modules",
-      "layer": "android",
-      "baseHash": "5775445088d426edbb335ebc291df9deaa4d1fd6fe0380dfe0dafbf8ee8b71f4"
-    },
-    {
-      "type": "patch",
-      "file": "React/CoreModules/RCTAppState.mm",
-      "area": "modules",
-      "layer": "ios",
-      "baseHash": "5bf39a0ad1c7399ce1f51b0a36094b0b7101f38ca1502eb137533666035f9773"
     }
   ]
 }
