@@ -16,6 +16,8 @@ loom import-fork --fork ~/react-native --base v@@rn@@.0-rc.0   # and capture its
 
 - **`overlay` writes the tests and benchmarks too:** the Android unit tests and the rn-tester
   benchmark screens. `--no-rn-tester` leaves the benchmarks out.
+- **`overlay` leaves the feature packages out,** as the published core does: an app builds the ones it installs.
+  `--with-features` adds all of this repository's, with their Android unit tests.
 - **`overlay` and `import-fork` are a lossless round trip** on a clean checkout at the upstream tag.
 - **`--upstream <dir>`** makes a command use that `react-native` package instead of fetching one from
   npm.
