@@ -93,6 +93,12 @@ One snapshot for light and dark.
 
 <p class="api-meta"><code>boolean</code> · default <code>false</code></p>
 
+### `initialHermesHeapSize`
+
+[Hermes' initial heap](/reference/settings#initialhermesheapsize) in megabytes. Left out, Hermes' default.
+
+<p class="api-meta"><code>number</code> · default unset</p>
+
 ## Bundled snapshots
 
 ### `snapshots`
