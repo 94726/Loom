@@ -300,6 +300,7 @@ jsi::Value UIManagerBinding::get(
   //    a CPU tick (or more) after the JS VM is deallocated.
   UIManager* uiManager = uiManager_.get();
 
+#if !LOOM_RENDERER // LoomBinding::get answers these itself
   // Semantic: Creates a new node with given pieces.
   if (methodName == "createNode") {
     auto paramCount = 5;
@@ -572,6 +573,7 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
+#endif
 
   if (methodName == "registerEventHandler") {
     auto paramCount = 1;
@@ -594,6 +596,7 @@ jsi::Value UIManagerBinding::get(
         });
   }
 
+#if !LOOM_RENDERER // LoomBinding::get answers these itself
   if (methodName == "getRelativeLayoutMetrics") {
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
@@ -823,6 +826,7 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
+#endif
 
   if (methodName == "configureNextLayoutAnimation") {
     auto paramCount = 3;
@@ -877,6 +881,7 @@ jsi::Value UIManagerBinding::get(
     return {serialize(ReactEventPriority::Idle)};
   }
 
+#if !LOOM_RENDERER // LoomBinding::get answers these itself
   if (methodName == "findShadowNodeByTag_DEPRECATED") {
     auto paramCount = 1;
     return jsi::Function::createFromHostFunction(
@@ -1065,6 +1070,7 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
+#endif
 
   if (methodName == "createViewTransitionInstance") {
     auto paramCount = 2;
@@ -1097,6 +1103,7 @@ jsi::Value UIManagerBinding::get(
         });
   }
 
+#if !LOOM_RENDERER // LoomBinding::get answers these itself
   if (methodName == "cancelViewTransitionName") {
     auto paramCount = 2;
     return jsi::Function::createFromHostFunction(
@@ -1158,6 +1165,7 @@ jsi::Value UIManagerBinding::get(
           return jsi::Value::undefined();
         });
   }
+#endif
 
   if (methodName == "suspendOnActiveViewTransition") {
     return jsi::Function::createFromHostFunction(
