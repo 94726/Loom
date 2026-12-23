@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {Button, FlatList, Pressable, SectionList, Text, View} from 'react-native';
-import {LoomList} from 'react-native-loom';
+import {LoomList} from '@react-native-loom/list';
 
 export const supported = LoomList != null;
 

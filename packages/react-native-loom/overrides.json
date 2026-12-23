@@ -170,20 +170,6 @@
     },
     {
       "type": "platform",
-      "file": "Libraries/Lists/LoomList.js",
-      "area": "lists",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Lists/LoomListBind.js",
-      "area": "lists",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
       "file": "Libraries/Lists/LoomVirtualizedList.js",
       "area": "lists",
       "layer": "core"
@@ -209,23 +195,15 @@
     },
     {
       "type": "platform",
-      "file": "Libraries/Loom/LoomFabricSignals.js",
+      "file": "Libraries/Loom/LoomInternals.js",
       "area": "js-renderer",
       "layer": "core"
     },
     {
       "type": "platform",
-      "file": "Libraries/Loom/LoomScreenPrerender.js",
+      "file": "Libraries/Loom/LoomFabricSignals.js",
       "area": "js-renderer",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Loom/LoomScreenSnapshot.js",
-      "area": "js-renderer",
-      "layer": "core",
-      "standIn": true
+      "layer": "core"
     },
     {
       "type": "patch",
@@ -442,20 +420,6 @@
     },
     {
       "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomPaint.js",
-      "area": "paint",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomPaintSvg.js",
-      "area": "paint",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
       "file": "Libraries/Renderer/loom/LoomPerformance.js",
       "area": "js-renderer",
       "layer": "core"
@@ -522,30 +486,9 @@
     },
     {
       "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomSnapshot.js",
-      "area": "js-renderer",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomSnapshotSplash.js",
-      "area": "js-renderer",
-      "layer": "core",
-      "standIn": true
-    },
-    {
-      "type": "platform",
       "file": "Libraries/Renderer/loom/LoomSources.js",
       "area": "js-renderer",
       "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomSplashPresets.js",
-      "area": "js-renderer",
-      "layer": "core",
-      "standIn": true
     },
     {
       "type": "platform",
@@ -585,6 +528,24 @@
     },
     {
       "type": "platform",
+      "file": "Libraries/Renderer/loom/LoomBoundaryAnimator.js",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "Libraries/Renderer/loom/LoomReplay.js",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "Libraries/Renderer/loom/LoomItemScope.js",
+      "area": "js-renderer",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "Libraries/Renderer/loom/LoomUnused.js",
       "area": "js-renderer",
       "layer": "core"
@@ -594,13 +555,6 @@
       "file": "Libraries/Renderer/loom/LoomViewProps.js",
       "area": "js-renderer",
       "layer": "core"
-    },
-    {
-      "type": "platform",
-      "file": "Libraries/Renderer/loom/LoomViewTransition.js",
-      "area": "transitions",
-      "layer": "core",
-      "standIn": true
     },
     {
       "type": "platform",

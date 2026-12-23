@@ -20,6 +20,7 @@
     "react": "19.3.0",
     "react-native": "0.89.1",
     "@react-native-loom/list": "file:../../packages/list",
+    "@react-native-loom/motion": "file:../../packages/motion",
     "@react-native-loom/paint": "file:../../packages/paint",
     "@react-native-loom/startup": "file:../../packages/startup",
     "@react-native-loom/transitions": "file:../../packages/transitions",

@@ -1,12 +1,7 @@
 import * as React from 'react';
 import {Button, FlatList, I18nManager, Image, Modal, RefreshControl, ScrollView, Text, View} from 'react-native';
-import {
-  LoomList,
-  registerListAdapter,
-  registerListProcessor,
-  useLoomSignal,
-  useLoomStore,
-} from 'react-native-loom';
+import {useLoomSignal, useLoomStore} from 'react-native-loom';
+import {LoomList, registerListAdapter, registerListProcessor} from '@react-native-loom/list';
 import {ViewTransition} from 'react';
 import {LIST_OUTS, ListCase, Row, heights, makeData, listControls, supported} from './lists.shared';
 

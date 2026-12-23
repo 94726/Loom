@@ -8,6 +8,7 @@ const tsc = requireFromApp.resolve('typescript/bin/tsc');
 const dir = tmp('loom-ts-');
 const link = (name, target) => { fs.mkdirSync(path.join(dir, 'node_modules', path.dirname(name)), {recursive: true}); fs.symlinkSync(target, path.join(dir, 'node_modules', name), 'dir'); };
 link('react-native-loom', pkg);
+for (const name of ['list', 'paint', 'transitions']) link(`@react-native-loom/${name}`, path.join(pkg, '..', name));
 link('react-native', path.dirname(requireFromApp.resolve('react-native/package.json')));
 link('react', path.dirname(requireFromApp.resolve('react/package.json')));
 for (const t of ['react']) { try { link(`@types/${t}`, path.dirname(requireFromApp.resolve(`@types/${t}/package.json`))); } catch (e) { /* optional */ } }
@@ -22,7 +23,7 @@ check('without the props entry, React Native types are unchanged', () => {
 });
 check('with react-native-loom/props the added props and style keys type-check', () => {
   fs.unlinkSync(path.join(dir, 'src/plain.tsx'));
-  body('props', "/// <reference types=\"react-native-loom/props\" />\nimport {View, Text, TextInput} from 'react-native';\nimport {paint, rect} from 'react-native-loom';\nconst card = paint(({w, h}) => [rect({w, h, fill: '#fff'})]);\nexport const a = (<View paint={card} style={{transition: 200, ':pressed': {opacity: 0.5}, when: [{maxWidth: 400, style: {padding: 4}}]}}><Text style={{lineSpacing: 4}}>x</Text><TextInput textCase=\"upper\" allowedCharacters=\"digits\" /></View>);\n");
+  body('props', "/// <reference types=\"react-native-loom/props\" />\nimport type {} from '@react-native-loom/transitions';\nimport {View, Text, TextInput} from 'react-native';\nimport {paint, rect} from '@react-native-loom/paint';\nconst card = paint(({w, h}) => [rect({w, h, fill: '#fff'})]);\nexport const a = (<View paint={card} style={{transition: 200, ':pressed': {opacity: 0.5}, when: [{maxWidth: 400, style: {padding: 4}}]}}><Text style={{lineSpacing: 4}}>x</Text><TextInput textCase=\"upper\" allowedCharacters=\"digits\" /></View>);\n");
   const r = run();
   assert(r.status === 0, r.out.slice(0, 600));
 });
@@ -37,7 +38,7 @@ check('native values: an operand mismatch is a type error', () => {
   assert(r.status === 0, r.out.slice(0, 600));
 });
 check('LoomList props and the ref handle type-check', () => {
-  body('list', "import {LoomList, LoomListHandle} from 'react-native-loom';\nimport {Text} from 'react-native';\nimport * as React from 'react';\nexport function A() {\n  const ref = React.useRef<LoomListHandle>(null);\n  return <LoomList ref={ref} data={[{id: 'a'}]} keyExtractor={i => i.id} renderItem={({item}) => <Text>{item.id}</Text>} />;\n}\n");
+  body('list', "import {LoomList, LoomListHandle} from '@react-native-loom/list';\nimport {Text} from 'react-native';\nimport * as React from 'react';\nexport function A() {\n  const ref = React.useRef<LoomListHandle>(null);\n  return <LoomList ref={ref} data={[{id: 'a'}]} keyExtractor={i => i.id} renderItem={({item}) => <Text>{item.id}</Text>} />;\n}\n");
   const r = run();
   assert(r.status === 0, r.out.slice(0, 600));
 });

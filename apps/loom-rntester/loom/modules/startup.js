@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {Button, ScrollView, Text, View} from 'react-native';
-import {LoomScreenPrerender, LoomScreenSnapshot, LoomShell, LoomSnapshot, LoomSnapshotSplash} from 'react-native-loom';
+import {LoomShell} from 'react-native-loom';
+import {LoomScreenPrerender, LoomScreenSnapshot, LoomSnapshot, LoomSnapshotSplash} from '@react-native-loom/startup';
 
 // Target: 50 examples, written: 46. A replay needs a relaunch: the capture examples store a snapshot, and the scripted test kills and
 // relaunches the app and reads isReplayed, status and the placeholders from the "launch" examples.

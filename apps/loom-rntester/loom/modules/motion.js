@@ -11,7 +11,6 @@ import {
   defineSourceKind,
   isNativeValue,
   keyboard,
-  registerViewTransitionClass,
   toSpec,
   asProp,
   useEnv,
@@ -21,6 +20,7 @@ import {
   useScrollSource,
   useSource,
 } from 'react-native-loom';
+import {registerViewTransitionClass} from '@react-native-loom/transitions';
 
 // Target: 150 examples, written: 159 (RNTester's AnimatedExample, LayoutAnimationExample and TransformExample together have about 50;
 // motion has far more props and operators). Timed results are asserted at their end state, after the animation settles.

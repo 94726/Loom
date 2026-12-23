@@ -1,8 +1,33 @@
 import * as React from 'react';
 import {Button, ScrollView, Text, View} from 'react-native';
+import {noise, useGestureSource, usePanSource, useScrollSource} from 'react-native-loom';
 import {
-  above, arc, bleed, circle, clock, color, createTouchSource, each, group, line, linear, noise, oval, paint, path, radial, rect, roundRect, size, svg, sweep, text, toImage, useMotionSource, usePanSource, useScrollSource, useTouchSource, warp,
-} from 'react-native-loom';
+  above,
+  arc,
+  bleed,
+  circle,
+  clock,
+  color,
+  each,
+  group,
+  line,
+  linear,
+  oval,
+  paint,
+  path,
+  radial,
+  rect,
+  roundRect,
+  size,
+  svg,
+  sweep,
+  text,
+  toImage,
+  taps,
+  trail,
+  warp,
+} from '@react-native-loom/paint';
+import {useMotionSource} from '@react-native-loom/motion';
 
 // Target: 130 examples, written: 144 (the paint and warp docs show about 60 snippets; each shape, option and effect gets its own case).
 // Stock builds resolve react-native-loom to inert code: a drawing that cannot be built shows "unsupported" and the view stays plain.
@@ -219,31 +244,33 @@ sv('svg-not-drawn', 'svg text, masks and clip paths are not drawn', `<svg viewBo
 
 // ---- interaction ------------------------------------------------------------------------------------------------
 function TouchCase({id, build}) {
-  const touch = attempt(() => useTouchSource());
+  const gesture = attempt(() => useGestureSource());
+  const pan = attempt(() => usePanSource());
   const [out, setOut] = React.useState('');
-  const drawn = React.useMemo(() => attempt(() => paint(() => build(touch))), []);
+  const drawn = React.useMemo(() => attempt(() => paint(() => build(gesture, pan))), []);
   return (
     <View testID={`${id}-root`}>
-      <View testID={`${id}-target`} paint={drawn} style={{width: 220, height: 140, backgroundColor: '#f4f4f4'}} />
+      <View testID={`${id}-target`} onTouchStart={attempt(() => pan.with(gesture))} paint={drawn} style={{width: 220, height: 140, backgroundColor: '#f4f4f4'}} />
       <T id={`${id}-status`}>{drawn ? 'drawn' : 'unsupported'}</T>
-      <Btn id={`${id}-read`} title="Read" onPress={() => setOut(`down ${String(attempt(() => touch.down.get()))}`)} />
+      <Btn id={`${id}-read`} title="Read" onPress={() => setOut(`pressed ${String(attempt(() => gesture.pressed.get()))}`)} />
       <T id={`${id}-out`}>{out}</T>
     </View>
   );
 }
-add('touch-follow', 'useTouchSource follows the finger', () => <TouchCase id="touch-follow" build={t => [circle({x: t.x, y: t.y, radius: t.down.select(30, 10), fill: '#4f7cff'})]} />);
-add('touch-velocity', 'useTouchSource vx and vy', () => <TouchCase id="touch-velocity" build={t => [line({x0: 110, y0: 70, x1: t.vx.multiply(0.05).add(110), y1: t.vy.multiply(0.05).add(70), stroke: {color: '#d94a4a', width: 3}})]} />);
-add('touch-taps', 'touch.taps draws a ripple per tap', () => <TouchCase id="touch-taps" build={t => [each(t.taps.max(4).life(800), e => circle({x: e.x, y: e.y, radius: e.age.progress(800).lerp(5, 40), stroke: {color: '#4f7cff', width: 2}, opacity: e.age.progress(800).fade(1)}))]} />);
-add('touch-trail', 'touch.trail draws a trail', () => <TouchCase id="touch-trail" build={t => [each(t.trail.max(24).life(600), e => circle({x: e.x, y: e.y, radius: e.index.multiply(-0.2).add(8), fill: '#d94a4a', opacity: e.age.progress(600).fade(1)}))]} />);
-add('touch-create', 'createTouchSource', () => {
-  const C = () => {
-    const touch = React.useMemo(() => attempt(() => createTouchSource()), []);
-    const drawn = React.useMemo(() => attempt(() => paint(() => [circle({x: touch.x, y: touch.y, radius: 14, fill: '#4f7cff'})])), [touch]);
-    return <View testID="touch-create-target" paint={drawn} style={{width: 220, height: 120, backgroundColor: '#f4f4f4'}} />;
-  };
-  return <C />;
-});
-add('touch-entry-fields', 'each entry: x, y, age, index and count', () => <TouchCase id="touch-entry-fields" build={t => [each(t.taps.max(6), e => text({x: e.x, y: e.y, text: 'o', size: e.count.multiply(4).add(10), fill: '#222'}))]} />);
+add('touch-follow', 'a shape follows the finger (useGestureSource)', () => <TouchCase id="touch-follow" build={g => [circle({x: g.focalX, y: g.focalY, radius: g.pressed.select(30, 10), fill: '#4f7cff'})]} />);
+add('touch-velocity', 'a line shows the finger\'s velocity (usePanSource)', () => <TouchCase id="touch-velocity" build={(g, pan) => [line({x0: 110, y0: 70, x1: pan.vx.multiply(0.05).add(110), y1: pan.vy.multiply(0.05).add(70), stroke: {color: '#d94a4a', width: 3}})]} />);
+function ListCase({id, build}) {
+  const drawn = React.useMemo(() => attempt(() => paint(() => build())), []);
+  return (
+    <View testID={`${id}-root`}>
+      <View testID={`${id}-target`} paint={drawn} style={{width: 220, height: 140, backgroundColor: '#f4f4f4'}} />
+      <T id={`${id}-status`}>{drawn ? 'drawn' : 'unsupported'}</T>
+    </View>
+  );
+}
+add('touch-taps', 'taps draws a ripple per tap', () => <ListCase id="touch-taps" build={() => [each(taps.max(4).life(800), e => circle({x: e.x, y: e.y, radius: e.age.progress(800).lerp(5, 40), stroke: {color: '#4f7cff', width: 2}, opacity: e.age.progress(800).fade(1)}))]} />);
+add('touch-trail', 'trail draws a trail', () => <ListCase id="touch-trail" build={() => [each(trail.max(24).life(600), e => circle({x: e.x, y: e.y, radius: e.index.multiply(-0.2).add(8), fill: '#d94a4a', opacity: e.age.progress(600).fade(1)}))]} />);
+add('touch-entry-fields', 'each entry: x, y, age, index and count', () => <ListCase id="touch-entry-fields" build={() => [each(taps.max(6), e => text({x: e.x, y: e.y, text: 'o', size: e.count.multiply(4).add(10), fill: '#222'}))]} />);
 add('noise', 'noise of one number and of two', () => <Case id="noise" make={() => paint(() => [circle({x: noise(clock).multiply(40).add(110), y: 70, radius: 12, fill: '#4f7cff'}), circle({x: noise(clock, 3).multiply(40).add(110), y: 100, radius: 12, fill: '#d94a4a'})])} />);
 add('clock-values', 'clock loop, progress and lerp', () => <Case id="clock-values" make={() => paint(() => [rect({x: 10, y: 10, w: clock.loop(2000).lerp(10, 200), h: 20, fill: '#4f7cff'}), rect({x: 10, y: 50, w: clock.progress(2000).lerp(10, 200), h: 20, fill: '#d94a4a'})])} />);
 function PressCase() {
@@ -366,12 +393,12 @@ W('warp-curl-defaults', 'warp.curl with defaults', () => warp.curl());
 W('warp-fps', 'warp fps option', () => warp.wave({amplitude: 6, fps: 30}));
 W('warp-defaults', 'warp effects with no options', () => warp.ripple());
 function WarpTouch() {
-  const touch = attempt(() => useTouchSource());
-  const bent = React.useMemo(() => (touch ? attempt(() => warp.pinch({center: [touch.x, touch.y], radius: 80, strength: 0.8})) : undefined), [touch]);
+  const gesture = attempt(() => useGestureSource());
+  const bent = React.useMemo(() => (gesture ? attempt(() => warp.pinch({center: [gesture.focalX, gesture.focalY], radius: 80, strength: 0.8})) : undefined), [gesture]);
   const [taps, setTaps] = React.useState(0);
   return (
     <View testID="warp-touch-root">
-      <View testID="warp-touch-target" warp={bent} style={{width: 220, height: 120, backgroundColor: '#f4f4f4'}}>
+      <View testID="warp-touch-target" onTouchStart={gesture} warp={bent} style={{width: 220, height: 120, backgroundColor: '#f4f4f4'}}>
         <Button testID="warp-touch-button" title="Tap me" onPress={() => setTaps(t => t + 1)} />
       </View>
       <T id="warp-touch-taps">{taps}</T>

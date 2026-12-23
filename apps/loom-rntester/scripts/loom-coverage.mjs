@@ -16,9 +16,13 @@ const coveragePath = path.join(app, 'loom/coverage.json');
 
 const items = new Set();
 
-// Exports of the package's type entry points.
-for (const entry of ['index', 'signals', 'internals', 'host']) {
-  const source = fs.readFileSync(path.join(pkg, `${entry}.d.ts`), 'utf8');
+// Exports of the type entry points of Loom and its packages.
+const entries = [
+  ...['index', 'signals', 'internals', 'host'].map(entry => [entry, path.join(pkg, `${entry}.d.ts`)]),
+  ...['list', 'motion', 'paint', 'startup', 'transitions'].map(name => [`@react-native-loom/${name}`, path.join(repo, 'packages', name, 'index.d.ts')]),
+];
+for (const [entry, file] of entries) {
+  const source = fs.readFileSync(file, 'utf8');
   for (const m of source.matchAll(/^export\s+(?:declare\s+)?(?:default\s+)?(?:abstract\s+)?(?:function|const|let|class|type|interface|enum|namespace)\s+([A-Za-z_$][\w$]*)/gm)) {
     items.add(`export:${entry}:${m[1]}`);
   }
@@ -33,23 +37,8 @@ for (const entry of ['index', 'signals', 'internals', 'host']) {
 // Props and style keys added to React Native's interfaces.
 {
   const source = fs.readFileSync(path.join(pkg, 'props.d.ts'), 'utf8');
-  for (const block of source.matchAll(/interface\s+(\w+)[^{]*\{([\s\S]*?)\n  \}/g)) {
+  for (const block of source.matchAll(/interface\s+(\w+)[^{]*\{(?!\})([\s\S]*?)\n  \}/g)) {
     for (const m of block[2].matchAll(/^\s{4}(\w+)\??:/gm)) items.add(`prop:${block[1]}.${m[1]}`);
-  }
-}
-
-// Exports of the feature packages, which have no .d.ts: every key of a `module.exports = {...}` under their Libraries.
-for (const name of ['list', 'paint', 'transitions', 'startup']) {
-  const root = path.join(repo, 'packages', name, 'src/Libraries');
-  const files = fs.readdirSync(root, {recursive: true}).filter(f => f.endsWith('.js') && !f.includes('__tests__') && !f.includes('/tests/'));
-  for (const file of files) {
-    const source = fs.readFileSync(path.join(root, file), 'utf8');
-    const block = source.match(/^module\.exports\s*=\s*\{([\s\S]*?)^\};?/m) ?? source.match(/^module\.exports\s*=\s*\{([^\n]*)\}/m);
-    if (block == null) continue;
-    for (const entry of block[1].replace(/\/\/.*$/gm, '').split(',')) {
-      const key = entry.trim().split(':')[0].trim().replace(/^['"]|['"]$/g, '');
-      if (/^[A-Za-z_$][\w$]*$/.test(key)) items.add(`export:@react-native-loom/${name}:${path.basename(file, '.js')}.${key}`);
-    }
   }
 }
 
