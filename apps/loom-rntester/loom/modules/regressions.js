@@ -1,7 +1,7 @@
 import * as React from 'react';
 import {Button, Image, Platform, PlatformColor, ScrollView, Text, View} from 'react-native';
 
-// Target: 40 examples, written: 44. Each Fabric parity point and each known Fabric bug is a case with the numbers it reports as testIDs.
+// Target: 40 examples, written: 45. Each Fabric parity point and each known Fabric bug is a case with the numbers it reports as testIDs.
 // Every case runs on both flavors: Loom must report the documented value, and the oracle compares against stock where Fabric agrees.
 
 const examples = [];
@@ -285,6 +285,38 @@ add('text-draw-first-draw', 'the first paragraph of the screen draws', () => <Te
 add('text-draw-image-and-text', 'text next to an image draws with the image', () => (
   <View testID="text-draw-image-root" style={{flexDirection: 'row', alignItems: 'center'}}><Image source={{uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs='}} style={{width: 24, height: 24}} /><Text testID="text-draw-image-text" style={{fontSize: 16}}> beside an image</Text></View>
 ));
+
+// ---- observers ---------------------------------------------------------------------------------------------------------------
+// `<scheme>://probe/observers` compares every entry with stock; this is what an app sees.
+add('observers', 'ResizeObserver, IntersectionObserver and MutationObserver report a change', () => {
+  const C = () => {
+    const box = React.useRef(null);
+    const [grown, setGrown] = React.useState(false);
+    const [seen, setSeen] = React.useState({size: '', visible: '', added: ''});
+    React.useEffect(() => {
+      const say = change => setSeen(before => ({...before, ...change}));
+      const observers = [
+        new ResizeObserver(([entry]) => say({size: `${r(entry.contentRect.width)}x${r(entry.contentRect.height)}`})),
+        new IntersectionObserver(([entry]) => say({visible: String(entry.isIntersecting)})),
+        new MutationObserver(([record]) => say({added: `${record.addedNodes.length},${record.removedNodes.length}`})),
+      ];
+      observers.forEach(observer => observer.observe(box.current, observer instanceof MutationObserver ? {childList: true} : undefined));
+      return () => observers.forEach(observer => observer.disconnect());
+    }, []);
+    return (
+      <View testID="observers-root">
+        <View ref={box} testID="observers-target" style={{width: grown ? 160 : 80, height: 40, backgroundColor: '#4a90d9'}}>{grown ? <View style={chip} /> : null}</View>
+        <T id="observers-size">{seen.size}</T>
+        <T id="observers-visible">{seen.visible}</T>
+        <T id="observers-added">{seen.added}</T>
+        <Btn id="observers-grow" title="Grow and add a child" onPress={() => setGrown(true)} />
+      </View>
+    );
+  };
+  return <C />;
+});
+examples[examples.length - 1].outs = ['size', 'visible', 'added'];
+examples[examples.length - 1].controls = ['grow'];
 
 export default {
   moduleKey: 'LoomRegressions',
