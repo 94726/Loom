@@ -118,7 +118,7 @@ replaces a preset's mapper with the project's own, so set it in `jest.config.js`
 
 The two preset options a materialized tree needs, to spread next to the preset: `moduleNameMapper`, and `transformIgnorePatterns` so React Native's sources under `node_modules/.loom` are transformed.
 
-<p class="api-meta"><code>loomJestConfig(projectRoot, config?)</code></p>
+<p class="api-meta"><code>loomJestConfig(projectRoot)</code></p>
 
 ```js
 module.exports = {preset: '@react-native/jest-preset', ...loomJestConfig(__dirname)};
