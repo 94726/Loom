@@ -8,7 +8,7 @@
 #import "RCTLoomListComponentView.h"
 
 #import <React/RCTComponentViewFactory.h>
-#import <React/RCTLoomListView.h>
+#import "RCTLoomListView.h"
 #import <React/UIView+React.h>
 
 #import <react/renderer/components/view/ConcreteViewShadowNode.h>
@@ -25,6 +25,8 @@
 using namespace facebook::react;
 
 namespace facebook::react {
+
+void loomRegisterLists();
 
 // A ComponentName is a pointer to an array with linkage: a string literal cannot be a template argument.
 extern const char LoomListViewComponentName[];
@@ -53,6 +55,7 @@ using LoomListViewComponentDescriptor = ConcreteComponentDescriptor<LoomListView
 {
   // Registers the descriptor provider under "LoomListView" with the factory Loom's descriptor registry is built from.
   [RCTComponentViewFactory.currentComponentViewFactory registerComponentViewClass:self];
+  loomRegisterLists();
   RCTLoomListSetPublishers({LoomListPublish, LoomListPublishDrag, LoomListPublishRefresh, LoomListDragStatus, LoomListDragGroup, LoomListPublishForeign});
 }
 
