@@ -30,6 +30,8 @@ for variant in ${@:-stock js on}; do
     # JavaScript overrides are materialized; drop its outputs so every build re-bundles.
     rm -rf app/build/generated/assets/react app/build/generated/res/react \
       app/build/generated/sourcemaps/react app/build/intermediates/sourcemaps/react
+    # The cached list of linked libraries does not know the variant: stock links none of Loom's packages.
+    rm -rf build/generated/autolinking
     case $variant in
       stock) env LOOM_BENCH_STOCK=1 ./gradlew :app:assembleRelease -PbenchVariant=stock "${COMMON[@]}" ;;
       js) ./gradlew :app:assembleRelease -PbenchVariant=js -Ploom.js=background -Ploom.renderer=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
