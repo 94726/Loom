@@ -3010,6 +3010,12 @@
     },
     {
       "type": "platform",
+      "file": "scripts/ios-prebuild/loom-exports.txt",
+      "area": "build",
+      "layer": "ios"
+    },
+    {
+      "type": "platform",
       "file": "scripts/ios-prebuild/reactNativeDependencies.js",
       "area": "build",
       "layer": "ios"
