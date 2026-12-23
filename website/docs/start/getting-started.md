@@ -45,14 +45,10 @@ cd MyApp
 npx expo install react-native-loom
 ```
 
-Use an Expo SDK that ships a React Native minor Loom supports ([Expo SDK](/reference/expo-plugin#expo-sdk)). A new Expo app has a plugin list but no Metro or Babel config, so add all three, as in [Install](#install):
+Use an Expo SDK that ships a React Native minor Loom supports ([Expo SDK](/reference/expo-plugin#expo-sdk)). Add the config plugin and the Babel plugin, as in [Install](#install):
 
 ```json
 {"expo": {"plugins": ["react-native-loom"]}}
-```
-
-```sh
-npx expo customize metro.config.js
 ```
 
 ```js
@@ -92,16 +88,13 @@ npx expo install react-native-loom
 }
 ```
 
+At `npx expo prebuild` the plugin wraps the project's `metro.config.js` with `withLoom`, and creates that file when there is none. Wrap a config in
+another format (`metro.config.ts`) yourself.
+
 To run JavaScript on the main thread, pass `["react-native-loom", {"js": "main"}]`; see
 [Choosing a mode](/docs/start/modes).
 
-**3. Create a Metro config** if the project has none. The plugin edits this file and does not create it:
-
-```sh
-npx expo customize metro.config.js
-```
-
-**4. Add the Babel plugin**, which makes Loom state work and folds view trees
+**3. Add the Babel plugin**, which makes Loom state work and folds view trees
 ([The compiler](/docs/state/compiler)):
 
 ```js
@@ -115,16 +108,16 @@ module.exports = function (api) {
 };
 ```
 
-**5. Add the optional features** you use ([Optional features](#optional-features)).
+**4. Add the optional features** you use ([Optional features](#optional-features)).
 
-**6. Prebuild and run.** The plugin makes the native and Metro edits Loom needs:
+**5. Prebuild and run.** The plugin makes the native and Metro edits Loom needs:
 
 ```sh
 npx expo prebuild
 npx expo run:android   # or run:ios
 ```
 
-**7. Add Loom's types** (TypeScript only): add `"./node_modules/.loom/tsconfig.json"` to `extends` in
+**6. Add Loom's types** (TypeScript only): add `"./node_modules/.loom/tsconfig.json"` to `extends` in
 `tsconfig.json`; prebuild writes it ([Prop types](/reference/build-tools#prop-types)).
 
 Every plugin option is on [Expo plugin](/reference/expo-plugin).
