@@ -7,7 +7,7 @@ outline: [2, 3]
 Needs the [`@react-native-loom/list`](/reference/settings#feature-packages) package.
 
 ```tsx
-import {LoomList, type LoomListHandle} from 'react-native-loom';
+import {LoomList, type LoomListHandle} from '@react-native-loom/list';
 
 <LoomList
   data={posts}

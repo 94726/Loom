@@ -10,7 +10,7 @@ usually means changing the import and the props listed below. This page lists wh
 ## Change the import
 
 ```tsx
-import {LoomList} from 'react-native-loom';
+import {LoomList} from '@react-native-loom/list';
 
 <LoomList data={items} keyExtractor={i => i.id} renderItem={({item}) => <Row item={item} />} />
 ```

@@ -119,6 +119,8 @@ timing.
 <p class="api-meta"><code>registerViewTransitionClass(name: string, timing: &#123;duration?, delay?, easing?&#125;): void</code></p>
 
 ```tsx
+import {registerViewTransitionClass} from '@react-native-loom/transitions';
+
 registerViewTransitionClass('slow', {duration: 600, easing: 'ease-in-out'});
 
 <ViewTransition update="slow">
@@ -131,7 +133,7 @@ registerViewTransitionClass('slow', {duration: 600, easing: 'ease-in-out'});
 
 ## Paint and warp
 
-The `paint` and `warp` props, and the helpers that build them, are documented with their guides, one
+The `paint` and `warp` props come with the [`@react-native-loom/paint`](/reference/settings#feature-packages) package. They and the helpers that build them are documented with their guides, one
 heading for each shape, option and effect.
 
 ### `paint`
@@ -144,23 +146,17 @@ Draws shapes, gradients and text behind and in front of a view's children, on `V
 Distorts a view and its children on the GPU: `warp.ripple`, `warp.wave`, `warp.pinch` and the other
 effects, and `warp.curl`, which peels the view back. Guide: [Warping views](/docs/motion/warp).
 
-### `useTouchSource`
+### `taps`
 
-The touch on the `View` that holds the paint, as `x`, `y`, `down` (1 while a finger is down), `vx` and `vy` (points per second), `taps` (the last 8 touch-downs, newest first, for a second) and `trail` (the last 48 positions while touching, for a second). It only observes: the view's children and handlers work as before. Guide: [Making paint move](/docs/motion/paint-interaction).
+One entry per touch-down on the `View` that holds the paint: the last 8, newest first, for a second. Draw them with `each`. The touch is only observed: the view's children and handlers work as before. Guide: [Ripples and trails](/docs/motion/paint-interaction#ripples-and-trails-taps-and-trail).
 
-<p class="api-meta"><code>useTouchSource(): LoomTouchSource</code></p>
+<p class="api-meta"><code>taps: LoomPaintEntries</code></p>
 
-### `createTouchSource`
+### `trail`
 
-The same source made outside a component.
+The finger's recent positions on that `View`: the last 48, newest first, for a second.
 
-<p class="api-meta"><code>createTouchSource(): LoomTouchSource</code></p>
-
-### `useMotionSource`
-
-The device's motion, read on the UI thread with no JavaScript per sample: `gravity` and `rotation` (each with `x`, `y`, `z`; gravity in g, rotation in rad/s) and `shake` (0 at rest, above 1 for a hard shake, falling back within a second). The sensors run only while something reads them.
-
-<p class="api-meta"><code>useMotionSource(): LoomMotionSource</code></p>
+<p class="api-meta"><code>trail: LoomPaintEntries</code></p>
 
 ### `clock`
 
@@ -176,7 +172,7 @@ The width and height of the view being drawn, as `size.w` and `size.h`.
 
 ### `noise`
 
-Smooth noise from -1 to 1 of one number or two, computed on the UI thread: `noise(clock.multiply(0.8))`.
+From `react-native-loom`. Smooth noise from -1 to 1 of one number or two, computed on the UI thread: `noise(clock.multiply(0.8))`.
 
 <p class="api-meta"><code>noise(x, y?): LoomNativeValue</code></p>
 
@@ -185,6 +181,16 @@ Smooth noise from -1 to 1 of one number or two, computed on the UI thread: `nois
 Renders a `paint` to an image file, bleed included, and resolves with its `uri`, `width` and `height`. Moving numbers are saved as they are at that moment. The file is written to the app's cache directory (`loom-paint` inside the iOS Caches folder; the Android cache directory) and Loom does not delete it: move or delete it when you are done.
 
 <p class="api-meta"><code>toImage(paint, &#123;width, height, scale?, format?: 'png' | 'jpeg', quality?&#125;): Promise&lt;LoomImage&gt;</code></p>
+
+## Motion sensors
+
+From the [`@react-native-loom/motion`](/reference/settings#feature-packages) package.
+
+### `useMotionSource`
+
+The device's motion, read on the UI thread with no JavaScript per sample: `gravity` and `rotation` (each with `x`, `y`, `z`; gravity in g, rotation in rad/s) and `shake` (0 at rest, above 1 for a hard shake, falling back within a second). The sensors run only while something reads them. Guide: [Tilt and shake](/docs/motion/paint-interaction#tilt-and-shake-usemotionsource).
+
+<p class="api-meta"><code>useMotionSource(): LoomMotionSource</code></p>
 
 ## Types
 

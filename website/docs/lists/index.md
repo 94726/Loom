@@ -11,7 +11,7 @@ want per-row state (liked, expanded, selected) without re-rendering rows. Instal
 [`@react-native-loom/list`](/reference/settings#feature-packages) package to use it.
 
 ```tsx
-import {LoomList} from 'react-native-loom';
+import {LoomList} from '@react-native-loom/list';
 
 <LoomList
   data={posts}

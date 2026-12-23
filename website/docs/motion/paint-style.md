@@ -9,7 +9,7 @@ takes these options.
 
 ```tsx
 import {View} from 'react-native';
-import {paint, roundRect} from 'react-native-loom';
+import {paint, roundRect} from '@react-native-loom/paint';
 
 const badge = paint(({w, h}) => [
   roundRect({
@@ -98,7 +98,7 @@ Draws several shapes together and lets you move, scale, rotate or clip them as o
 - `rotateX` and `rotateY`: tilt it in 3D. See [3D effects](/docs/motion/paint-3d).
 
 ```tsx
-import {circle, group, paint, roundRect} from 'react-native-loom';
+import {circle, group, paint, roundRect} from '@react-native-loom/paint';
 
 paint(() => [
   group({translate: [100, 100], rotate: 20}, [

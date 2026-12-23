@@ -12,7 +12,7 @@ A snapshot is a copy of a screen in the app's private storage (`filesDir` on And
 iOS). Read this page to handle logout, sensitive screens and screens that differ per user or theme.
 
 ```js
-import {LoomSnapshot} from 'react-native-loom';
+import {LoomSnapshot} from '@react-native-loom/startup';
 
 LoomSnapshot.capture('inbox', {sensitive: true}); // never saved
 LoomSnapshot.disable('inbox'); // forget this route now

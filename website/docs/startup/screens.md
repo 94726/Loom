@@ -12,7 +12,7 @@ A launch snapshot covers the first screen. `<LoomScreenSnapshot>` does the same 
 user opens later, with any navigator:
 
 ```tsx
-import {LoomScreenSnapshot} from 'react-native-loom';
+import {LoomScreenSnapshot} from '@react-native-loom/startup';
 
 function ProfileScreen() {
   return (
@@ -65,7 +65,7 @@ and needs no setting.
 For screens that do not need a route, `LoomScreenPrerender` renders them in the background:
 
 ```tsx
-import {LoomScreenPrerender} from 'react-native-loom';
+import {LoomScreenPrerender} from '@react-native-loom/startup';
 
 const SCREENS = [
   {id: 'profile', render: () => <Profile />},

@@ -9,7 +9,7 @@ that takes an options object, and you list them inside `paint`:
 
 ```tsx
 import {View} from 'react-native';
-import {circle, paint, rect} from 'react-native-loom';
+import {circle, paint, rect} from '@react-native-loom/paint';
 
 const art = paint(() => [
   rect({x: 20, y: 20, w: 120, h: 80, fill: '#ffd166'}),
@@ -94,7 +94,7 @@ moving values like any other shape.
 - `family`: a font family name. The system font is used if you leave it out or it is not installed.
 
 ```tsx
-import {linear, text} from 'react-native-loom';
+import {linear, text} from '@react-native-loom/paint';
 
 text({
   x: 150, y: 40, text: 'Score', size: 28, weight: 700, align: 'center',
@@ -111,7 +111,7 @@ On a `path`, `trim: [start, end]` shows only a part of its stroke, as fractions 
 and the line draws itself.
 
 ```tsx
-import {clock, path} from 'react-native-loom';
+import {clock, path} from '@react-native-loom/paint';
 
 path({d: 'M 10 80 Q 60 0 110 80 T 210 80', stroke: {color: '#8338ec', width: 4}, trim: [0, clock.loop(2000)]})
 ```

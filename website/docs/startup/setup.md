@@ -19,7 +19,7 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/startup
 ```
 
-The package is JavaScript only, so nothing is linked. You still import the JavaScript API from `react-native-loom`.
+The package is JavaScript only, so nothing is linked.
 
 ## Turn them on
 
@@ -39,7 +39,7 @@ The setting is read at startup. `snapshotTrace` is switched on the same way
 Save the screen once it shows its content, on every launch:
 
 ```js
-import {LoomSnapshot} from 'react-native-loom';
+import {LoomSnapshot} from '@react-native-loom/startup';
 
 <LoomSnapshot route="home">
   <HomeScreen />

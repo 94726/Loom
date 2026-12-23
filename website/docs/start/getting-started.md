@@ -170,7 +170,7 @@ nodeLinker: node-modules
 
 ## Optional features
 
-Lists, paint, transitions and startup snapshots are not part of Loom. Each is a package you install when the app needs it, like any React Native module, from its own guide: [LoomList](/docs/lists/basics#install), [paint](/docs/motion/paint#install), [transitions](/docs/motion/style-transitions#install) and [snapshots](/docs/startup/setup#install). [Feature packages](/reference/settings#feature-packages) describes each.
+Lists, paint, motion sensors, transitions and startup snapshots are not part of Loom. Each is a package you install when the app needs it, like any React Native module, from its own guide: [LoomList](/docs/lists/basics#install), [paint](/docs/motion/paint#install), [motion](/docs/motion/paint-interaction#tilt-and-shake-usemotionsource), [transitions](/docs/motion/style-transitions#install) and [snapshots](/docs/startup/setup#install). [Feature packages](/reference/settings#feature-packages) describes each.
 
 ## Monorepos
 

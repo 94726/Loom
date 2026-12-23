@@ -124,7 +124,7 @@ The quickest way is `play` with a preset. The splash plays the animation itself 
 and Loom plays the same values natively on a replayed one:
 
 ```tsx
-import {LoomSnapshotSplash} from 'react-native-loom';
+import {LoomSnapshotSplash} from '@react-native-loom/startup';
 
 const {Target, presets} = LoomSnapshotSplash;
 
@@ -176,7 +176,7 @@ launch nothing renders in JavaScript: Loom shows the drawn splash over the repla
 first frame and plays the animation natively, before your JavaScript has loaded.
 
 ```tsx
-import {LoomSnapshotSplash} from 'react-native-loom';
+import {LoomSnapshotSplash} from '@react-native-loom/startup';
 import {Easing, Keyframe} from 'react-native-reanimated';
 
 const background = new Keyframe({

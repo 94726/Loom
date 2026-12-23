@@ -141,8 +141,8 @@ yourself (an array of paths needs TypeScript 5 or newer; on older versions use i
 The file exists after the first `loom materialize`, which `setup` runs, and again after any build; if
 TypeScript says it cannot read it, run `npx loom materialize`.
 
-The generated config does two things. It adds `react-native-loom/props` to `types`, and it resolves
-`react-native`'s types from Loom's tree. Without it, React Native's types stay as they are.
+The generated config adds `react-native-loom/props` to `types`, brings in the props and style keys of the installed
+[feature packages](/reference/settings#feature-packages), and resolves `react-native`'s types from Loom's tree. Without it, React Native's types stay as they are.
 
 TypeScript does not merge `compilerOptions` across `extends`: an option your own `tsconfig.json` sets replaces
 the generated one. `loom setup` lists the `types` your config already inherits (such as `jest`) together with

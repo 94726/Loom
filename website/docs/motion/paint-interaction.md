@@ -15,7 +15,7 @@ drawing. The simplest is `clock`, the seconds since the view first drew:
 
 ```tsx
 import {View} from 'react-native';
-import {circle, clock, paint} from 'react-native-loom';
+import {circle, clock, paint} from '@react-native-loom/paint';
 
 const bouncing = paint(() => [
   circle({x: clock.loop(2000).lerp(30, 270), y: 60, radius: 20, fill: '#ef476f'}),
@@ -49,7 +49,8 @@ A [Loom signal](/docs/state/) works the same way: put it in a drawing and the dr
 flicker or a floating particle:
 
 ```tsx
-import {circle, clock, noise, paint} from 'react-native-loom';
+import {noise} from 'react-native-loom';
+import {circle, clock, paint} from '@react-native-loom/paint';
 
 paint(() => [
   circle({x: noise(clock.mul(0.8)).mul(40).add(150), y: 60, radius: 14, fill: '#06d6a0'}),
@@ -58,49 +59,49 @@ paint(() => [
 
 Give it a second number to walk through a field of noise.
 
-## Follow the finger: `useTouchSource`
+## Follow the finger: `useGestureSource`
 
-`useTouchSource()` gives you the touch on the view as native values:
+A drawing follows the finger through Loom's own [gesture and pan sources](/docs/motion/gestures). Give the view a
+source as `onTouchStart` and read its values in the drawing:
 
-- `x`, `y`: where the finger is.
-- `down`: 1 while a finger is down, 0 otherwise.
-- `vx`, `vy`: how fast it moves, in points per second.
+- `useGestureSource()`: `focalX` and `focalY` are where the finger is in the view, and `pressed` is 1 while it is
+  down. After the finger lifts, `focalX` and `focalY` stay where it was, so a shape can fade out in place.
+- `usePanSource()`: `x` and `y` are how far a drag has moved, and `vx` and `vy` how fast, in points per second.
 
-The drawing only watches the touch. The view's children and its normal touch handlers keep working.
+`pan.with(gesture)` gives a view both.
 
 ```tsx
 import {View} from 'react-native';
-import {circle, paint, useTouchSource} from 'react-native-loom';
+import {useGestureSource} from 'react-native-loom';
+import {circle, paint} from '@react-native-loom/paint';
 
 export function Spotlight() {
-  const touch = useTouchSource();
+  const gesture = useGestureSource();
   const light = paint(() => [
-    circle({x: touch.x, y: touch.y, radius: touch.down.mul(60), fill: 'rgba(255,255,255,0.5)'}),
+    circle({x: gesture.focalX, y: gesture.focalY, radius: gesture.pressed.mul(60), fill: 'rgba(255,255,255,0.5)'}),
   ]);
-  return <View style={{width: 300, height: 300, backgroundColor: '#222'}} paint={light} />;
+  return <View onTouchStart={gesture} style={{width: 300, height: 300, backgroundColor: '#222'}} paint={light} />;
 }
 ```
 
-`createTouchSource()` is the same thing outside a component.
+## Ripples and trails: `taps` and `trail`
 
-### Ripples and trails: `touch.taps` and `touch.trail`
-
-These are lists of recent touches, newest first. `taps` has one entry per touch down (the last 8).
-`trail` holds the finger's recent positions (the last 48). Use `each(list, build)` to draw one shape per
-entry. Each entry has `x`, `y`, `age` (seconds), `index` and `count`.
+These are lists of recent touches on the view that holds the drawing, newest first. `taps` has one entry per touch down
+(the last 8). `trail` holds the finger's recent positions (the last 48). Use `each(list, build)` to draw one shape per
+entry. Each entry has `x`, `y`, `age` (seconds), `index` and `count`. The touch is only observed: the view's children
+and its touch handlers keep working.
 
 An entry leaves the list after one second. Call `.life(ms)` to change that and `.max(n)` to limit how many
 are drawn.
 
 ```tsx
 import {View} from 'react-native';
-import {above, circle, color, each, paint, useTouchSource} from 'react-native-loom';
+import {above, circle, color, each, paint, taps} from '@react-native-loom/paint';
 
 export function Ripple() {
-  const touch = useTouchSource();
   const art = paint(() => [
     above([
-      each(touch.taps.life(700), tap =>
+      each(taps.life(700), tap =>
         circle({
           x: tap.x,
           y: tap.y,
@@ -122,7 +123,7 @@ Any shape or group takes `onPress`, `onPressIn` and `onPressOut`, so you can bui
 inside a drawing. They receive `{x, y}`, the point inside the view.
 
 ```tsx
-import {circle, group, paint, roundRect} from 'react-native-loom';
+import {circle, group, paint, roundRect} from '@react-native-loom/paint';
 
 paint(() => [
   circle({x: 70, y: 70, radius: 40, fill: '#f5a623', onPress: () => console.log('open')}),
@@ -143,7 +144,11 @@ paint(() => [
 
 ## Tilt and shake: `useMotionSource`
 
-The phone's motion sensors, as native values:
+The phone's motion sensors, as native values, from the `@react-native-loom/motion` package:
+
+```bash
+npm install @react-native-loom/motion
+```
 
 - `gravity.x`, `gravity.y`, `gravity.z`: which way is down, in g. Holding the phone upright in portrait
   gives `y = -1`, lying face up gives `z = -1`, and tilting it to the right makes `x` positive.
@@ -152,7 +157,8 @@ The phone's motion sensors, as native values:
 
 ```tsx
 import {View} from 'react-native';
-import {circle, paint, useMotionSource} from 'react-native-loom';
+import {useMotionSource} from '@react-native-loom/motion';
+import {circle, paint} from '@react-native-loom/paint';
 
 export function Level() {
   const motion = useMotionSource();
@@ -169,9 +175,9 @@ turn with the screen's orientation. A device without the sensor reads 0.
 ## With Reanimated and Gesture Handler
 
 A view with `paint` is a normal view, so it can be an `Animated.View` and sit in a `GestureDetector`.
-Reanimated's size, opacity and transform animations move the drawing with the view, and the touch source
-keeps working while a gesture runs.
+Reanimated's size, opacity and transform animations move the drawing with the view, and `taps`, `trail` and pressed shapes
+keep working while a gesture runs.
 
 A Reanimated shared value cannot go inside a drawing. To use one, copy it into a Loom signal with
 `useAnimatedReaction` and `scheduleOnRN`, or drive the drawing with `clock`, `timing`, `spring` and the
-touch values, which need no copying.
+gesture sources, which need no copying.

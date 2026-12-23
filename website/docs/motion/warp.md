@@ -4,7 +4,7 @@ aside: false
 
 # Warping views
 
-`warp` needs the [`@react-native-loom/paint`](/docs/motion/paint#install) package, which also provides the touch and motion sources.
+`warp` needs the [`@react-native-loom/paint`](/docs/motion/paint#install) package.
 
 `warp` bends a view like jelly: ripples, waves, a pinch, a swirl, or a page curl. Everything inside
 the view bends with it (text, images, buttons, drawings), but it all stays real and touchable. Only the
@@ -18,12 +18,13 @@ pixels move.
 
 ```tsx
 import {Image, Text, View} from 'react-native';
-import {useTouchSource, warp} from 'react-native-loom';
+import {useGestureSource} from 'react-native-loom';
+import {warp} from '@react-native-loom/paint';
 
 export function Cover({cover}: {cover: number}) {
-  const touch = useTouchSource();
+  const gesture = useGestureSource();
   return (
-    <View warp={warp.pinch({center: [touch.x, touch.y], radius: 80, strength: 0.8})}>
+    <View onTouchStart={gesture} warp={warp.pinch({center: [gesture.focalX, gesture.focalY], radius: 80, strength: 0.8})}>
       <Image source={cover} style={{width: 300, height: 200}} />
       <Text>Pinch me</Text>
     </View>
@@ -34,7 +35,7 @@ export function Cover({cover}: {cover: number}) {
 Touch the card and it bulges under your finger. You pick an effect (`warp.pinch` here), give it numbers,
 and put it in the `warp` prop.
 
-Every number in an effect can be a [native value](/docs/motion/paint-interaction), like `touch.x` above
+Every number in an effect can be a [native value](/docs/motion/paint-interaction), like `gesture.focalX` above
 or `clock`, so an effect can follow your finger, the clock or a scroll with no JavaScript per frame.
 Lengths are in points.
 
@@ -108,7 +109,8 @@ snaps open or shut.
 
 ```tsx
 import {Button, View} from 'react-native';
-import {linear, paint, roundRect, usePanSource, warp} from 'react-native-loom';
+import {usePanSource} from 'react-native-loom';
+import {linear, paint, roundRect, warp} from '@react-native-loom/paint';
 
 const W = 240;
 const H = 84;

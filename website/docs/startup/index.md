@@ -49,7 +49,7 @@ Turn the `snapshot` setting on ([Setup](/docs/startup/setup)), then save the lau
 it shows its content:
 
 ```tsx
-import {LoomSnapshot} from 'react-native-loom';
+import {LoomSnapshot} from '@react-native-loom/startup';
 
 function Home() {
   const {data, loading} = useFeed();

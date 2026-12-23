@@ -15,7 +15,8 @@ natively, with no JavaScript per frame.
 
 ```tsx
 import {View} from 'react-native';
-import {paint, roundRect, usePanSource} from 'react-native-loom';
+import {usePanSource} from 'react-native-loom';
+import {paint, roundRect} from '@react-native-loom/paint';
 
 const card = paint(({w, h}) => [roundRect({w, h, radius: 16, fill: '#ff7a59'})]);
 
@@ -85,7 +86,7 @@ A `group` inside `paint` can tilt too. `rotateY` and `rotateX` are in degrees:
 
 ```tsx
 import {View} from 'react-native';
-import {clock, group, paint, roundRect, text} from 'react-native-loom';
+import {clock, group, paint, roundRect, text} from '@react-native-loom/paint';
 
 const W = 200;
 const H = 120;

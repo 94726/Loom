@@ -16,13 +16,13 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/paint
 ```
 
-It is a native module like any other: autolinking adds it on iOS (CocoaPods and Swift Package Manager) and Android. Run `npx pod-install` if the app uses CocoaPods, and rebuild the app. You still import the JavaScript API from `react-native-loom`.
+It is a native module like any other: autolinking adds it on iOS (CocoaPods and Swift Package Manager) and Android. Run `npx pod-install` if the app uses CocoaPods, and rebuild the app.
 
 ## Your first drawing
 
 ```tsx
 import {View} from 'react-native';
-import {paint, roundRect} from 'react-native-loom';
+import {paint, roundRect} from '@react-native-loom/paint';
 
 const card = paint(({w, h}) => [
   roundRect({w, h, radius: 20, fill: '#4f7cff'}),
@@ -43,7 +43,7 @@ That is a blue rounded card. Three things to notice:
 
 ```tsx
 import {View} from 'react-native';
-import {bleed, linear, paint, roundRect} from 'react-native-loom';
+import {bleed, linear, paint, roundRect} from '@react-native-loom/paint';
 
 const card = paint(({w, h}) => [
   bleed(32),
@@ -70,16 +70,17 @@ export function GlowCard() {
 
 ```tsx
 import {View} from 'react-native';
-import {circle, paint, useTouchSource} from 'react-native-loom';
+import {useGestureSource} from 'react-native-loom';
+import {circle, paint} from '@react-native-loom/paint';
 
 export function Follow() {
-  const touch = useTouchSource();
-  const dot = paint(() => [circle({x: touch.x, y: touch.y, radius: 24, fill: '#ef476f'})]);
-  return <View style={{width: 300, height: 300, backgroundColor: '#eee'}} paint={dot} />;
+  const gesture = useGestureSource();
+  const dot = paint(() => [circle({x: gesture.focalX, y: gesture.focalY, radius: 24, fill: '#ef476f'})]);
+  return <View onTouchStart={gesture} style={{width: 300, height: 300, backgroundColor: '#eee'}} paint={dot} />;
 }
 ```
 
-A red dot follows your finger. `touch.x` and `touch.y` are native values: they change on their own as
+A red dot follows your finger. The view gives its touches to the source in `onTouchStart`. `gesture.focalX` and `gesture.focalY` are native values: they change on their own as
 you drag, and the dot follows them without your component re-rendering. [Making paint
 move](/docs/motion/paint-interaction) explains native values, the clock and more.
 

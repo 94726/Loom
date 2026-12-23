@@ -13,7 +13,7 @@ A drawing that moves is redrawn every screen frame. For slow motion like a float
 than you need:
 
 ```tsx
-import {paint, circle, clock} from 'react-native-loom';
+import {paint, circle, clock} from '@react-native-loom/paint';
 
 paint(() => [circle({x: clock.loop(8000).lerp(0, 300), y: 40, radius: 20, fill: '#fff'})], {fps: 30})
 ```
@@ -34,30 +34,31 @@ code.
   uses loops. Fixed values are numbers, strings and colors, `w` and `h`, `clock`, `const`s, and small helper
   functions in the same file that only build shapes.
 - **A drawing that also reads something that changes is still a function, but only the changing part
-  runs.** If one shape uses a prop or a touch value, that shape is built at run time. Every other shape,
+  runs.** If one shape uses a prop or a gesture source, that shape is built at run time. Every other shape,
   gradient and group in the same drawing is built by the compiler.
 - **A drawing that reads constants from other files is built once, the first time it is needed,** instead of on
   every render.
 
 ```tsx
 import {View} from 'react-native';
-import {circle, paint, roundRect, useTouchSource} from 'react-native-loom';
+import {useGestureSource} from 'react-native-loom';
+import {circle, paint, roundRect} from '@react-native-loom/paint';
 
 const RADIUS = 20;
 
 export function Card() {
-  const touch = useTouchSource();
+  const gesture = useGestureSource();
   const card = paint(({w, h}) => [
     // Fixed: built when the app is built.
     roundRect({w, h, radius: RADIUS, fill: '#4f7cff'}),
-    // Reads the touch: built at run time, and only this one.
-    circle({x: touch.x, y: touch.y, radius: 24, fill: '#fff'}),
+    // Reads the gesture: built at run time, and only this one.
+    circle({x: gesture.focalX, y: gesture.focalY, radius: 24, fill: '#fff'}),
   ]);
-  return <View style={{width: 300, height: 180}} paint={card} />;
+  return <View onTouchStart={gesture} style={{width: 300, height: 180}} paint={card} />;
 }
 ```
 
-What keeps a part from being built ahead of time: a prop, a hook result (a touch source, a signal), a call
+What keeps a part from being built ahead of time: a prop, a hook result (a gesture source, a signal), a call
 to a function that is not one of Loom's drawing functions or a pure helper in the same file, `Math.random`,
 `Date`, a `let` variable, and a constant the file changes somewhere (such as an array it pushes to). That
 part stays code and works as before, so nothing a drawing can do is lost. If the compiler cannot
@@ -77,7 +78,7 @@ same size share that work too.
 ## Save a picture: `toImage`
 
 ```tsx
-import {toImage} from 'react-native-loom';
+import {toImage} from '@react-native-loom/paint';
 
 const {uri, width, height} = await toImage(card, {width: 600, height: 400, scale: 2, format: 'png'});
 ```

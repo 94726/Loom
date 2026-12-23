@@ -10,7 +10,7 @@ frame.
 
 ```tsx
 import {View} from 'react-native';
-import {clock, paint, svg} from 'react-native-loom';
+import {clock, paint, svg} from '@react-native-loom/paint';
 
 const source = `<svg viewBox="0 0 100 100">
   <g id="wheel"><circle cx="50" cy="50" r="40" fill="none" stroke="#4f7cff" stroke-width="6"/>

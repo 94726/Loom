@@ -1,4 +1,4 @@
-// Type-checks the TypeScript samples in the docs against Loom's public types (packages/react-native-loom/index.d.ts).
+// Type-checks the TypeScript samples in the docs against Loom's and its packages' public types.
 //
 //   node website/scripts/check-samples.mjs [page.md ...]
 //
@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 
 const website = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repo = path.resolve(website, '..');
-const app = path.join(repo, 'apps/loom-bench-app'); // a React Native app with TypeScript, React's types and Loom linked
+const app = path.join(repo, 'apps/loom-rntester'); // its materialized React Native has the types the samples need
 const ts = createRequire(path.join(app, 'package.json'))('typescript');
 
 // Unresolved names and modules (excerpts), implicit any, unused names: not what this check is for.
@@ -21,11 +21,20 @@ const IGNORED = new Set([18046, 2304, 2552, 2307, 2582, 2503, 7005, 7006, 7031, 
 
 const REACT = ['useState', 'useEffect', 'useLayoutEffect', 'useRef', 'useMemo', 'useCallback', 'useContext', 'createContext', 'memo', 'forwardRef', 'Fragment'];
 const RN = ['View', 'Text', 'TextInput', 'Pressable', 'Button', 'Image', 'ScrollView', 'FlatList', 'SectionList', 'StyleSheet', 'Keyboard', 'Switch', 'ActivityIndicator', 'TouchableOpacity'];
-const LOOM = fs
-  .readFileSync(path.join(repo, 'packages/react-native-loom/index.d.ts'), 'utf8')
-  .match(/^export (?:declare )?(?:function|const|class) ([A-Za-z_]+)/gm)
-  .map(line => line.split(' ').pop())
-  .filter((name, i, all) => all.indexOf(name) === i);
+// Each package's exports, by the name a sample imports them from.
+const PACKAGES = Object.fromEntries(
+  ['react-native-loom', 'list', 'motion', 'paint', 'startup', 'transitions'].map(dir => [
+    dir === 'react-native-loom' ? dir : `@react-native-loom/${dir}`,
+    [
+      ...new Set(
+        fs
+          .readFileSync(path.join(repo, 'packages', dir, 'index.d.ts'), 'utf8')
+          .match(/^export (?:declare )?(?:function|const|class) ([A-Za-z_]+)/gm)
+          .map(line => line.split(' ').pop()),
+      ),
+    ],
+  ]),
+);
 const LOOM_TYPES = ['Signal', 'ReadonlySignal', 'Computed', 'Snapshot'];
 
 function pages(dir) {
@@ -68,15 +77,18 @@ function wrap(code) {
 function header(code) {
   const imported = new Set([...code.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m => m[1].split(',').map(s => s.trim().split(/\s+as\s+/).pop())));
   const declared = name => imported.has(name) || new RegExp(`(?:function|const|let|class|type|interface)\\s+${name}\\b`).test(code);
-  const pick = names => names.filter(name => !declared(name) && new RegExp(`\\b${name}\\b`).test(code));
+  // `text.value` in an excerpt is the sample's own signal, not the export of that name.
+  const pick = names => names.filter(name => !declared(name) && !new RegExp(`\\b${name}\\.value\\b`).test(code) && new RegExp(`\\b${name}\\b`).test(code));
   const lines = [];
   const react = pick(REACT);
   const rn = pick(RN);
-  const loom = pick(LOOM);
   const types = pick(LOOM_TYPES);
   if (react.length) lines.push(`import {${react.join(', ')}} from 'react';`);
   if (rn.length) lines.push(`import {${rn.join(', ')}} from 'react-native';`);
-  if (loom.length) lines.push(`import {${loom.join(', ')}} from 'react-native-loom';`);
+  for (const [source, names] of Object.entries(PACKAGES)) {
+    const used = pick(names);
+    if (used.length) lines.push(`import {${used.join(', ')}} from '${source}';`);
+  }
   if (types.length) lines.push(`import type {${types.join(', ')}} from 'react-native-loom';`);
   lines.push('export {};');
   return lines;
@@ -95,7 +107,7 @@ const files = samples.map((sample, n) => {
 });
 
 const program = ts.createProgram(
-  [...files.map(f => f.name), path.join(repo, 'packages/react-native-loom/props.d.ts')],
+  [...files.map(f => f.name), path.join(repo, 'packages/react-native-loom/props.d.ts'), path.join(repo, 'packages/transitions/index.d.ts')],
   {
     strict: true,
     noEmit: true,

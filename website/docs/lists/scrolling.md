@@ -24,7 +24,7 @@ first frame already shows the right rows, with no jump.
 Take a ref to the list:
 
 ```tsx
-import {LoomList, type LoomListHandle} from 'react-native-loom';
+import {LoomList, type LoomListHandle} from '@react-native-loom/list';
 
 const list = useRef<LoomListHandle>(null);
 

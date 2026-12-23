@@ -48,7 +48,7 @@ A library with a `Package.swift` of its own builds as it does without Loom. For 
 
 ### Loom's feature packages
 
-`@react-native-loom/list`, `/paint` and `/transitions` each ship a `Package.swift`, so installing one and building the app is all it takes.
+`@react-native-loom/list`, `/motion`, `/paint` and `/transitions` each ship a `Package.swift`, so installing one and building the app is all it takes.
 
 ### Reanimated
 

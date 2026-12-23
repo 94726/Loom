@@ -47,32 +47,36 @@ the environment variable `LOOM_COMPILE_FROM_SOURCE` works too.
 
 ## Feature packages
 
-Lists, paint, transitions and startup snapshots are separate packages. Loom does not contain them: an app that needs one installs it next to `react-native-loom`, as it installs any React Native module.
+Lists, paint, motion sensors, transitions and startup snapshots are separate packages. Loom does not contain them: an app that needs one installs it next to `react-native-loom`, as it installs any React Native module.
 
 ```sh
-npm install @react-native-loom/list @react-native-loom/paint @react-native-loom/transitions @react-native-loom/startup
+npm install @react-native-loom/list @react-native-loom/motion @react-native-loom/paint @react-native-loom/transitions @react-native-loom/startup
 ```
 
-The native ones (list, paint and transitions) ship a podspec, a `Package.swift` and an Android library. React Native's autolinking finds them, and they are compiled with the app. Each package declares the Loom releases it supports as a peer range, and `loom materialize` stops with an error naming both versions when they don't fit.
+Each package exports its own API: `import {LoomList} from '@react-native-loom/list'`. The native ones (list, motion, paint and transitions) ship a podspec, a `Package.swift` and an Android library. React Native's autolinking finds them, and they are compiled with the app. Each package declares the Loom releases it supports as a peer range, and `loom materialize` stops with an error naming both versions when they don't fit.
 
-A feature whose package is missing logs a warning once, naming the package, and does nothing (a `LoomList` renders nothing). Rebuild the native app after installing or removing a package, and install it in the app's own `package.json`, also in a monorepo.
+Rebuild the native app after installing or removing a package, and install it in the app's own `package.json`, also in a monorepo.
 
 ### `@react-native-loom/list`
 
 `LoomList` and its native cell binding.
 
+### `@react-native-loom/motion`
+
+`useMotionSource`: gravity, rotation and shake as native values. See [Tilt and shake](/docs/motion/paint-interaction#tilt-and-shake-usemotionsource).
+
 ### `@react-native-loom/paint`
 
-`paint` drawings, `warp`, SVG and the touch and motion sources.
+`paint` drawings, `warp` and SVG.
 
 ### `@react-native-loom/transitions`
 
-The `transition` style and `<ViewTransition>`, animated natively. Without it a view's style changes apply at once and
+The `transition` style, `<ViewTransition>` and `registerViewTransitionClass`, animated natively. Without it a view's style changes apply at once and
 `<ViewTransition>` boundaries do not animate. `LayoutAnimation` is part of Loom and needs no package.
 
 ### `@react-native-loom/startup`
 
-Launch snapshots, the snapshot splash and screen snapshots. It is JavaScript only. Without it `LoomSnapshot` and `LoomSnapshotSplash` render their children, the snapshot methods do nothing and every launch is a normal one.
+Launch snapshots, the snapshot splash and screen snapshots. It is JavaScript only. Without it every launch is a normal one.
 
 ### `enableReleaseTooling`
 

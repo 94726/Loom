@@ -46,7 +46,7 @@ Every kind animates for 250 ms with `'ease'`. To change that, register a class a
 boundary, for every kind or per kind:
 
 ```tsx
-import {registerViewTransitionClass} from 'react-native-loom';
+import {registerViewTransitionClass} from '@react-native-loom/transitions';
 
 registerViewTransitionClass('slow', {duration: 600, easing: 'ease-out'});
 registerViewTransitionClass('late', {delay: 150});
