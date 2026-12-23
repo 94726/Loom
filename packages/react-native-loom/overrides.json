@@ -1536,6 +1536,13 @@
       "baseHash": "b29f562f538ea3e3de5fc68755be79acb1d7c24cb60b7e39a279a3b2ecffa994"
     },
     {
+      "type": "patch",
+      "file": "ReactCommon/jserrorhandler/StackTraceParser.cpp",
+      "area": "delegate-plumbing",
+      "layer": "core",
+      "baseHash": "bc04807bbb1d555ba0017237556e8e5147ad3d4809c84d93a6d48e9ef3085900"
+    },
+    {
       "type": "platform",
       "file": "ReactCommon/jsinspector-modern/LoomLeanStubs.cpp",
       "area": "build",
