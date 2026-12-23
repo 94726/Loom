@@ -19,4 +19,6 @@ A horizontal list starts at the right edge when the app is in right-to-left (`I1
 mirrors as in FlatList. Text and the content of a row follow the layout direction.
 
 `paddingLeft` and `paddingRight` in `contentContainerStyle` are physical sides: they stay on the left and the
-right of the screen.
+right of the screen. `paddingStart` and `paddingEnd` follow the direction.
+
+`onScroll` reports the same horizontal offsets as a FlatList under right-to-left, on both platforms.
