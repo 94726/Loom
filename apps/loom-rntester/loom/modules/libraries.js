@@ -59,25 +59,25 @@ function Prop({id, define, props, children, style}) {
 const P = (name, title, define, props, style) => add(name, title, () => <Prop id={name} define={define} props={props} style={style} />);
 
 // ---- defineProp ---------------------------------------------------------------------------------------------------
-P('prop-expand-style', 'defineProp expand writes style keys', () => defineProp('lrBg', {expand: v => ({style: {backgroundColor: v}})}), t => ({lrBg: t ? '#d94a4a' : '#4a90d9'}));
+P('prop-expand-style', 'defineProp expand writes style keys', () => defineProp('lrBg', {precedence: 'above', expand: v => ({backgroundColor: v})}), t => ({lrBg: t ? '#d94a4a' : '#4a90d9'}));
 P('prop-expand-props', 'defineProp expand writes other props', () => defineProp('lrLabel', {expand: v => ({accessibilityLabel: `label ${v}`})}), t => ({lrLabel: t ? 'two' : 'one'}));
 P('prop-expand-null', 'defineProp expand returning null emits nothing', () => defineProp('lrNothing', {expand: () => null}), {lrNothing: 1});
-P('prop-expand-reset', 'defineProp expand: keys are reset when the prop stops emitting them', () => defineProp('lrOnly', {expand: v => (v ? {style: {opacity: 0.3}} : null)}), t => ({lrOnly: t})); 
-P('prop-expand-env', 'defineProp expand reads env', () => defineProp('lrEnv', {cache: false, expand: (v, env) => ({style: {backgroundColor: env.colorScheme === 'dark' ? '#222' : '#eee', width: Math.round(env.window.width / 4)}})}), {lrEnv: 1});
-P('prop-expand-cache', 'defineProp expand result is cached by value', () => { globalThis.__lrCacheCalls = 0; defineProp('lrCached', {expand: v => { globalThis.__lrCacheCalls += 1; return {style: {opacity: v}}; }}); }, t => ({lrCached: t ? 0.5 : 1}));
-P('prop-precedence-below', "defineProp precedence 'below': the element's own style wins", () => defineProp('lrBelow', {precedence: 'below', expand: () => ({style: {backgroundColor: '#d94a4a'}})}), {lrBelow: 1, style: {backgroundColor: '#4a90d9'}});
-P('prop-precedence-above', "defineProp precedence 'above': the library wins", () => defineProp('lrAbove', {precedence: 'above', expand: () => ({style: {backgroundColor: '#d94a4a'}})}), {lrAbove: 1, style: {backgroundColor: '#4a90d9'}});
+P('prop-expand-reset', 'defineProp expand: keys are reset when the prop stops emitting them', () => defineProp('lrOnly', {expand: v => (v ? {opacity: 0.3} : null)}), t => ({lrOnly: t})); 
+P('prop-expand-env', 'defineProp expand reads env', () => defineProp('lrEnv', {precedence: 'above', cache: false, expand: (v, env) => ({backgroundColor: env.colorScheme === 'dark' ? '#222' : '#eee', width: Math.round(env.window.width / 4)})}), {lrEnv: 1});
+P('prop-expand-cache', 'defineProp expand result is cached by value', () => { globalThis.__lrCacheCalls = 0; defineProp('lrCached', {expand: v => { globalThis.__lrCacheCalls += 1; return {opacity: v}; }}); }, t => ({lrCached: t ? 0.5 : 1}));
+P('prop-precedence-below', "defineProp precedence 'below': the element's own style wins", () => defineProp('lrBelow', {precedence: 'below', expand: () => ({backgroundColor: '#d94a4a'})}), {lrBelow: 1}, {backgroundColor: '#4a90d9'});
+P('prop-precedence-above', "defineProp precedence 'above': the library wins", () => defineProp('lrAbove', {precedence: 'above', expand: () => ({backgroundColor: '#d94a4a'})}), {lrAbove: 1}, {backgroundColor: '#4a90d9'});
 P('prop-process', 'defineProp process converts the value before it is sent', () => defineProp('lrProcess', {process: v => String(v).toUpperCase()}), t => ({lrProcess: t ? 'b' : 'a'}));
 P('prop-diff', 'defineProp diff decides whether an object value changed', () => defineProp('lrDiff', {diff: (a, b) => a.n !== b.n}), t => ({lrDiff: {n: t ? 2 : 1, ignored: Math.random()}}));
-P('prop-on-view', 'defineProp on View only', () => defineProp('lrOnView', {on: 'View', expand: () => ({style: {opacity: 0.5}})}), {lrOnView: 1});
-P('prop-on-list', 'defineProp on several components', () => defineProp('lrOnMany', {on: ['View', 'Text'], expand: () => ({style: {opacity: 0.5}})}), {lrOnMany: 1});
-P('prop-takes-over', 'defineProp takesOver replaces another library definition', () => { defineProp('lrOwned', {expand: () => ({style: {opacity: 0.2}})}); defineProp('lrOwned', {takesOver: true, expand: () => ({style: {opacity: 0.8}})}); }, {lrOwned: 1});
+P('prop-on-view', 'defineProp on View only', () => defineProp('lrOnView', {on: 'View', expand: () => ({opacity: 0.5})}), {lrOnView: 1});
+P('prop-on-list', 'defineProp on several components', () => defineProp('lrOnMany', {on: ['View', 'Text'], expand: () => ({opacity: 0.5})}), {lrOnMany: 1});
+P('prop-takes-over', 'defineProp takesOver replaces another library definition', () => { defineProp('lrOwned', {expand: () => ({opacity: 0.2})}); defineProp('lrOwned', {takesOver: true, expand: () => ({opacity: 0.8})}); }, {lrOwned: 1});
 P('prop-duplicate-throws', 'defining a name twice throws', () => { defineProp('lrTwice', {}); defineProp('lrTwice', {}); }, {});
 P('prop-no-options', 'defineProp with no options', () => defineProp('lrPlain'), {lrPlain: 1});
 P('prop-invalid-name', 'defineProp with an invalid name throws', () => defineProp(''), {});
 P('prop-invalid-option', 'defineProp with expand that is not a function throws', () => defineProp('lrBadExpand', {expand: 3}), {});
 P('prop-expand-throws', 'an expand that throws does not break the render', () => defineProp('lrThrows', {expand: () => { throw new Error('boom'); }}), {lrThrows: 1});
-P('prop-expand-throws-update', 'an expand that throws on an update reaches the boundary of its view', () => defineProp('lrThrowsLater', {expand: v => { if (v === 2) throw new Error('boom'); return {style: {opacity: 0.8}}; }}), t => ({lrThrowsLater: t ? 2 : 1}));
+P('prop-expand-throws-update', 'an expand that throws on an update reaches the boundary of its view', () => defineProp('lrThrowsLater', {expand: v => { if (v === 2) throw new Error('boom'); return {opacity: 0.8}; }}), t => ({lrThrowsLater: t ? 2 : 1}));
 add('prop-expand-throws-folded-host', 'an expand that throws on a prop a host function maps (a folded Pressable) reaches the boundary', () => {
   const outcome = once('prop-expand-throws-folded-host', () => defineProp('lrThrowsHost', {expand: () => { throw new Error('boom'); }}));
   return (
@@ -91,14 +91,14 @@ add('prop-expand-throws-folded-host', 'an expand that throws on a prop a host fu
     </View>
   );
 });
-P('prop-expand-text', 'defineProp expand on a Text', () => defineProp('lrTextTone', {on: 'Text', expand: v => ({style: {color: v}})}), {});
+P('prop-expand-text', 'defineProp expand on a Text', () => defineProp('lrTextTone', {on: 'Text', expand: v => ({color: v})}), {});
 add('prop-text-target', 'a defined prop applies to Text', () => {
-  const outcome = once('prop-text-target', () => defineProp('lrTone', {expand: v => ({style: {color: v}})}));
+  const outcome = once('prop-text-target', () => defineProp('lrTone', {expand: v => ({color: v})}));
   return <View testID="prop-text-target-root"><Text testID="prop-text-target-text" {...{lrTone: '#d94a4a'}}>tinted</Text><T id="prop-text-target-outcome">{outcome}</T></View>;
 });
 add('prop-image-target', 'a defined prop applies to Image and ScrollView', () => {
   const {Image, ScrollView} = require('react-native');
-  const outcome = once('prop-image-target', () => defineProp('lrDim', {expand: v => ({style: {opacity: v}})}));
+  const outcome = once('prop-image-target', () => defineProp('lrDim', {expand: v => ({opacity: v})}));
   return (
     <View testID="prop-image-target-root">
       <Image testID="prop-image-target-image" source={{uri: 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs='}} style={{width: 30, height: 30}} {...{lrDim: 0.5}} />
@@ -110,11 +110,11 @@ add('prop-image-target', 'a defined prop applies to Image and ScrollView', () =>
 
 // ---- defineStyle ---------------------------------------------------------------------------------------------------
 P('style-expand', 'defineStyle expand writes style keys', () => defineStyle('lrSize', {expand: v => ({width: v, height: v})}), t => ({style: {lrSize: t ? 70 : 50}}));
-P('style-precedence-above', 'defineStyle precedence above', () => defineStyle('lrTheme', {precedence: 'above', expand: () => ({backgroundColor: '#d94a4a'})}), {style: {lrTheme: 1, backgroundColor: '#4a90d9'}});
-P('style-expand-env', 'defineStyle expand reads env', () => defineStyle('lrDark', {cache: false, expand: (v, env) => ({backgroundColor: env.colorScheme === 'dark' ? '#222' : '#eee'})}), {style: {lrDark: 1}});
-P('style-takes-over', 'defineStyle takesOver', () => { defineStyle('lrStyleOwned', {expand: () => ({opacity: 0.2})}); defineStyle('lrStyleOwned', {takesOver: true, expand: () => ({opacity: 0.8})}); }, {style: {lrStyleOwned: 1}});
+P('style-precedence-above', 'defineStyle precedence above', () => defineStyle('lrTheme', {precedence: 'above', expand: () => ({backgroundColor: '#d94a4a'})}), {style: {width: 80, height: 40, lrTheme: 1, backgroundColor: '#4a90d9'}});
+P('style-expand-env', 'defineStyle expand reads env', () => defineStyle('lrDark', {cache: false, expand: (v, env) => ({backgroundColor: env.colorScheme === 'dark' ? '#222' : '#eee'})}), {style: {width: 80, height: 40, lrDark: 1}});
+P('style-takes-over', 'defineStyle takesOver', () => { defineStyle('lrStyleOwned', {expand: () => ({opacity: 0.2})}); defineStyle('lrStyleOwned', {takesOver: true, expand: () => ({opacity: 0.8})}); }, {style: {width: 80, height: 40, backgroundColor: '#ddd', lrStyleOwned: 1}});
 P('style-duplicate-throws', 'defining a style key twice throws', () => { defineStyle('lrStyleTwice'); defineStyle('lrStyleTwice'); }, {});
-P('style-with-transition', 'a defined style key animates with transition', () => defineStyle('lrFade', {expand: v => ({opacity: v})}), t => ({style: {lrFade: t ? 0.2 : 1, transition: 400}}));
+P('style-with-transition', 'a defined style key animates with transition', () => defineStyle('lrFade', {expand: v => ({opacity: v})}), t => ({style: {width: 80, height: 40, backgroundColor: '#ddd', lrFade: t ? 0.2 : 1, transition: 400}}));
 
 // ---- defineChannel -------------------------------------------------------------------------------------------------
 function ChannelCase({id, name, send}) {

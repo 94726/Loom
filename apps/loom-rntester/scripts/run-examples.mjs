@@ -101,7 +101,7 @@ for (const key of examples) {
         try {
           const raw = fs.readFileSync(path.join(probe, name), 'utf8');
           const json = JSON.parse(raw);
-          if (json.label === `ex-${key}` && (json.trees != null || json.error != null)) {
+          if (decodeURIComponent(json.label ?? '') === `ex-${key}` && (json.trees != null || json.error != null)) {
             // The Loom tab puts a zero-size marker with the example's id in every example (loom/index.js).
             dumped = true;
             opened = !raw.includes(HOME_MARKER) && (tab !== 'loom' || raw.replaceAll('\\/', '/').includes(perModule ? `loom-example-${key}/` : `"loom-example-${key}"`));
