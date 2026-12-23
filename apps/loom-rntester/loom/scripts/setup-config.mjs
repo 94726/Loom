@@ -93,10 +93,9 @@ check('Expo plugin: invalid option values throw', () => {
 check('Expo plugin: bundled snapshots are copied and referenced', () => {
   assert(typeof plugin.copyBundledSnapshots === 'function' && typeof plugin.addSnapshotFolderReference === 'function', 'bundled snapshot helpers missing');
 });
-check('feature packages: the four packages are known and resolve to a folder with a manifest', () => {
-  const found = featurePackages.repoPackages?.(path.dirname(pkg)) ?? [];
-  const names = JSON.stringify(found);
-  for (const name of ['list', 'paint', 'transitions', 'startup']) match(names, new RegExp(name));
+check('feature packages: the four packages the app installs are found', () => {
+  const names = featurePackages.discover(app, null).map(f => f.packageName);
+  for (const name of ['list', 'paint', 'transitions', 'startup']) assert(names.includes(`@react-native-loom/${name}`), `${name} was not found in ${names}`);
 });
 check('feature packages: a package the app does not declare is optional', () => {
   assert(typeof featurePackages.optional === 'function', 'no optional()');
