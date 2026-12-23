@@ -55,10 +55,27 @@ function RowProbe() {
   while (Date.now() < until);
   return null;
 }
+const urgentStore = {
+  value: 0,
+  listeners: new Set(),
+  get: () => urgentStore.value,
+  subscribe: l => {
+    urgentStore.listeners.add(l);
+    return () => urgentStore.listeners.delete(l);
+  },
+  bump: () => {
+    urgentStore.value += 1;
+    urgentStore.listeners.forEach(l => l());
+  },
+};
 const inlineBox = {height: 240};
 // Inline LoomList with an inline renderItem, so react-native-loom/babel compiles the row's host views into bindings.
 function InterruptedList() {
-  const [data, setData] = React.useState(() => makeData(30, heights.uniform));
+  // New item data reaches a compiled row without a render, so each restart mounts a new list. React lets only an urgent
+  // update interrupt a transition: a store's update always is one.
+  const urgent = React.useSyncExternalStore(urgentStore.subscribe, urgentStore.get);
+  const [{data, mount}, setList] = React.useState(() => ({data: makeData(30, heights.uniform), mount: 0}));
+  const remount = suffix => setList(l => ({data: l.data.map(x => ({...x, title: `${x.title}${suffix}`})), mount: l.mount + 1}));
   const [discarded, setDiscarded] = React.useState('');
   const [unplaced, setUnplaced] = React.useState('');
   return (
@@ -69,8 +86,8 @@ function InterruptedList() {
         onPress={() => {
           interrupted.renders = 0;
           interrupted.commits = 0;
-          React.startTransition(() => setData(d => d.map(x => ({...x, title: `${x.title}a`}))));
-          setTimeout(() => setData(d => d.map(x => ({...x, title: `${x.title}b`}))), 8);
+          React.startTransition(() => remount('a'));
+          setTimeout(urgentStore.bump, 8);
           setTimeout(() => {
             setDiscarded(String(interrupted.renders - interrupted.commits));
             setUnplaced(String(globalThis.__LOOM_UNPLACED__ ?? 'off'));
@@ -82,6 +99,7 @@ function InterruptedList() {
       {supported ? (
         <View style={inlineBox}>
           <LoomList
+            key={`${mount}.${urgent}`}
             data={data}
             keyExtractor={it => it.id}
             renderItem={({item}) => (
