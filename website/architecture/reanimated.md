@@ -67,14 +67,15 @@ Siblings inserted or removed while views exit keep their order.
 
 The adapter is automatic:
 
-- **iOS:** the `RNReanimated` pod leaves out one source file (`ReanimatedModuleProxy.cpp`), and
-  `pod install` adds the adapter and the replacement for that file to the same pod, so it builds
+- **iOS:** the `RNReanimated` pod leaves out the source files the adapter has its own copy of
+  (`ReanimatedModuleProxy.cpp`, and `LayoutAnimationsProxyRegistry.cpp` from Reanimated 4.9), and
+  `pod install` adds the adapter and those copies to the same pod, so it builds
   with static libraries and with dynamic frameworks (`use_frameworks!`).
-- **Android:** Reanimated's own CMake build runs unchanged; the adapter's sources take that
-  file's place in `libreanimated`.
+- **Android:** Reanimated's own CMake build runs unchanged; the adapter's sources take those
+  files' place in `libreanimated`.
 
-`node_modules` is never modified. The replacement file is Reanimated's own with a four-line
-change: the layout-animations handler is created by the adapter. Another Reanimated version
+`node_modules` is never modified. The copies are Reanimated's own files with small changes: the
+adapter creates the layout-animations handler, and the CSS loop works with Loom's commits as described above. Another Reanimated version
 builds unmodified, with a build warning; its layout animations mount without animating.
 
 ## Android build note

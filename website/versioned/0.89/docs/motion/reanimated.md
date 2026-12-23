@@ -1,0 +1,122 @@
+---
+aside: false
+---
+
+# Reanimated
+
+`react-native-reanimated` works on Loom with no changes to Reanimated, once the app has enabled
+[Worklets Bundle Mode](#worklets-bundle-mode-is-required): animated
+styles and shared values, `measure` and `scrollTo`, layout animations (`entering`, `exiting`,
+`layout`), and shared element transitions.
+
+Loom supports these Reanimated versions, each with its `react-native-worklets` version:
+
+- Reanimated 4.7.1 with worklets 0.13.x
+- Reanimated 4.8.0 and 4.8.1 with worklets 0.14.x
+
+A build with another Reanimated version logs a warning naming the supported ones.
+
+## Worklets Bundle Mode is required
+
+An app that uses Reanimated or `react-native-worklets` must enable Worklets Bundle Mode. Loom does not
+turn it on for you: it changes how every worklet in the app is built, so it stays a choice of the app's
+build, and Loom's builds of Reanimated and worklets assume it.
+
+Both halves are needed. In `babel.config.js`, give the worklets plugin the option, listed last as the
+plugin requires:
+
+```js
+// babel.config.js
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-loom/babel', ['react-native-worklets/plugin', {bundleMode: true}]],
+};
+```
+
+and in `metro.config.js`, wrap the config with worklets' Bundle Mode helper before `withLoom`:
+
+```js
+// metro.config.js
+const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+const {getBundleModeMetroConfig} = require('react-native-worklets/bundleMode');
+const {withLoom} = require('react-native-loom/integration/metro');
+
+const config = getBundleModeMetroConfig(mergeConfig(getDefaultConfig(__dirname), {}));
+module.exports = withLoom(config, __dirname);
+```
+
+Bundle Mode needs a `react-native-worklets` version that supports it (see the versions above).
+
+### Clean release builds
+
+The worklets plugin writes the files of the worklets it finds into `react-native-worklets/.worklets/`
+while Metro transforms the app. `withLoom` creates that folder and lets a one-shot bundle read the
+files as they are written, so the first release bundle after a clean build needs nothing extra.
+
+## Nothing to configure
+
+Animated styles, `measure`, `scrollTo` and layout animations work with no setting in the app. Loom's build integration sets Reanimated's two feature flags for its native build on both platforms and adds the layout-animations adapter when a supported Reanimated is installed. How they work is in [Reanimated on Loom](/architecture/reanimated).
+
+## Animated text
+
+`<Animated.Text>{sharedValue}</Animated.Text>` and `animatedProps` with `text` on an animated
+`TextInput` update on Loom as they do on Fabric. Loom writes the value to the paragraph's text or to
+the input's content and measures it again, so a longer number can resize the view.
+
+## Shared element transitions
+
+Shared element transitions are behind Reanimated's experimental static flag. Enable it in the
+app's `package.json`:
+
+```json
+{
+  "reanimated": {
+    "staticFeatureFlags": {
+      "ENABLE_SHARED_ELEMENT_TRANSITIONS": true
+    }
+  }
+}
+```
+
+and use them as on Fabric: a `sharedTransitionTag` (and optionally a `sharedTransitionStyle`)
+on Animated components, and each screen's content inside a `SharedTransitionBoundary`:
+
+```tsx
+import Animated, {SharedTransitionBoundary} from 'react-native-reanimated';
+
+function Detail() {
+  return (
+    <SharedTransitionBoundary isActive>
+      <Animated.Image
+        sharedTransitionTag="photo"
+        source={source}
+        style={styles.photo}
+      />
+    </SharedTransitionBoundary>
+  );
+}
+```
+
+How they run on Loom:
+
+- The screen on top is the newest active boundary. When a commit changes it, every shared view
+  of the previous boundary whose tag is also in the new one is hidden together with its
+  counterpart, and a copy of it, mounted at the root of the surface, animates from one to the
+  other with Reanimated's `SharedTransition`. The target appears when the copy is removed.
+- Frames are measured where the views really are. The source is measured on its mounted native
+  view, so scroll offsets, native headers and a screen that the same commit removes are all
+  accounted for. The target comes from Loom's layout, corrected by the offset its view had the
+  last time it was on screen (a screen that comes back is still scrolled as it was). A pushed
+  screen that React Native Screens moves below its header after mounting retargets the copy.
+- On iOS, a pop that React Native Screens performs natively (the back button, the back swipe)
+  is driven by the native transition's progress, as in Reanimated: the copy follows the
+  gesture, and a cancelled gesture restores both screens. A pop started from JavaScript
+  (`navigation.goBack()`), and every pop on Android, starts from the commit that removes the
+  screen.
+
+<LoomDiagram name="shared" />
+
+`SharedTransitionBoundary` is `display: contents`, so, as on Fabric, it mounts no view of its
+own and does not affect touch handling or layout.
+
+Without the flag, none of the shared transition code is compiled in.

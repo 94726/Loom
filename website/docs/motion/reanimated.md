@@ -13,6 +13,7 @@ Loom supports these Reanimated versions, each with its `react-native-worklets` v
 
 - Reanimated 4.7.1 with worklets 0.13.x
 - Reanimated 4.8.0 and 4.8.1 with worklets 0.14.x
+- Reanimated 4.9.0 with worklets 0.15.x, which also needs `react-native-gesture-handler` 3.5.2 or newer if the app has it<!--expo-->, and Expo SDK 59 or newer<!--/expo-->
 
 A build with another Reanimated version logs a warning naming the supported ones.
 
@@ -49,9 +50,11 @@ Bundle Mode needs a `react-native-worklets` version that supports it (see the ve
 
 ### Clean release builds
 
-The worklets plugin writes the files of the worklets it finds into `react-native-worklets/.worklets/`
-while Metro transforms the app. `withLoom` creates that folder and lets a one-shot bundle read the
-files as they are written, so the first release bundle after a clean build needs nothing extra.
+The first release bundle after a clean build needs nothing extra.
+
+- With worklets 0.15 and newer, each worklet is an inline module that Metro resolves without a file.
+- With worklets 0.14 and older, the plugin writes the worklets it finds into `react-native-worklets/.worklets/` while
+  Metro transforms the app. `withLoom` creates that folder and lets a one-shot bundle read the files as they are written.
 
 ## Nothing to configure
 
@@ -62,6 +65,12 @@ Animated styles, `measure`, `scrollTo` and layout animations work with no settin
 `<Animated.Text>{sharedValue}</Animated.Text>` and `animatedProps` with `text` on an animated
 `TextInput` update on Loom as they do on Fabric. Loom writes the value to the paragraph's text or to
 the input's content and measures it again, so a longer number can resize the view.
+
+## Text in layout and shared transitions
+
+The frame of an `Animated.Text` animates in a layout transition or a shared element transition. Its font size, line
+height and letter spacing do not animate with it. To animate the size of the text itself, animate `fontSize` in
+`useAnimatedStyle`, or `transform: [{scale}]`.
 
 ## Shared element transitions
 

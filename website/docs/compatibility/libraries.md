@@ -15,13 +15,13 @@ its own thread, on the React Native release of the Loom line.
 
 | Library                                | Version           | Notes                                                                                            |
 | -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
-| react-native-reanimated                | 4.7.1, 4.8.0, 4.8.1 | Animations, layout animations, shared element transitions. See [Reanimated](/docs/motion/reanimated)   |
-| react-native-worklets                  | 0.13.x and 0.14.x |                                                                                                  |
+| react-native-reanimated                | 4.7.1, 4.8.0, 4.8.1, 4.9.0 | Animations, layout animations, shared element transitions. See [Reanimated](/docs/motion/reanimated)   |
+| react-native-worklets                  | 0.13.x, 0.14.x and 0.15.x |                                                                                                  |
 | react-native-screens                   | 4.30.1            | With @react-navigation/native-stack: push, pop, header, modal, transparent modal                 |
 | @react-navigation/native-stack         | 7.21.0            |                                                                                                  |
 | @react-navigation/bottom-tabs          | 7.21.0            |                                                                                                  |
 | react-native-safe-area-context         | 5.11.1            | Insets and `SafeAreaView` layout from native state                                               |
-| react-native-gesture-handler           | 3.5.0             | Gesture detectors mount and lay out; touch handling is checked with a separate touch-driven flow |
+| react-native-gesture-handler           | 3.5.2             | Gesture detectors mount and lay out; touch handling is checked with a separate touch-driven flow |
 | @gorhom/bottom-sheet                   | 5.2.14            | Built on Reanimated and gesture-handler                                                          |
 | react-native-keyboard-controller       | 1.23.0            |                                                                                                  |
 | react-native-unistyles                 | 3.8.1             | Style updates applied from C++ to mounted views. Trees fold, see [UI kits](#ui-kits)              |
