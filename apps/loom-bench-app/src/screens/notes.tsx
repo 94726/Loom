@@ -180,7 +180,7 @@ export function Editor() {
   return (
     <Screen>
       <View style={styles.toolbar}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 8, padding: 8}}>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 8, padding: 8}}>
           <Pressable testID="toggle-preview" onPress={() => setPreview(p => !p)} style={[styles.tool, {backgroundColor: colors.primary}]}>
             <Text style={{color: '#fff', fontWeight: '700'}}>{preview ? 'Edit' : 'Preview'}</Text>
           </Pressable>
