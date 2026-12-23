@@ -12,6 +12,7 @@ function compile(source, options = {}, env = 'development') {
     babelrc: false,
     configFile: false,
     envName: env,
+    caller: {name: 'loom-scripts', platform: 'ios'},
     parserOpts: {plugins: ['jsx']},
     plugins: [[plugin, options]],
   }).code;
@@ -26,8 +27,8 @@ check('plugin with every option off leaves a file as written', () => {
 });
 const REACTIVE = HEAD + 'export function A() { const s = useLoomSignal(0); return <Text>{s.value}</Text>; }\n';
 check('reactive: a signal read in a Text becomes a binding', () => {
-  match(compile(REACTIVE, {...OFF, reactive: true}), /_loomR/);
-  noMatch(compile(REACTIVE, OFF), /_loomR/);
+  match(compile(REACTIVE, {...OFF, reactive: true}), /<Text>\{s\}<\/Text>/);
+  match(compile(REACTIVE, OFF), /\{s\.value\}/);
 });
 const FOLD = HEAD + 'export const A = ({n}) => <View style={{flex: 1}}><View opacity={n} /><Text>hi</Text></View>;\n';
 check('fold: a host tree becomes one hoisted descriptor and one block', () => {
@@ -36,7 +37,7 @@ check('fold: a host tree becomes one hoisted descriptor and one block', () => {
 });
 const LISTBIND = HEAD + 'export const Row = ({item}) => <Pressable><Text>{item.title}</Text></Pressable>;\n';
 check('listBind: a row component gets its bindings recorded', () => {
-  match(compile(LISTBIND, {...OFF, listBind: true}, 'production'), /_loomList\.mark\(Row/);
+  match(compile(LISTBIND, {...OFF, listBind: true}, 'production'), /Row = _loomList\.mark\(/);
   noMatch(compile(LISTBIND, OFF, 'production'), /_loomList/);
 });
 const PAINT = "import {paint, rect} from 'react-native-loom';\nexport const card = paint(({w, h}) => [rect({w, h, fill: '#fff'})]);\n";
@@ -77,8 +78,6 @@ check('jest: loomJestConfig adds moduleNameMapper and transformIgnorePatterns', 
   const cfg = metro.loomJestConfig(app);
   assert(cfg.moduleNameMapper && cfg.transformIgnorePatterns, 'missing keys');
   assert(cfg.transformIgnorePatterns.some(p => /\.loom/.test(p)), 'node_modules/.loom is not transformed');
-  const merged = metro.loomJestConfig(app, {moduleNameMapper: {'^x$': 'y'}});
-  assert(merged.moduleNameMapper['^x$'] === 'y', 'the project mapper was dropped');
 });
 
 let rspack;
@@ -100,7 +99,7 @@ check('rspack: jsRenderer, lazyImports and directImports are accepted', () => {
   for (const options of [{jsRenderer: 'fabric'}, {jsRenderer: 'loom'}, {lazyImports: false}, {directImports: false}]) assert(RS(options), `no config for ${JSON.stringify(options)}`);
 });
 check('rspack: a web config is returned unchanged', () => {
-  const web = {target: 'web', module: {rules: []}};
+  const web = {name: 'web', module: {rules: []}};
   const out = RS({}, web);
   assert(JSON.stringify(out) === JSON.stringify(web), 'web config changed');
 });

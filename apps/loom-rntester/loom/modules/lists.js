@@ -116,7 +116,8 @@ function InterruptedList() {
     </View>
   );
 }
-cases.push({name: 'render-interrupted', title: 'LOOM: rows whose render a restart interrupts keep their bindings', render: () => <InterruptedList />});
+// Android only: on iOS React Native runs timers on the JavaScript thread, where they cannot interrupt a render.
+cases.push({name: 'render-interrupted', platform: 'android', title: 'LOOM: rows whose render a restart interrupts keep their bindings', render: () => <InterruptedList />});
 class RowBoundary extends React.Component {
   state = {error: null};
   static getDerivedStateFromError(error) {

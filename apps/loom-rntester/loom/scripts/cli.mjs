@@ -1,6 +1,7 @@
 // The loom CLI against a temporary app: help, setup (dry run, then applied), doctor, validate, materialize, snapshot diff and pull.
 import fs from 'node:fs';
 import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 import {app, assert, check, done, fixtureApp, loom, match, noMatch, pkg, requireFromApp, tmp, write} from './_kit.mjs';
 
 const rn = path.dirname(requireFromApp.resolve('react-native/package.json'));
@@ -82,5 +83,42 @@ check('snapshot pull without a platform fails and says why', () => {
 check('snapshot pull rejects a malformed --sizes', () => {
   const r = loom(['snapshot', 'pull', '--platform', 'android', '--sizes', 'wide', '--out', tmp('loom-pull-')]);
   assert(r.status !== 0, 'expected a failure');
+});
+// A 64-bit library with one dynamic symbol: `name`, defined or needed.
+function library(name, defined) {
+  const names = Buffer.from(`\0${name}\0`);
+  const symbols = Buffer.alloc(48);
+  symbols.writeUInt32LE(1, 24);
+  symbols[28] = 1 << 4;
+  symbols.writeUInt16LE(defined ? 1 : 0, 30);
+  const sections = Buffer.alloc(3 * 64);
+  const section = (i, type, offset, size, link) => {
+    sections.writeUInt32LE(type, i * 64 + 4);
+    sections.writeBigUInt64LE(BigInt(offset), i * 64 + 0x18);
+    sections.writeBigUInt64LE(BigInt(size), i * 64 + 0x20);
+    sections.writeUInt32LE(link, i * 64 + 0x28);
+  };
+  section(1, 3, 64, names.length, 0);
+  section(2, 11, 64 + names.length, symbols.length, 1);
+  const header = Buffer.alloc(64);
+  header.write('\x7fELF\x02\x01', 'latin1');
+  header.writeBigUInt64LE(BigInt(64 + names.length + symbols.length), 0x28);
+  header.writeUInt16LE(64, 0x3a);
+  header.writeUInt16LE(3, 0x3c);
+  return Buffer.concat([header, names, symbols, sections]);
+}
+check('check-apk names a native name no library of the app has, and passes once one has it', () => {
+  const dir = tmp('loom-apk-');
+  const name = '_ZN8facebook5react7Missing3runEv';
+  fs.mkdirSync(path.join(dir, 'lib/arm64-v8a'), {recursive: true});
+  fs.writeFileSync(path.join(dir, 'lib/arm64-v8a/libneeds.so'), library(name, false));
+  const apk = path.join(dir, 'app.apk');
+  spawnSync('zip', ['-qr', apk, 'lib'], {cwd: dir});
+  const bad = loom(['check-apk', apk]);
+  assert(bad.status === 1, `exit ${bad.status}`);
+  match(bad.out, /libneeds\.so[\s\S]*facebook::react::Missing::run/);
+  fs.writeFileSync(path.join(dir, 'lib/arm64-v8a/libhas.so'), library(name, true));
+  spawnSync('zip', ['-qr', apk, 'lib'], {cwd: dir});
+  assert(loom(['check-apk', apk]).status === 0, 'expected it to pass');
 });
 done('cli');

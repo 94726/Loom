@@ -55,6 +55,7 @@ export function loom(args, options = {}) {
 export function fixtureApp(rnVersion = '0.89.0') {
   const dir = tmp('loom-app-');
   write(dir, 'package.json', JSON.stringify({name: 'fixture', version: '1.0.0', dependencies: {react: '19.2.0', 'react-native': rnVersion}}, null, 2));
+  write(dir, 'node_modules/react-native/package.json', JSON.stringify({name: 'react-native', version: rnVersion}));
   write(dir, 'babel.config.js', "module.exports = {presets: ['module:@react-native/babel-preset']};\n");
   write(dir, 'metro.config.js', "const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');\nmodule.exports = mergeConfig(getDefaultConfig(__dirname), {});\n");
   write(dir, 'tsconfig.json', '{\n  "extends": "@react-native/typescript-config"\n}\n');

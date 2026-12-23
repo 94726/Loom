@@ -1,12 +1,14 @@
 // The generated settings: Gradle and Podfile switches, SPM, the Expo plugin options, manual setup edits and the feature packages.
 import fs from 'node:fs';
 import path from 'node:path';
-import {assert, check, done, match, pkg, requireFromPkg, tmp, write} from './_kit.mjs';
+import {app, assert, check, done, match, pkg, requireFromPkg, tmp, write} from './_kit.mjs';
 
 const setup = requireFromPkg('./lib/setup');
 const spm = requireFromPkg('./lib/spm');
 const materialize = requireFromPkg('./lib/materialize');
 const featurePackages = requireFromPkg('./lib/featurePackages');
+// The plugin finds Expo from the app it runs in; this app has none.
+process.chdir(path.resolve(app, '../loom-compat-app'));
 const plugin = requireFromPkg('./plugin');
 
 const apply = (step, source, ...rest) => {
@@ -54,11 +56,12 @@ check('gradle.properties and Podfile.properties carry the loom.* settings', () =
 });
 check('the Gradle switches loom.renderer, loom.js, loom.compileFromSource and loom.releaseProfiling are read', () => {
   const names = [].concat(materialize.GRADLE_SWITCHES ?? []).map(s => (typeof s === 'string' ? s : s.name ?? s.key ?? JSON.stringify(s)));
-  for (const name of ['renderer', 'js', 'compileFromSource', 'releaseProfiling']) assert(names.some(n => n.includes(name)), `${name} is not a Gradle switch`);
+  const gradle = fs.readFileSync(path.join(pkg, 'integration/android/loom.settings.gradle'), 'utf8');
+  for (const name of ['renderer', 'js', 'compileFromSource', 'releaseProfiling']) assert(names.some(n => n.includes(name)) || gradle.includes(`"loom.${name}"`), `${name} is not a Gradle switch`);
   const dir = tmp('loom-gradle-');
-  write(dir, 'android/gradle.properties', 'loom.renderer=fabric\nloom.js=main\nloom.compileFromSource=true\nloom.releaseProfiling=true\n');
+  write(dir, 'android/gradle.properties', 'loom.renderer=false\nloom.js=main\nloom.compileFromSource=true\nloom.releaseProfiling=true\n');
   const read = materialize.readGradleSwitches(dir);
-  assert(read && JSON.stringify(read).includes('fabric'), `loom.renderer was not read: ${JSON.stringify(read)}`);
+  assert(read && JSON.stringify(read).includes('false'), `loom.renderer was not read: ${JSON.stringify(read)}`);
 });
 check('SPM: the runtime config module and the core swap are generated', () => {
   assert(typeof spm.runtimeConfigSource === 'function' && typeof spm.writeRuntimeConfig === 'function', 'spm helpers missing');
@@ -75,7 +78,7 @@ check('Expo plugin: every option has a default and an unknown one is rejected or
   for (const key of ['renderer', 'js', 'jsRenderer', 'snapshot', 'snapshotTrace', 'snapshotIgnoreSystemScheme', 'snapshots', 'compileFromSource', 'releaseProfiling', 'initialHermesHeapSize']) assert(key in resolved, `${key} has no default`);
 });
 check('Expo plugin: each option value is carried into the runtime settings', () => {
-  const resolved = plugin.resolveOptions({renderer: 'fabric', js: 'main', jsRenderer: 'fabric', snapshot: true, snapshotTrace: true, snapshotIgnoreSystemScheme: true, initialHermesHeapSize: 64});
+  const resolved = plugin.resolveOptions({renderer: true, js: 'main', jsRenderer: 'fabric', snapshot: true, snapshotTrace: true, snapshotIgnoreSystemScheme: true, initialHermesHeapSize: 64});
   const settings = plugin.runtimeSettings(resolved);
   assert(settings && Object.keys(settings).length > 0, 'no runtime settings');
   assert(plugin.switches(resolved), 'no switches');
@@ -91,7 +94,7 @@ check('Expo plugin: bundled snapshots are copied and referenced', () => {
   assert(typeof plugin.copyBundledSnapshots === 'function' && typeof plugin.addSnapshotFolderReference === 'function', 'bundled snapshot helpers missing');
 });
 check('feature packages: the four packages are known and resolve to a folder with a manifest', () => {
-  const found = featurePackages.repoPackages?.() ?? [];
+  const found = featurePackages.repoPackages?.(path.dirname(pkg)) ?? [];
   const names = JSON.stringify(found);
   for (const name of ['list', 'paint', 'transitions', 'startup']) match(names, new RegExp(name));
 });

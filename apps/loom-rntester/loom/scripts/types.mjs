@@ -11,7 +11,7 @@ link('react-native-loom', pkg);
 link('react-native', path.dirname(requireFromApp.resolve('react-native/package.json')));
 link('react', path.dirname(requireFromApp.resolve('react/package.json')));
 for (const t of ['react']) { try { link(`@types/${t}`, path.dirname(requireFromApp.resolve(`@types/${t}/package.json`))); } catch (e) { /* optional */ } }
-write(dir, 'tsconfig.json', JSON.stringify({compilerOptions: {strict: true, jsx: 'react-jsx', noEmit: true, skipLibCheck: true, moduleResolution: 'bundler', module: 'esnext', target: 'esnext', types: []}, include: ['src']}));
+write(dir, 'tsconfig.json', JSON.stringify({compilerOptions: {strict: true, jsx: 'react-jsx', noEmit: true, skipLibCheck: true, preserveSymlinks: true, moduleResolution: 'bundler', module: 'esnext', target: 'esnext', types: []}, include: ['src']}));
 const run = () => { const r = spawnSync(process.execPath, [tsc, '-p', dir], {encoding: 'utf8'}); return {status: r.status, out: `${r.stdout}${r.stderr}`}; };
 const body = (name, code) => write(dir, `src/${name}.tsx`, code);
 
