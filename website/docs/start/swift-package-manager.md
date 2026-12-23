@@ -52,7 +52,7 @@ A library with a `Package.swift` of its own builds as it does without Loom. For 
 
 ### Reanimated
 
-For a supported Reanimated, `loom setup` adds a `dependencies` entry to `react-native.config.js`. Autolinking then links a mirrored copy of Reanimated's package, built from `node_modules` with Loom's layout-animations adapter and the feature flags Loom needs, so `node_modules` stays untouched. The rest of the setup is the same as for CocoaPods, including [Worklets Bundle Mode](/docs/motion/reanimated#worklets-bundle-mode-is-required).
+For a supported Reanimated, `loom setup` adds a `dependencies` entry to `react-native.config.js`<!--expo-->; in an Expo app the config plugin adds it at `expo prebuild`<!--/expo-->. Autolinking then links a mirrored copy of Reanimated's package, built from `node_modules` with Loom's layout-animations adapter and the feature flags Loom needs, so `node_modules` stays untouched. The rest of the setup is the same as for CocoaPods, including [Worklets Bundle Mode](/docs/motion/reanimated#worklets-bundle-mode-is-required).
 
 ## Expo
 
