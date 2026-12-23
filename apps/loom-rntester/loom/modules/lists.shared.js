@@ -2,7 +2,7 @@ import * as React from 'react';
 import {Button, FlatList, Pressable, SectionList, Text, View} from 'react-native';
 import {LoomList} from 'react-native-loom';
 
-export const supported = typeof LoomList === 'function';
+export const supported = LoomList != null;
 
 export function makeData(n, height = i => 48, start = 0) {
   return Array.from({length: n}, (_, i) => ({id: `k${start + i}`, title: `Row ${start + i}`, h: height(start + i), n: start + i}));
