@@ -52,7 +52,8 @@ class AndroidDevice {
   // then speed-profile ahead-of-time compilation (as apps/loom-test-app/bench/run.js does).
   installLikeStore(variant, apk) {
     this.trySh(`pm uninstall ${this.pkg(variant)}`);
-    this.adb(300_000, 'install', apk);
+    // An incremental install (adb's default beside an .idsig file) has no place for compiled code: the app stays uncompiled.
+    this.adb(300_000, 'install', '--no-incremental', apk);
     this.trySh(`am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n ${this.pkg(variant)}/androidx.profileinstaller.ProfileInstallReceiver`);
     sleep(1500);
     this.sh(`am force-stop ${this.pkg(variant)}`);
