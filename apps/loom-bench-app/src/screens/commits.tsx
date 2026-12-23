@@ -6,7 +6,7 @@ import {FlatList, Pressable, ScrollView, StyleSheet, Text, View} from 'react-nat
 import {LegendList, type LegendListRef} from '@legendapp/list/react-native';
 import {RemoteImage, ReadyMark, Screen, useScreenReady} from '../components/common';
 import {registerController} from '../bench/bridge';
-import {log} from '../bench/probe';
+import {arm, log, mark} from '../bench/probe';
 import {takeCommitLines, takeFiberLine} from '../bench/phase';
 
 type Phase = {setStep(step: number): void; clear(): void};
@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
   bar: {height: 4, backgroundColor: '#fff5', marginTop: 4},
   barFill: {height: 4, backgroundColor: '#fff'},
   wrap1k: {flexDirection: 'row', flexWrap: 'wrap'},
+  mark1k: {width: 1, height: 1},
   cell1k: {width: 40, height: 20, margin: 1, backgroundColor: '#8886'},
   cell1kText: {fontSize: 10, color: '#111'},
   measuredCell: {width: 160, padding: 4, margin: 1, backgroundColor: '#8886'},
@@ -452,10 +453,17 @@ export function CommitsScreen() {
           enter('idle');
           await settle(ms);
         },
-        /** Mounts 1,000 views or text nodes; the step time is mount to the last cell's effect. */
+        /**
+         * Mounts 1,000 views or text nodes; the step time is mount to the last cell's effect. The views reach the screen
+         * after that when they are mounted from another thread: `nav.mount1k.*` is the native time to the frame that has them.
+         */
         mount1k: async (kind: Kind1k, perCommit = N_CELLS) => {
           setKind1k(kind);
           setTick(0);
+          if (perCommit === N_CELLS) {
+            arm('mount1k');
+            mark('nav_start', 'mount1k');
+          }
           for (let n = perCommit; n <= N_CELLS; n += perCommit) {
             synthDone().__synthDone = undefined;
             setCells1k(n);
@@ -543,6 +551,7 @@ export function CommitsScreen() {
             {Array.from({length: cells1k}, (_, i) => (
               <Cell1k key={i} i={i} kind={kind1k} tick={tick} last={i === cells1k - 1} />
             ))}
+            {mode === 'mount1k' ? <View nativeID="bench-ready:mount1k" collapsable={false} style={styles.mark1k} /> : null}
           </View>
         </ScrollView>
       ) : null}

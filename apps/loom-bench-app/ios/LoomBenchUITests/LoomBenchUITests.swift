@@ -590,8 +590,11 @@ final class LoomBenchUITests: XCTestCase {
     case "fling":
       let count = need["count"] as? Int ?? 1
       let gap = need["gapMs"] as? Double ?? 600
+      // The finger speed of the Android driver's swipe: `span` of the screen height in `ms`.
+      let distance = (need["span"] as? Double ?? 0.5) * Double(app.frame.height)
+      let velocity = XCUIGestureVelocity(CGFloat(distance / ((need["ms"] as? Double ?? 110) / 1000)))
       for i in 0..<count {
-        if need["dir"] as? String == "up" { app.swipeUp(velocity: .fast) } else { app.swipeDown(velocity: .fast) }
+        if need["dir"] as? String == "up" { app.swipeUp(velocity: velocity) } else { app.swipeDown(velocity: velocity) }
         if i < count - 1 { usleep(UInt32(gap * 1000)) }
       }
     case "swipe":

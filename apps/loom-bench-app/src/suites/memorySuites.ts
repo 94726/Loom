@@ -28,7 +28,7 @@ function mounts(kind: 'view' | 'text', count: number): Step[] {
   const steps: Step[] = [];
   for (let i = 1; i <= count; i++) {
     steps.push({action: 'js', controller: 'commits', method: 'reset1k', name: `reset-${i}`});
-    steps.push({action: 'js', controller: 'commits', method: 'mount1k', args: [kind], name: `mount1k-${kind}-${i}`, measure: {frames: true}});
+    steps.push({action: 'js', controller: 'commits', method: 'mount1k', args: [kind], name: `mount1k-${kind}-${i}`, until: {ms: 2500}, measure: {frames: true}});
   }
   return steps;
 }
