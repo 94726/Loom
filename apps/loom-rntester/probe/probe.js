@@ -83,10 +83,14 @@ function wrapHandlers(fiber, target) {
   }
 }
 
+// A prop, style or text may hold a signal: what counts is its value, and its insides lead to the whole app.
+const plain = value => (typeof value?.peek === 'function' ? value.peek() : value);
+
 // A style may hold animation nodes that refer to each other.
 function cycleSafe() {
   const seen = new WeakSet();
-  return (key, value) => {
+  return (key, held) => {
+    const value = plain(held);
     if (typeof value === 'object' && value !== null) {
       if (seen.has(value)) return '[circular]';
       seen.add(value);
@@ -152,7 +156,7 @@ const session = Math.random().toString(36).slice(2, 6);
 // A snapshot is written whole to a file in the app's storage (see OracleFiles.kt, SceneDelegate.swift) and pulled by the
 // runner; the log carries no snapshot data.
 export async function emit(snapshot) {
-  const text = JSON.stringify(snapshot);
+  const text = JSON.stringify(snapshot, (key, value) => plain(value));
   const name = `${Date.now()}-${session}${++sequence}`;
   if (Platform.OS === 'android') {
     NativeModules.RNTOracleFile.write(name, text);
