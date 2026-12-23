@@ -46,6 +46,17 @@ $ npx loom doctor
 
 Upgrading React Native itself is up to the app: Loom runs on the React Native you install and does not change the app's Gradle or Xcode setup.
 
+### `loom check-apk <file.apk>`
+
+Reads the native libraries inside a built APK and lists every C++ and Yoga name one of them needs that no library of the app has. A library compiled with the app would already have failed to link; one that ships already compiled fails only when the app loads it, and this finds it before the app runs. It needs no device and no NDK, and exits 1 when a name is missing, so CI can run it on the release build.
+
+```sh
+$ npx loom check-apk android/app/build/outputs/apk/release/app-release.apk
+✓ arm64-v8a: every native name is there
+```
+
+On iOS the same problem shows up when the app is linked.
+
 ### `loom validate`
 
 Checks Loom's overrides against the installed `react-native`: the version matches, and every file
