@@ -2344,6 +2344,18 @@
     },
     {
       "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/mounting/LoomTextContent.cpp",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/mounting/LoomTextContent.h",
+      "area": "renderer-core",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
       "file": "ReactCommon/react/renderer/loom/props/LoomEnums.cpp",
       "area": "renderer-core",
       "layer": "core"

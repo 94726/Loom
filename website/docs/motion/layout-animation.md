@@ -23,7 +23,8 @@ It applies to the first commit that follows, then it is gone. The presets (`ease
 ## `update`
 
 A view that is laid out again moves and resizes from the frame it had to the new one. Views the
-change pushes (siblings below a view that grows) animate too, with the same timing.
+change pushes (siblings below a view that grows) animate too, with the same timing. A `Text` whose font size, line height
+or letter spacing changed moves between the two sizes with its frame.
 
 ## `create`
 

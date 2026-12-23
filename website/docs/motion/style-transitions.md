@@ -35,7 +35,7 @@ These types are opt-in: add Loom's `tsconfig.json` entry ([Prop types](/referenc
 :::
 
 What animates: `opacity`, `backgroundColor`, `borderColor`, `borderRadius`, `transform`, the view's
-layout frame (position and size), and a `Text`'s `color`. An array times properties separately, and
+layout frame (position and size), and a `Text`'s `color`, font size, line height and letter spacing. An array times properties separately, and
 states such as `':pressed'` animate with it: see [Interaction states](/docs/motion/interaction-states).
 
 ## Options
@@ -58,6 +58,7 @@ The names are CSS's, written with hyphens. Native values (`timing`, `interpolate
 ### `properties`
 
 Any of `'opacity'`, `'backgroundColor'`, `'borderColor'`, `'borderRadius'`, `'transform'`, `'color'`, `'layout'`, `'all'`. Default all of them.
+`'layout'` is the frame, and the sizes of a `Text`.
 
 ## How it behaves
 
@@ -72,5 +73,8 @@ Any of `'opacity'`, `'backgroundColor'`, `'borderColor'`, `'borderRadius'`, `'tr
 - A `Text`'s `color` animates when the `transition` is on that `Text` (a nested `Text` changes at
   once). Each frame lays out the text again on the renderer thread, as `Animated` does for text, so
   keep it to a few labels rather than every row of a list.
+- A `Text`'s sizes move with the `'layout'` timing, on that `Text` or on one the change pushes. Each part of a text with
+  nested `Text`s moves between its own two sizes. When the words change too, the new text scales from the old font size.
+  Each frame lays out that text again on the UI thread, so keep it to a few labels as well.
 - A `transition` value with a mistake logs an error in development naming the component, the file
   and line, and the bad part. Loom then uses the default for that part.

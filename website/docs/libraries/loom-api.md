@@ -171,7 +171,7 @@ A `NodeTree` is one surface's tree on its commit thread: what a commit callback 
 
 ## Mounting
 
-`onMount(callback)` runs before each batch mounts, on the thread that mounts it, with the batch (`MountBatch`) and the mounted geometry (`MountGeometry`). It can read and change each operation's props and frame, take operations out to mount later, and append frames and props: what layout and view transitions are built on. `onTextPatch(callback)` sees each paragraph's props patch before it commits. Both are in `react/loom/LoomMount.h`.
+`onMount(callback)` runs before each batch mounts, on the thread that mounts it, with the batch (`MountBatch`) and the mounted geometry (`MountGeometry`). It can read and change each operation's props and frame, take operations out to mount later, and append frames and props: what layout and view transitions are built on. After `watchTextSizes()`, `MountGeometry::resizedTexts` names the paragraphs whose font sizes a commit changed, `previousTextOf` and `textOf` give what they drew before and after it, and `MountBatch::setText` makes a paragraph draw a content in between (`TextContent::between`). `onTextPatch(callback)` sees each paragraph's props patch before it commits. Both are in `react/loom/LoomMount.h`.
 
 ## Frames, signals and native values
 

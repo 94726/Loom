@@ -68,9 +68,9 @@ the input's content and measures it again, so a longer number can resize the vie
 
 ## Text in layout and shared transitions
 
-The frame of an `Animated.Text` animates in a layout transition or a shared element transition. Its font size, line
-height and letter spacing do not animate with it. To animate the size of the text itself, animate `fontSize` in
-`useAnimatedStyle`, or `transform: [{scale}]`.
+From Reanimated 4.9, an `Animated.Text` whose font size changes under a layout transition or a shared element transition
+animates its font size, line height and letter spacing with its frame. With earlier versions the frame animates and the
+text takes its new size at once, as on Fabric.
 
 ## Shared element transitions
 
