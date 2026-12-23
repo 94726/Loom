@@ -3086,6 +3086,20 @@
       "area": "types",
       "baseHash": "cadc9a5ae7a88836de871811abe97f5b47902b18a35272443eaf52d058b5ca96",
       "layer": "core"
+    },
+    {
+      "type": "patch",
+      "file": "React/Base/RCTUtils.mm",
+      "area": "misc",
+      "layer": "ios",
+      "baseHash": "cb0bdbed580d40741a9df32e92072a6de2e3e0cf579b56a0598f5c0e6c722c61"
+    },
+    {
+      "type": "patch",
+      "file": "React/Fabric/Mounting/ComponentViews/Switch/RCTSwitchComponentView.mm",
+      "area": "misc",
+      "layer": "ios",
+      "baseHash": "83c6444d7f7995c53460f6aef80c227d11f1afd311af97a94cb0f9acfd288292"
     }
   ]
 }
