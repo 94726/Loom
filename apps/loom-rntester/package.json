@@ -2,6 +2,9 @@
   "name": "loom-rntester",
   "version": "0.0.1",
   "private": true,
+  "loom": {
+    "enableReleaseTooling": true
+  },
   "scripts": {
     "sync": "node scripts/sync-rntester.mjs",
     "start": "react-native start",

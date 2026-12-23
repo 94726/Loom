@@ -361,7 +361,7 @@ W('warp-pinch-squeeze', 'warp.pinch squeezes', () => warp.pinch({center: [110, 5
 W('warp-swirl', 'warp.swirl', () => warp.swirl({center: [110, 50], radius: 90, angle: 90}));
 W('warp-shift', 'warp.shift', () => warp.shift({dx: 4, dy: 0}));
 W('warp-pixelate', 'warp.pixelate', () => warp.pixelate({size: 8}));
-W('warp-curl', 'warp.curl', () => warp.curl({fold: 0.5, radius: 24, angle: 30, light: 0.5, shadow: 0.5}));
+W('warp-curl', 'warp.curl', () => warp.curl({fold: 110, radius: 24, angle: 30, light: 0.5, shadow: 0.5}));
 W('warp-curl-defaults', 'warp.curl with defaults', () => warp.curl());
 W('warp-fps', 'warp fps option', () => warp.wave({amplitude: 6, fps: 30}));
 W('warp-defaults', 'warp effects with no options', () => warp.ripple());
@@ -382,7 +382,7 @@ function WarpTouch() {
 add('warp-touch', 'warp following the touch keeps children touchable', () => <WarpTouch />);
 function WarpCurl() {
   const pan = attempt(() => usePanSource({release: 'spring'}));
-  const bent = React.useMemo(() => (pan ? attempt(() => warp.curl({fold: pan.x.interpolate([0, -200], [0, 1]), radius: 20})) : undefined), [pan]);
+  const bent = React.useMemo(() => (pan ? attempt(() => warp.curl({fold: pan.x.add(240).clamp(0, 240), radius: 20})) : undefined), [pan]);
   const film = React.useMemo(() => attempt(() => paint(({w, h}) => [roundRect({w, h, radius: h.multiply(0.5), fill: 'rgba(226,235,255,0.6)'})])), []);
   const [pressed, setPressed] = React.useState(0);
   return (

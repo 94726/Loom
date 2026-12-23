@@ -37,7 +37,7 @@ function device(platform, flavor, serial) {
     return {
       scheme,
       open: url => adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `'${encodeURI(url)}'`, pkg),
-      launch: () => { adb('shell', 'am', 'force-stop', pkg); adb('shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1'); },
+      launch: () => { adb('shell', 'am', 'force-stop', pkg); adb('shell', 'am', 'start', '-n', `${pkg}/com.loom.rntester.MainActivity`); },
       shot: file => fs.writeFileSync(file, adb('exec-out', 'screencap', '-p')),
       appearance: dark => adb('shell', 'cmd', 'uimode', 'night', dark ? 'yes' : 'no'),
       prepare: () => { adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0'); adb('shell', 'settings', 'put', 'global', 'animator_duration_scale', '0'); },

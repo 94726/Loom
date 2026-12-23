@@ -23,7 +23,7 @@ export async function launchSmoke(platform, flavor, serial, timeoutMs = 30000) {
     adb('shell', 'am', 'force-stop', pkg);
     adb('shell', 'rm', '-rf', `/sdcard/Android/data/${pkg}/files/oracle`);
     adb('logcat', '-c');
-    adb('shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
+    adb('shell', 'am', 'start', '-n', `${pkg}/com.loom.rntester.MainActivity`);
   } else {
     try { sim('terminate', serial, pkg); } catch {}
     try { fs.rmSync(path.join(sim('get_app_container', serial, pkg, 'data').trim(), 'Documents/oracle'), {recursive: true, force: true}); } catch {}
