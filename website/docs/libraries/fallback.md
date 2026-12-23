@@ -10,7 +10,12 @@ code, or are safe no-ops. This is the same in every flavor (debug, release, prof
 - **`MountingCoordinator::setMountingOverrideDelegate`**: Accepted; never called, because Loom produces no mounting transactions.
 - **State updates from native code**: Rerouted to the node's component.
 - **Animation backend**: Rerouted to Loom's animation lane; C++ Animated writes typed props, Reanimated's JS props and RN's typed `AnimatedProps` are read directly (no `folly::dynamic`).
-- **Differentiator, `ShadowViewMutation` lists, `StubViewTree`, Fabric layout animations, the view-transition module, Fabric's mounting manager**: No-ops (the code is not compiled; the symbols stay, so libraries still link).
+- **Differentiator, `ShadowViewMutation` lists, `StubViewTree`, Fabric layout animations, the view-transition module, Fabric's mounting manager**: No-ops (the code is not compiled; the names libraries use stay, so they still link).
 
-Every symbol React Native exports stays exported, so a library built against React Native links
-and loads. The fallback keeps it working; the Loom API is how you get Loom's behavior and speed.
+On Android, Loom's `libreactnative.so` exports the React Native classes that libraries use, such as
+`ShadowNode`, `UIManager`, `TurboModule` and the view props, not every internal name. This is what
+keeps the library small. A library that calls something else fails to link when it is built with the
+app, with an `undefined symbol` error that gives the name. A library shipped as a prebuilt `.so`
+fails when it loads, with `cannot locate symbol`. In both cases, report the name so it can be exported.
+
+The fallback keeps libraries working; the Loom API is how you get Loom's behavior and speed.
