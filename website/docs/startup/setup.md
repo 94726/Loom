@@ -19,7 +19,7 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/startup
 ```
 
-The package adds the native code; you still import the JavaScript API from `react-native-loom`.
+The package is JavaScript only, so nothing is linked. You still import the JavaScript API from `react-native-loom`.
 
 ## Turn them on
 

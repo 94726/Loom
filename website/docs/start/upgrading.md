@@ -26,7 +26,7 @@ snapshot must match.
 
 ## Over-the-air updates
 
-A bundle depends on the native build in four ways: the commit buffer format it writes, the programs the Babel plugin compiled into it (list bindings, prebuilt paint), the feature packages it contains, and whether the build is a Loom build. Treat them as one rule.
+A bundle depends on the native build in four ways: the commit buffer format it writes, the programs the Babel plugin compiled into it (list bindings, prebuilt paint), the feature packages the app installs, and whether the build is a Loom build. Treat them as one rule.
 
 An update bundle is safe on a binary when all of these match the bundle:
 

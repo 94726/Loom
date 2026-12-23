@@ -4,9 +4,8 @@ aside: false
 
 # Animated
 
-On Loom, every `Animated` animation runs natively, with no JavaScript per frame. `useNativeDriver`
-no longer decides: an animation written with `useNativeDriver: false` runs the same way as one
-written with `true`. Nothing in the app changes.
+On Loom, every `Animated` animation runs natively, with no JavaScript per frame. An animation written with
+`useNativeDriver: false` runs the same way as one written with `true`.
 
 ```tsx
 // Runs natively on Loom, frame by frame, without JavaScript.

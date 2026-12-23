@@ -47,15 +47,15 @@ the environment variable `LOOM_COMPILE_FROM_SOURCE` works too.
 
 ## Feature packages
 
-Signals, native values and layout are always built in. The optional features are packages the app installs next to
-`react-native-loom`. Each declares the Loom releases it supports as a peer range, and `loom materialize` stops with an error naming both versions when they don't fit. A package that is not installed is not compiled into the app, and its
-JavaScript is not in the bundle:
+Lists, paint, transitions and startup snapshots are separate packages. Loom does not contain them: an app that needs one installs it next to `react-native-loom`, as it installs any React Native module.
 
 ```sh
 npm install @react-native-loom/list @react-native-loom/paint @react-native-loom/transitions @react-native-loom/startup
 ```
 
-Install each one from its own guide, which says what to run next. A feature whose package is missing logs a warning once, naming the package, and does nothing (a `LoomList` renders nothing). Rebuild the native app after installing or removing a package, and install it in the app's own `package.json`, also in a monorepo.
+The native ones (list, paint and transitions) ship a podspec, a `Package.swift` and an Android library. React Native's autolinking finds them, and they are compiled with the app. Each package declares the Loom releases it supports as a peer range, and `loom materialize` stops with an error naming both versions when they don't fit.
+
+A feature whose package is missing logs a warning once, naming the package, and does nothing (a `LoomList` renders nothing). Rebuild the native app after installing or removing a package, and install it in the app's own `package.json`, also in a monorepo.
 
 ### `@react-native-loom/list`
 
@@ -72,7 +72,7 @@ The `transition` style and `<ViewTransition>`, animated natively. Without it a v
 
 ### `@react-native-loom/startup`
 
-Launch snapshots, the snapshot splash and screen snapshots. Without it `LoomSnapshot` and `LoomSnapshotSplash` render their children, the snapshot methods do nothing and every launch is a normal one.
+Launch snapshots, the snapshot splash and screen snapshots. It is JavaScript only. Without it `LoomSnapshot` and `LoomSnapshotSplash` render their children, the snapshot methods do nothing and every launch is a normal one.
 
 ### `enableReleaseTooling`
 

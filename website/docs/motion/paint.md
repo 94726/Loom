@@ -16,7 +16,7 @@ Add the package next to `react-native-loom`:
 npm install @react-native-loom/paint
 ```
 
-The package adds the native code; you still import the JavaScript API from `react-native-loom`.
+It is a native module like any other: autolinking adds it on iOS (CocoaPods and Swift Package Manager) and Android. Run `npx pod-install` if the app uses CocoaPods, and rebuild the app. You still import the JavaScript API from `react-native-loom`.
 
 ## Your first drawing
 
