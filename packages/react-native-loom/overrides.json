@@ -10,6 +10,13 @@
   "overrides": [
     {
       "type": "patch",
+      "file": "ReactAndroid/src/main/jni/react/newarchdefaults/CoreComponentsRegistry.cpp",
+      "area": "compat",
+      "layer": "android",
+      "baseHash": "9d99493f03c36a59b1750953765e4a6113d5c8e3219ce14443b1a69df9d03976"
+    },
+    {
+      "type": "patch",
       "file": "index.js",
       "area": "js-renderer",
       "layer": "core",
@@ -2054,6 +2061,12 @@
     {
       "type": "platform",
       "file": "ReactCommon/react/renderer/loom/compat/LoomCompat.h",
+      "area": "compat",
+      "layer": "core"
+    },
+    {
+      "type": "platform",
+      "file": "ReactCommon/react/renderer/loom/compat/LoomNamedComponentDescriptor.h",
       "area": "compat",
       "layer": "core"
     },
