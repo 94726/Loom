@@ -377,6 +377,7 @@ export function CommitsScreen() {
   const [tick, setTick] = useState(0);
   const [textDiffTo, setTextDiffTo] = useState(0);
   const [kind1k, setKind1k] = useState<Kind1k>('view');
+  const [cells1k, setCells1k] = useState(N_CELLS);
   const [measureCount, setMeasureCount] = useState(0);
   const legend = useRef<LegendListRef>(null);
   const flat = useRef<FlatList>(null);
@@ -447,21 +448,25 @@ export function CommitsScreen() {
           log('[hostdump] end');
         },
         /** Clears the synthetic list (unmeasured setup step). */
-        reset1k: async () => {
+        reset1k: async (ms = 400) => {
           enter('idle');
-          await settle(400);
+          await settle(ms);
         },
         /** Mounts 1,000 views or text nodes; the step time is mount to the last cell's effect. */
-        mount1k: async (kind: Kind1k) => {
+        mount1k: async (kind: Kind1k, perCommit = N_CELLS) => {
           setKind1k(kind);
           setTick(0);
-          synthDone().__synthDone = undefined;
-          enter('mount1k');
-          await waitSynth(`mount1k-${kind}`);
+          for (let n = perCommit; n <= N_CELLS; n += perCommit) {
+            synthDone().__synthDone = undefined;
+            setCells1k(n);
+            enter('mount1k');
+            await waitSynth(`mount1k-${kind}`);
+          }
         },
         /** Mounts the 1,000 cells for an update (unmeasured setup step). */
         prepare1k: async (kind: Kind1k) => {
           setKind1k(kind);
+          setCells1k(N_CELLS);
           setTick(0);
           synthDone().__synthDone = undefined;
           enter('update1k');
@@ -535,8 +540,8 @@ export function CommitsScreen() {
       {mode === 'mount1k' || mode === 'update1k' ? (
         <ScrollView>
           <View style={styles.wrap1k}>
-            {Array.from({length: N_CELLS}, (_, i) => (
-              <Cell1k key={i} i={i} kind={kind1k} tick={tick} last={i === N_CELLS - 1} />
+            {Array.from({length: cells1k}, (_, i) => (
+              <Cell1k key={i} i={i} kind={kind1k} tick={tick} last={i === cells1k - 1} />
             ))}
           </View>
         </ScrollView>

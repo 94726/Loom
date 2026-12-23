@@ -118,6 +118,8 @@ const JS_RENDERER_ARMS = {
   'list-stock-images': {build: 'stock', listArm: 'legend-images'},
   'list-stock-fastimage': {build: 'stock', listArm: 'legend-fastimage'},
   'loom-fold': {build: 'js', jsRenderer: 'loom', fold: true},
+  'loom-old': {build: 'jsold', jsRenderer: 'loom', fold: true},
+  'loom-base': {build: 'jsbase', jsRenderer: 'loom', fold: true},
   // First-screen snapshots on (the store keeps the capture between launches; the first launch of a case captures).
   'loom-snap': {build: 'js', jsRenderer: 'loom', fold: true, snapshot: true},
   'loom-fold-prof': {build: 'jsprof', jsRenderer: 'loom', fold: true},
@@ -279,6 +281,15 @@ async function main() {
           r = {...r, valid: false, reason: 'prewarmed launch'};
         }
         const key = `${variant}/${c.suite}${c.screen ? ':' + c.screen : ''}`;
+        // An infrastructure failure (the app's SQLite busy, a screen that never became ready) gets one more try.
+        if (!r.valid && /busy|timed out/.test(r.reason || '')) {
+          console.log(`  ${key}: ${r.reason.slice(0, 80)}, retrying once`);
+          try {
+            r = await runCase(dev, args, variant, c, {});
+          } catch (e) {
+            r = {valid: false, reason: String(e.message || e), metrics: [], parsed: {}};
+          }
+        }
         if (!r.valid) invalid[key] = (invalid[key] || 0) + 1;
         const base = {ts: new Date().toISOString(), round, variant, loom: {...(LOOM_SETTINGS[buildOf(variant)] ?? {}), jsRenderer: JS_RENDERER_ARMS[variant]?.jsRenderer ?? null}, suite: c.suite, screen: c.screen ?? null, order: order.join('>'), valid: r.valid, reason: r.reason ?? undefined, ...meta};
         const lines = r.metrics.length ? r.metrics : [{metric: 'run', value: r.valid ? 1 : 0, samples: []}];

@@ -13,6 +13,7 @@ type Native = {
   windowStart?: (label: string, onTouch: boolean) => void;
   windowStop?: (label: string) => void;
   mem?: (label: string) => void;
+  faults?: (label: string) => void;
   log?: (line: string) => void;
   now?: () => number;
   getLog?: () => string;
@@ -87,6 +88,10 @@ export function windowStop(label: string) {
 
 export function memory(label: string) {
   native.mem?.(label);
+}
+
+export function faults(label: string) {
+  native.faults?.(label);
 }
 
 export function log(line: string) {

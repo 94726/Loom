@@ -122,6 +122,7 @@ function buildMetrics(parsed, extra = {}) {
     }
   }
   for (const p of parsed.progress) if (p.step) add(`js.${stepName(p.step)}.ms`, p.ms);
+  for (const r of parsed.results) if (r.pointerLoad) for (const k of ['medianMs', 'p95Ms', 'maxMs', 'moves']) add(`pointer.${k}`, r.pointerLoad[k]);
   for (const [k, v] of Object.entries(extra)) add(k, v);
   return [...out.entries()].map(([metric, samples]) => ({metric, value: median(samples), samples}));
 }

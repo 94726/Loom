@@ -277,6 +277,27 @@ export const SUITES: Record<string, Suite> = {
     ],
   },
 
+  'pressable-list': {
+    id: 'pressable-list',
+    description: '200 function-style Pressables: mount, parent re-render, then idle.',
+    start: 'pressable-list',
+    steps: [{action: 'wait', ms: 6000}],
+  },
+
+  'pointer-load': {
+    id: 'pointer-load',
+    description: 'A pointer-move handler under a 50 ms re-render of 300 rows: ten swipes across it, then the handler lag.',
+    start: 'pointer-load',
+    steps: [
+      {action: 'wait', ms: 2000},
+      {action: 'repeat', times: 5, steps: [
+        {action: 'swipe', target: 'ptr', dir: 'right', ms: 500, until: {ms: 700}},
+        {action: 'swipe', target: 'ptr', dir: 'left', ms: 500, until: {ms: 700}},
+      ]},
+      {action: 'wait', ms: 3000},
+    ],
+  },
+
   feed: {
     id: 'feed',
     description: 'Load 500 posts upfront, then 5 fast flings down and 5 back up (frames and blanks).',

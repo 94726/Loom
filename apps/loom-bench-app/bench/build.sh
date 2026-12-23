@@ -33,6 +33,8 @@ for variant in ${@:-stock js on}; do
     case $variant in
       stock) env LOOM_BENCH_STOCK=1 ./gradlew :app:assembleRelease -PbenchVariant=stock "${COMMON[@]}" ;;
       js) ./gradlew :app:assembleRelease -PbenchVariant=js -Ploom.js=background -Ploom.renderer=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
+      jsprof) ./gradlew :app:assembleRelease -PbenchVariant=jsprof -Ploom.js=background -Ploom.renderer=true -Ploom.profile=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
+      jsold) ./gradlew :app:assembleRelease -PbenchVariant=jsold -Ploom.js=background -Ploom.renderer=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
       on) ./gradlew :app:assembleRelease -PbenchVariant=on -Ploom.js=main -Ploom.renderer=true -Ploom.compileFromSource=true "${COMMON[@]}" ;;
       *) echo "unknown variant $variant" >&2; exit 1 ;;
     esac
