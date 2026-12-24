@@ -5,7 +5,7 @@ const {withLoom} = require('react-native-loom/integration/metro');
 // The upstream RNTester sources are synced into upstream/ (scripts/sync-rntester.mjs); Metro resolves them as part of the app.
 const stock = process.env.LOOM_RNTESTER_STOCK === '1';
 const linked = {
-  watchFolders: [__dirname, path.resolve(__dirname, '../../packages/react-native-loom')],
+  watchFolders: [__dirname, path.resolve(__dirname, '../../packages')],
   resolver: {
     nodeModulesPaths: [path.join(__dirname, 'node_modules')],
     extraNodeModules: {
