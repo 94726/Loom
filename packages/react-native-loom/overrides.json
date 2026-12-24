@@ -687,6 +687,13 @@
     },
     {
       "type": "patch",
+      "file": "React/Fabric/Mounting/ComponentViews/ScrollView/RCTEnhancedScrollView.mm",
+      "area": "text",
+      "baseHash": "e6e79fa2bf4caa2285a92057f3c25ecebbba6d436c5698eb968fa34e973918d1",
+      "layer": "ios"
+    },
+    {
+      "type": "patch",
       "file": "React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm",
       "area": "styles",
       "layer": "ios",

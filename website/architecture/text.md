@@ -40,9 +40,13 @@ that has used up its budget when a paragraph asks to be painted leaves it to the
 keeping the previous drawing until then; an animating size change, selectable text, pressed links and
 inline views are painted in the same frame.
 
-In such a frame, a paragraph more than half a screen away from the screen is mounted without its first
-drawing, so a long document shows its first paragraphs without painting the whole text. The rest is painted
-over the next frames, at most 4 ms in each, and a paragraph that comes near the screen before its turn is painted at once.
+In such a frame, a paragraph more than half a screen away from the screen is mounted without a drawing, so
+a long document shows its first paragraphs without painting the whole text, and does not hold a bitmap of
+every paragraph. It is painted when it comes near the screen. A ScrollView looks for such paragraphs as it
+scrolls, and the end of a run loop turn does for anything else that moves; positions are kept per
+ScrollView, so a look costs one coordinate conversion for each. A picture of a view
+(`drawViewHierarchyInRect:`, `snapshotViewAfterScreenUpdates:` or `renderInContext:`) paints what is missing
+in it first.
 
 ## Painting on Android
 
