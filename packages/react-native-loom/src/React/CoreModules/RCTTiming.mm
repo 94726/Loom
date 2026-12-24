@@ -325,7 +325,8 @@ static const NSTimeInterval kIdleCallbackFrameDeadline = 0.001;
                                              selector:@selector(timerDidFire)
                                              userInfo:nil
                                               repeats:NO];
-      [[NSRunLoop currentRunLoop] addTimer:_sleepTimer forMode:NSDefaultRunLoopMode];
+      // With JavaScript on the main thread this is its run loop, which leaves the default mode while the user scrolls.
+      [[NSRunLoop currentRunLoop] addTimer:_sleepTimer forMode:NSRunLoopCommonModes];
     } else {
       _sleepTimer.fireDate = [_sleepTimer.fireDate earlierDate:sleepTarget];
     }
