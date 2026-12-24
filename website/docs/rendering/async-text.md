@@ -10,6 +10,9 @@ when text asks to be painted leaves the painting to the next frame, so it does n
 mounts the text late; the previous text stays up until then. A size change that is animating, selectable
 text, pressed links and inline views are always painted in the same frame.
 
+Text far from the screen does not delay the text on it. The paragraphs of a long document that are more than
+half a screen away are painted a few at a time over the next frames, or as soon as they come near.
+
 ## Android
 
 A paragraph is laid out off the main thread. The view draws that layout on the main thread, as React Native

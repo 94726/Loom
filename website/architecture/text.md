@@ -2,7 +2,7 @@
 
 Text is the most expensive thing a renderer lays out, and Loom keeps it off the UI thread wherever the
 platform allows. This page covers how the core asks a host for text, where measurement runs, and how iOS
-and Android draw text in the background.
+and Android paint text.
 
 ## Text services
 
@@ -40,14 +40,14 @@ that has used up its budget when a paragraph asks to be painted leaves it to the
 keeping the previous drawing until then; an animating size change, selectable text, pressed links and
 inline views are painted in the same frame.
 
-## Asynchronous text on Android
+In such a frame, a paragraph more than half a screen away from the screen is mounted without its first
+drawing, so a long document shows its first paragraphs without painting the whole text. The rest is painted
+over the next frames, at most 4 ms in each, and a paragraph that comes near the screen before its turn is painted at once.
 
-On Android 10 and later a paragraph's text is recorded into a `RenderNode` on a background thread, from the
-layout the worker already prepared, and the view draws that recording with one call. Text that changes but
-keeps its size, and text that appears for the first time, is recorded in the background and drawn a frame
-later. Text that changes size waits for its recording, so it still lands in the same frame. Selectable text,
-text with clickable spans and spans that draw themselves are drawn on the main thread.
-See [Asynchronous text](/docs/rendering/async-text).
+## Painting on Android
+
+A paragraph's view draws the layout the worker already prepared, on the main thread, with no second layout
+pass. See [Asynchronous text](/docs/rendering/async-text).
 
 ## Color transitions
 
