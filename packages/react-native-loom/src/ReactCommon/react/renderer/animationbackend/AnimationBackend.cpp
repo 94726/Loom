@@ -25,8 +25,8 @@ namespace facebook::react {
 #if LOOM_RENDERER
 /** Loom's renderer (LoomFabricBridge.cpp): records one view's animated props. */
 void loomRecordAnimationProps(Tag tag, LoomProps props, bool viewApplied);
-/** Loom's renderer: writes one view's animated text to its first raw text child (a job: it is measured). */
-void loomRecordAnimatedText(Tag tag, std::string text);
+/** Loom's renderer: writes one view's animated text to its first raw text child (a job: it is measured), or `prop` as its `text`. */
+void loomRecordAnimatedText(Tag tag, std::string text, LoomValue prop);
 /** Loom's renderer: writes a frame's paint to the views in one host call, and records it. */
 void loomApplyPaintFrame(std::vector<std::pair<Tag, LoomProps>> frame);
 /** Loom's renderer: folds the animation frame collected so far. */
@@ -38,17 +38,20 @@ static LoomProps loomPropsOf(AnimatedProps& animatedProps) {
 
 /**
  * Reanimated writes `<Animated.Text>{sharedValue}</Animated.Text>` as a `children` string, and a TextInput's animated
- * content as `text`. Fabric's clone puts it in the first raw text child; here it is the view's animated text, and never a prop to write onto the view.
+ * content as `text`. Fabric's clone puts it in the first raw text child; here it is the view's animated text. Returns
+ * the value of `text`, which is an ordinary prop of a component that draws no text; null for `children`.
  */
-static void loomTakeChildrenText(LoomProps& props, std::optional<std::string>& text) {
+static LoomValue loomTakeChildrenText(LoomProps& props, std::optional<std::string>& text) {
   for (const auto key : {LoomPropKeys::idOf("children"), LoomPropKeys::idOf("text")}) {
     const auto* value = props.get(key);
     if (value != nullptr && (value->isString() || value->isNumber())) {
       text = value->isString() ? value->getString() : value->toDynamic().asString();
+      LoomValue prop = key == LoomPropKeys::idOf("text") ? *value : LoomValue();
       props.erase(key);
-      return;
+      return prop;
     }
   }
+  return {};
 }
 #endif
 
@@ -192,9 +195,9 @@ void AnimationBackend::applySurfaceUpdates(
     for (auto& [surfaceId, updates] : surfaceUpdates) {
       for (auto& [tag, mutation] : updates) {
         auto props = loomPropsOf(mutation.props);
-        loomTakeChildrenText(props, mutation.props.text);
+        auto textProp = loomTakeChildrenText(props, mutation.props.text);
         if (mutation.props.text) {
-          loomRecordAnimatedText(tag, std::move(*mutation.props.text));
+          loomRecordAnimatedText(tag, std::move(*mutation.props.text), std::move(textProp));
         }
         if (props.empty()) {
           continue;
@@ -268,9 +271,9 @@ void AnimationBackend::applyMutations(std::vector<AnimationMutations> batches) {
       paintFrame.reserve(mutations.batch.size());
       for (auto& mutation : mutations.batch) {
         auto props = loomPropsOf(mutation.props);
-        loomTakeChildrenText(props, mutation.props.text);
+        auto textProp = loomTakeChildrenText(props, mutation.props.text);
         if (mutation.props.text) {
-          loomRecordAnimatedText(mutation.tag, std::move(*mutation.props.text));
+          loomRecordAnimatedText(mutation.tag, std::move(*mutation.props.text), std::move(textProp));
         }
         if (props.empty()) {
           continue;
