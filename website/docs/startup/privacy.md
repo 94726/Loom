@@ -16,7 +16,7 @@ import {LoomSnapshot} from '@react-native-loom/startup';
 
 LoomSnapshot.capture('inbox', {sensitive: true}); // never saved
 LoomSnapshot.disable('inbox'); // forget this route now
-LoomSnapshot.clearAll(); // logout: delete every snapshot
+LoomSnapshot.clearAll(); // logout: delete every snapshot and the saved launch text
 LoomSnapshot.invalidate('catalog-updated'); // clearAll, with the reason in the trace
 LoomSnapshot.setVariant('pro'); // keep separate snapshots per variant
 ```
@@ -25,6 +25,33 @@ LoomSnapshot.setVariant('pro'); // keep separate snapshots per variant
 
 Call `clearAll()`. Native code can do the same: `LoomSnapshotEvents.clearAll(context)` on Android,
 `+[RCTSurfacePresenter loomClearSnapshots]` on iOS. The next launch is normal and captures again.
+
+## Launch text
+
+With snapshots on or off, Loom saves the text laid out in the first second of a launch (`noBackupFilesDir` on
+Android, Caches on iOS) and lays it out ahead of time in the next launch. The file holds the text itself.
+`sensitive` and LoomShell do not apply to it.
+
+`clearAll()` deletes the file and saves nothing more until the app is started again. To never save it, set
+[`launchText`](/reference/settings#launchtext) to false:
+
+::: code-group
+
+```xml [AndroidManifest.xml]
+<application>
+  <meta-data android:name="loom.launchText" android:value="0" />
+</application>
+```
+
+```xml [Info.plist]
+<key>Loom</key>
+<dict>
+  <key>launchText</key>
+  <false/>
+</dict>
+```
+
+:::
 
 ## Sensitive screens
 

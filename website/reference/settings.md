@@ -232,7 +232,7 @@ advances, as in React Native. Set `Loom.textGlyphBounds = true` at runtime.
 
 ## Startup settings
 
-Read at startup; `jsFold`, the snapshot settings and `initialHermesHeapSize` are fixed once the app runs.
+Read at startup; `jsFold`, the snapshot settings, `launchText` and `initialHermesHeapSize` are fixed once the app runs.
 
 ### `jsFold`
 
@@ -265,6 +265,12 @@ Snapshots ignore the system light/dark scheme, so one file serves both. Use it w
 its own theme. It is a startup setting.
 
 <p class="api-meta">boolean · default <code>false</code> · iOS, Android · config key <code>snapshotIgnoreSystemScheme</code> (Android: <code>loom.snapshotIgnoreSystemScheme</code><!--expo-->; Expo plugin option <code>snapshotIgnoreSystemScheme</code><!--/expo-->) · override <code>NSUserDefaults</code> <code>LoomSnapshotIgnoreSystemScheme</code>; <code>debug.loom.snapshot_ignore_system_scheme</code></p>
+
+### `launchText`
+
+Save the text laid out in the first second of a launch in the app's private storage, and lay it out again ahead of time in the next one. The file holds the text itself, so set this to false if the first screen shows text that must not be written to disk. Off, nothing is saved, and a file from an earlier version is deleted. `LoomSnapshot.clearAll()` deletes the file too. See [Privacy](/docs/startup/privacy#launch-text). It is not on the `Loom` object.
+
+<p class="api-meta">boolean · default <code>true</code> · iOS, Android · config key <code>launchText</code> (Android: <code>loom.launchText</code><!--expo-->; Expo plugin option <code>launchText</code><!--/expo-->) · override <code>NSUserDefaults</code> <code>LoomLaunchText</code></p>
 
 ### `initialHermesHeapSize`
 

@@ -93,6 +93,12 @@ One snapshot for light and dark.
 
 <p class="api-meta"><code>boolean</code> · default <code>false</code></p>
 
+### `launchText`
+
+[Save the first screen's text](/reference/settings#launchtext) to lay it out ahead of time in the next launch.
+
+<p class="api-meta"><code>boolean</code> · default <code>true</code></p>
+
 ### `initialHermesHeapSize`
 
 [Hermes' initial heap](/reference/settings#initialhermesheapsize) in megabytes. Left out, Hermes' default.

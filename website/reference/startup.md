@@ -116,7 +116,7 @@ Forgets the route's snapshot now.
 
 ### `LoomSnapshot.clearAll`
 
-Deletes every stored snapshot. The next launch is a normal one and captures again.
+Deletes every stored snapshot and the saved [launch text](/docs/startup/privacy#launch-text). The next launch is a normal one and captures again.
 
 <p class="api-meta"><code>clearAll(): void</code></p>
 
@@ -274,7 +274,7 @@ For launch code that runs before JavaScript. See [Setup](/docs/startup/setup) an
 
 - `setLaunchKey(key)`: the route this launch replays.
 - `setVariant(key)`: the app's variant, as `LoomSnapshot.setVariant`.
-- `clearAll(context)`: deletes every stored snapshot.
+- `clearAll(context)`: deletes every stored snapshot and the saved launch text.
 - `addFirstFrameListener(listener)`: called when the replayed screen's first frame is drawn.
 
 ### `iOS`
@@ -284,7 +284,7 @@ For launch code that runs before JavaScript. See [Setup](/docs/startup/setup) an
 - `loomSetSnapshotLaunchKey:`: the route this launch replays.
 - `loomSetSnapshotLaunchURL:`: the route, from the launch URL.
 - `loomSetSnapshotVariant:`: the app's variant.
-- `loomClearSnapshots`: deletes every stored snapshot.
+- `loomClearSnapshots`: deletes every stored snapshot and the saved launch text.
 - The `LoomSnapshotFirstFrame` notification posts when the replayed screen's first frame is drawn.
 
 ## Types
