@@ -54,32 +54,30 @@ On the Infinix the average median across the 20 screens is **1763 ms with Loom a
 
 ### iPhone XS Max
 
-The iPhone launches these screens in about a third of a second on both builds, and the difference is smaller: **340 ms with Loom against 365 ms on stock** on average. Loom is clearly faster on 14 of 20 screens, stock on 1 (`reader`), and on the other 5 the ranges overlap. `notes` varies most from launch to launch on both builds; without it the averages are 337 ms and 345 ms.
+On the iPhone the average median across the 20 screens is **295 ms with Loom against 351 ms on stock**: Loom is 16% faster on average, and clearly faster on 19 of 20 screens. Starting the process, the app's own JavaScript and iOS's navigation and tab bars take most of a launch this short, and they take the same on both builds.
 
 | Screen | Stock | Loom | Difference |
 | --- | --- | --- | --- |
-| notes | 735 ms (445-802) | 410 ms (371-610) | ranges overlap |
-| shop | 346 ms (339-352) | 274 ms (264-308) | 21% faster |
-| feed-detail | 344 ms (341-349) | 276 ms (269-282) | 20% faster |
-| dashboard | 336 ms (314-337) | 281 ms (249-294) | 17% faster |
-| chat-thread | 292 ms (284-303) | 248 ms (247-249) | 15% faster |
-| chats | 350 ms (332-367) | 301 ms (294-305) | 14% faster |
-| settings | 628 ms (613-635) | 551 ms (545-558) | 12% faster |
-| sheets | 259 ms (246-264) | 228 ms (223-236) | 12% faster |
-| calendar | 302 ms (298-304) | 269 ms (265-275) | 11% faster |
-| home | 289 ms (284-300) | 262 ms (260-265) | 9% faster |
-| product | 273 ms (271-275) | 249 ms (246-251) | 9% faster |
-| home-legend | 297 ms (294-303) | 271 ms (266-278) | 9% faster |
-| editor | 277 ms (276-278) | 255 ms (244-258) | 8% faster |
-| onboarding | 271 ms (265-274) | 251 ms (246-256) | 7% faster |
-| search | 299 ms (298-300) | 280 ms (278-283) | 6% faster |
-| map | 356 ms (354-359) | 350 ms (323-368) | ranges overlap |
-| media | 283 ms (275-285) | 282 ms (276-282) | ranges overlap |
-| stress-mount | 235 ms (232-242) | 265 ms (237-267) | ranges overlap |
-| reader | 717 ms (589-724) | 941 ms (839-956) | 31% slower |
-| profile | 407 ms (393-423) | 560 ms (405-564) | ranges overlap |
-
-`reader` renders a long document whose texts are all replaced after the first layout. Loom has the first version on screen sooner and then draws the second one as well.
+| notes | 498 ms (427-507) | 323 ms (321-333) | 35% faster |
+| reader | 716 ms (601-717) | 533 ms (520-542) | 26% faster |
+| dashboard | 320 ms (282-333) | 242 ms (239-248) | 24% faster |
+| feed-detail | 343 ms (333-359) | 264 ms (258-265) | 23% faster |
+| chats | 368 ms (362-376) | 295 ms (288-301) | 20% faster |
+| shop | 344 ms (342-393) | 277 ms (271-280) | 19% faster |
+| profile | 401 ms (393-415) | 333 ms (321-363) | 17% faster |
+| chat-thread | 289 ms (288-294) | 251 ms (244-254) | 13% faster |
+| home | 290 ms (285-293) | 254 ms (250-255) | 12% faster |
+| settings | 625 ms (613-631) | 550 ms (547-550) | 12% faster |
+| search | 297 ms (296-304) | 263 ms (260-272) | 11% faster |
+| calendar | 300 ms (297-303) | 267 ms (264-268) | 11% faster |
+| sheets | 253 ms (249-258) | 226 ms (224-238) | 11% faster |
+| editor | 270 ms (270-272) | 244 ms (235-251) | 10% faster |
+| product | 279 ms (277-280) | 252 ms (245-264) | 10% faster |
+| home-legend | 293 ms (287-299) | 266 ms (259-281) | 9% faster |
+| onboarding | 267 ms (265-267) | 245 ms (240-248) | 8% faster |
+| media | 275 ms (273-289) | 254 ms (252-264) | 8% faster |
+| stress-mount | 241 ms (241-242) | 224 ms (216-230) | 7% faster |
+| map | 358 ms (340-384) | 342 ms (339-605) | ranges overlap |
 
 ## Feed with real photos
 
@@ -213,7 +211,7 @@ Memory footprint of the whole app, the number iOS limits an app by.
 | 1,000 views mounted | 57.8 (57.7-58.0) MB | 47.7 (47.4-47.7) MB | 17% less |
 | 1,000 texts mounted | 84.6 (84.4-84.7) MB | 70.9 (70.8-71.2) MB | 16% less |
 
-Across the 20 launch screens the average footprint is 77 MB with Loom against 90 MB on stock.
+Across the 20 launch screens the average footprint is 64 MB with Loom against 90 MB on stock. A long document shows the largest difference: `reader` takes 74 MB against 283 MB, because Loom does not draw text that is far from the screen.
 
 ## Invalid launches
 
