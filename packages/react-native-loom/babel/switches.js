@@ -13,6 +13,8 @@ const PLAIN = new Set(['View', 'Text', 'Pressable', 'Image', 'ActivityIndicator'
 module.exports = function switches(t) {
   const isElement = path => path.isJSXElement() || path.isJSXFragment();
   const source = path => path.toString();
+  // Constants being followed: `const f = () => f` leads back to itself.
+  const following = new Set();
 
   /** What an expression can render: elements, and the expressions that cannot be read here. */
   function leaves(path, out = []) {
@@ -44,8 +46,14 @@ module.exports = function switches(t) {
     }
     if (path.isIdentifier()) {
       const binding = path.scope.getBinding(node.name);
-      if (binding !== undefined && binding.constant && binding.path.isVariableDeclarator() && t.isIdentifier(binding.path.node.id) && binding.path.node.init != null) {
-        const held = leaves(binding.path.get('init'));
+      if (binding !== undefined && !following.has(binding) && binding.constant && binding.path.isVariableDeclarator() && t.isIdentifier(binding.path.node.id) && binding.path.node.init != null) {
+        following.add(binding);
+        let held;
+        try {
+          held = leaves(binding.path.get('init'));
+        } finally {
+          following.delete(binding);
+        }
         if (held.some(isElement)) {
           out.push(...held);
           return out;

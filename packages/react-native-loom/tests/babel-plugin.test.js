@@ -312,6 +312,12 @@ test('a component at the same position of two trees that replace each other keep
   assert.strictEqual(unfolded('export const A = ({on}) => on ? <View><Text>a</Text></View> : <View><Text>b</Text></View>;'), 0);
 });
 
+test('a constant that leads back to itself compiles', () => {
+  for (const source of ['const f = () => f;', 'const a = () => b; const b = () => a;', 'const a = () => xs.map(a);']) {
+    assert.doesNotThrow(() => compile(RN + source));
+  }
+});
+
 test('a variable that can hold an element is a hole of its Text, not a text slot', () => {
   const slots = source => /_loom\.x\(/.test(compile(RN + source));
   assert.ok(!slots('export function A({on, s}) { const label = on ? s : <Text>b</Text>; return <View><Text>{label}</Text></View>; }'));
